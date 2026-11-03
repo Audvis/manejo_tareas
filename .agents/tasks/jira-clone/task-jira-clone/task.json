@@ -1,0 +1,7 @@
+{
+  "task_id": "task-jira-clone",
+  "task_description": "Greenfield multi-tenant Jira clone (Next.js 16 App Router + Supabase local) with Spanish-default i18n (es/en), RLS-based org isolation, projects/tickets/board/list/detail, comments/attachments/activity, org settings, API tokens + MCP server at /api/mcp, and error ingestion from Sentry, CloudWatch Alarms (SNS), CloudWatch Logs (Lambda forwarder) and a generic signed webhook that dedups errors into bug tickets. Source of truth: .agents/tasks/jira-clone/design.md (rev 5, approved) and requirements.md; sequenced in plan.md.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007"],
+  "blocked_reason": null
+}

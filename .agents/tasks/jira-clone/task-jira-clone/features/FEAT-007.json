@@ -1,0 +1,24 @@
+{
+  "id": "FEAT-007",
+  "type": "docs",
+  "description": "plan.md increment 10: the Spanish README covering architecture, local setup, demo credentials, MCP connection (Kiro, Claude Desktop, Cursor, mcp-remote), Sentry, CloudWatch Alarms + Logs, the generic webhook spec, deploy notes, security notes and roadmap (DX-6, AC 55). Depends on FEAT-001…FEAT-006 so every documented command and URL exists.",
+  "status": "pending",
+  "steps": [
+    "Read package.json scripts, .env.example, supabase/seed.sql (demo users), src/server/mcp/tools/*, the webhook routes, src/lib/errors/generic/schemas.ts and aws/log-forwarder/{template.yaml,README.es.md} so every command, URL, header and field in the README is real.",
+    "Write README.md in Spanish: resumen del producto y funcionalidades; arquitectura (rutas de petición de design §2.1, RLS + scopedDb, ingesta inline + after() + cron, diagrama Mermaid); stack; estructura de carpetas; puesta en marcha local en Windows/macOS/Linux (Docker Desktop, Node 22, `npm ci`, `npm run db:start`, `npm run db:reset`, `.env.local` desde `npx supabase status`, `npm run dev`, Mailpit http://127.0.0.1:54324); credenciales demo (solo local, Demo1234!); tabla de scripts; i18n y cómo añadir un tercer idioma (message file + routing.locales + migración de private.supported_locales); guía MCP (crear token, snippets JSON para Kiro, Claude Desktop y Cursor con http://localhost:3000/api/mcp y header Authorization: Bearer mt_…, mcp-remote para clientes stdio, nota de troubleshooting OAuth de design §7.2, lista de herramientas); guía Sentry (Internal Integration, URL del webhook, client secret, recursos issue y alertas, nota del doble conteo §8.7, token opcional de enriquecimiento, Sentry EU/self-hosted base URL); guía CloudWatch Alarms (SNS, auto-confirmación, allowedTopicArns) y Logs (Lambda, secreto en Secrets Manager, sam build / sam deploy --guided, filter pattern y `aws logs test-metric-filter`, pruebas con `aws cloudwatch set-alarm-state` y `aws logs put-log-events`, comandos PowerShell y bash) enlazando aws/log-forwarder/README.es.md; especificación del webhook genérico (esquema JSON, cabeceras X-Webhook-Timestamp/X-Webhook-Signature v1=, ejemplos curl y PowerShell + Node); despliegue en Vercel + Supabase Cloud (`supabase db push`, variables, cron diario en Hobby vs `*/10 * * * *` en Pro); notas de seguridad (RLS, secretos, hashes de tokens, masking, límites de tamaño, rate limiting como trabajo futuro); roadmap con todos los puntos fuera de alcance de requirements §6. Optional short English section.",
+    "Complete aws/log-forwarder/README.es.md if FEAT-006 left gaps.",
+    "Run `npm run format:check` (format the README with prettier if needed), `npm run lint`. With Docker, run the README generic curl example against `npm run dev` and confirm a ticket is created (AC 49). Commit `docs: README en español`."
+  ],
+  "acceptance_criteria": [
+    "README.md is in Spanish and contains setup, architecture, MCP guide for Kiro/Claude Desktop/Cursor, Sentry guide, CloudWatch Alarms + Logs guide, generic webhook spec and roadmap with every out-of-scope item (AC 55)",
+    "Every npm script and CLI command referenced in the README exists in package.json or is a documented external CLI",
+    "`npm run format:check` exits 0"
+  ],
+  "verification": [
+    "npm run format:check",
+    "npm run lint",
+    "README curl example against npm run dev creates a ticket (Docker required)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "plan.md increment 1: scaffold the Next.js 16 App Router app with TypeScript strict, Tailwind v4, shadcn/ui, ESLint flat config (with the import-boundary and i18n rules of design §2.2/§2.4/§6.3), Prettier, Vitest, .env.example, vercel.json, and the base server/domain modules (env, log, result, codes, enums). The repo is empty, so create-next-app cannot be used. First FEAT; everything else depends on it.",
+  "status": "pending",
+  "steps": [
+    "Write package.json by hand: name manejo_tareas, private, \"engines\": {\"node\": \">=22\"}, and every script from design §16 (dev, build, start, lint, format, format:check, typecheck = `tsc --noEmit` (FEAT-006 changes it to `tsc --noEmit && tsc -p aws/log-forwarder --noEmit`; npm runs scripts through cmd, where && works), test = `vitest run --passWithNoTests`, test:watch, db:start, db:stop, db:reset, db:test, db:types, seed:bulk, check:concurrency, check:i18n, check:no-admin-in-client, check:sam-yaml, send:test-event, mcp:smoke, cron:process-pending, all TS scripts via tsx). Scripts whose files do not exist yet may be declared now.",
+    "Install runtime deps: `npm install next@16 react@19 react-dom@19 next-intl@4 @supabase/supabase-js@2 @supabase/ssr zod@^4 react-hook-form @hookform/resolvers next-themes sonner lucide-react @dnd-kit/core @dnd-kit/sortable fractional-indexing react-markdown remark-gfm rehype-sanitize server-only` and `npm install --save-exact @modelcontextprotocol/sdk@1.26.0 mcp-handler@1.1.0`. Dev deps: `npm install -D typescript @types/node @types/react @types/react-dom tailwindcss@4 @tailwindcss/postcss eslint eslint-config-next eslint-plugin-i18next prettier prettier-plugin-tailwindcss vitest tsx supabase selfsigned yaml`. Confirm package.json shows the two exact MCP pins without ^.",
+    "Create .nvmrc (22), tsconfig.json (strict, noUncheckedIndexedAccess optional, moduleResolution bundler, paths @/* -> src/*, exclude aws/), next.config.ts (next-intl plugin `createNextIntlPlugin('./src/i18n/request.ts')` — create a minimal src/i18n/request.ts stub returning es messages so the build works; FEAT-003 completes it), postcss.config.mjs, src/app/globals.css (Tailwind v4 @import + shadcn tokens for light/dark), .prettierrc (prettier-plugin-tailwindcss), .prettierignore (.next, node_modules, src/components/ui, src/lib/supabase/database.types.ts, package-lock.json, .agents), vitest.config.ts (environment node, include src/**/*.test.ts and aws/log-forwarder/src/**/*.test.ts, @ alias), vercel.json exactly as design §16.",
+    "Run `npx shadcn@latest init -y` (neutral base color, components in src/components/ui, utils in src/lib/utils.ts, CSS variables) and `npx shadcn@latest add -y button input label textarea select dialog sheet dropdown-menu form table tabs badge avatar card skeleton tooltip popover command separator alert alert-dialog checkbox sonner scroll-area`. Write components.json if init does not.",
+    "Write eslint.config.mjs (flat): eslint-config-next (core-web-vitals + typescript); no-restricted-imports forbidding `@/lib/supabase/admin` with patterns `**/supabase/admin`, `**/lib/supabase/admin*` everywhere except src/server/db/scoped.ts, src/server/db/bootstrap.ts, scripts/**; a second rule restricting `@/server/db/bootstrap` to src/server/mcp/auth.ts, src/server/ingestion/pipeline.ts, src/server/ingestion/cron.ts; an override for src/lib/{domain,crypto,errors,markdown}/** forbidding next/*, @/server/**, @supabase/*; i18next/no-literal-string with mode jsx-text-only on src/components/** and src/app/** (ignore src/components/ui/**). Ignore .next, aws/log-forwarder/.aws-sam, src/lib/supabase/database.types.ts.",
+    "Write .env.example with every variable in design §16, each preceded by a Spanish comment, placeholders only (no real keys). Copy it to .env.local (gitignored) with placeholder values that pass env validation.",
+    "Write src/server/env.ts: `import \"server-only\"`, zod schema for all §16 variables with §12 limits (URLs, NEXT_PUBLIC_ATTACHMENT_MAX_MB 1–50, MCP_MAX_BODY_BYTES 1 KiB–10 MiB, DEFAULT_TIME_ZONE valid IANA via Intl.supportedValuesOf, booleans from 'true'/'false', LOG_LEVEL enum), parsed lazily at first access, throwing an error naming the invalid variable. Also export a client-safe src/lib/env-public.ts for NEXT_PUBLIC_* values if needed.",
+    "Write src/server/log.ts (one JSON line per event, fields from design §11, redaction of keys matching /secret|token|password|authorization|cookie|signature/i except tokenPrefix, LOG_LEVEL), src/lib/domain/result.ts (FieldError, ActionResult exactly as §11), src/lib/domain/enums.ts (every enum of §3 as `as const` arrays + types), src/lib/domain/codes.ts (APP_ERROR_CODES from §11 toAppError list + project_key_taken, slug_taken, slug_reserved, label_exists, invitation_exists, conflict, validation_failed, invalid_reference, internal_error, file_too_large, file_type_blocked, upload_failed; AUTH_ERROR_CODES from §6.1; DELIVERY_REASON_CODES and DELIVERY_ERROR_CODES from §4.7; ENRICHMENT_ERROR_CODES; SYSTEM_COMMENT_KINDS; ACTIVITY_KINDS; VALIDATION_KEYS).",
+    "Write a minimal src/app/layout.tsx and a temporary src/app/page.tsx so the build passes (FEAT-003 replaces routing with [locale]). Run `npx prettier --write .` once.",
+    "Commit locally: stage package.json package-lock.json .nvmrc tsconfig.json next.config.ts postcss.config.mjs eslint.config.mjs .prettierrc .prettierignore vitest.config.ts components.json vercel.json .env.example src; message `chore: scaffold Next.js 16 app with tooling`."
+  ],
+  "acceptance_criteria": [
+    "`npm run lint`, `npm run typecheck` and `npm run format:check` exit 0",
+    "`npm test` exits 0 (no tests yet, passWithNoTests)",
+    "`npm run build` succeeds with .env.local copied from .env.example",
+    "package.json pins @modelcontextprotocol/sdk at exactly 1.26.0 and mcp-handler at exactly 1.1.0, and zod at ^4",
+    ".env.example lists every §16 variable with placeholders only; .env.local is not tracked (`git status` does not list it)"
+  ],
+  "verification": [
+    "npm run lint",
+    "npm run typecheck",
+    "npm run format:check",
+    "npm test",
+    "npm run build",
+    "git status --short (no .env.local, no .next)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

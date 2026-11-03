@@ -1,0 +1,40 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "plan.md increments 3 and 4: Supabase client factories, proxy (session refresh + locale cookie redirect + auth gate), next-intl i18n (es default, en second, language switcher, message files), auth flows (password, magic link, reset, invitations accept), onboarding/org creation, app shell with org switcher, then projects (keys, archive, settings) and tickets CRUD (types incl. epic children, priority, assignee, reporter, labels, due date, Markdown description) through the DB RPCs, with shared services reusable by MCP. Depends on FEAT-002.",
+  "status": "pending",
+  "steps": [
+    "Supabase clients per design §6.1: src/lib/supabase/server.ts (createServerClient with cookies getAll/setAll in try/catch), client.ts (createBrowserClient singleton), proxy.ts (updateSession), admin.ts (`import \"server-only\"`, service-role key, no session persistence). Type them with Database from database.types.ts.",
+    "i18n: src/i18n/routing.ts (locales ['es','en'], defaultLocale 'es', localePrefix 'always', localeDetection false), request.ts (load messages/${locale}.json, timeZone from validated `tz` cookie else DEFAULT_TIME_ZONE), navigation.ts (createNavigation). messages/es.json + en.json with all namespaces of §6.3 (common, auth incl. auth.errors.<code>, shell, org, members, invitations, projects, tickets incl. type/priority/status/source, board, list, filters, comments, attachments, activity, errorsPanel, integrations, tokens, errors.<code> for every APP_ERROR_CODES value, validation, ingestion, emails). Spanish is the primary copy.",
+    "src/proxy.ts implementing the six steps of §2.5 (matcher excludes /api, /auth, /_next, static; NEXT_LOCALE cookie redirect; next-intl middleware; Supabase getUser refresh; protected-path redirect to /[locale]/login?next= with open-redirect guard; NEXT_LOCALE cookie write).",
+    "Validation/i18n plumbing: src/lib/domain/zod-i18n.ts (issueToMessage, parseForUi with reportInput: true, input dropped), src/components/forms/resolver.ts (i18nZodResolver) and TranslatedFormMessage.tsx, src/server/db/errors.ts (toAppError per §11), src/server/actions/_with-action.ts (withAction wrapping parse + try/catch + logging), src/server/auth/{session,require,auth-errors}.ts (getUser, requireUser, requireOrgRole, authErrorKey).",
+    "Pages and layouts: src/app/layout.tsx (minimal), src/app/[locale]/layout.tsx (html lang, NextIntlClientProvider with timeZone, ThemeProvider, Toaster, TimeZoneCookie), (auth)/layout.tsx with PublicHeader (NEXT_PUBLIC_APP_NAME / logo, LocaleSwitcher, ThemeToggle), (auth)/{login,signup,forgot-password,reset-password,onboarding}/page.tsx, (auth)/invite/[token]/page.tsx (invitation_preview, accept button), account/page.tsx (display name, avatar URL, locale), not-found.tsx, [...rest]/page.tsx (notFound()), page.tsx (redirect to last_org / first membership / onboarding, and to profiles.locale), src/app/auth/confirm/route.ts (verifyOtp) and callback/route.ts (exchangeCodeForSession). Remove the FEAT-001 placeholder src/app/page.tsx.",
+    "Server actions: src/server/actions/auth.ts (signUp with display_name/locale metadata, signInWithPassword, magic link signInWithOtp, resetPasswordForEmail, updatePassword, signOut; safe `next` redirect; locale redirect after login), orgs.ts (createOrganization via create_organization RPC respecting ORG_CREATION_ENABLED), locale.ts (setLocale updates profiles.locale), invitations.ts (acceptInvitation).",
+    "App shell: src/app/[locale]/[orgSlug]/layout.tsx (getOrgContext(slug) with React.cache in src/server/queries/org.ts, notFound for non-members, OrgContext provider with {org, role}), [orgSlug]/page.tsx (redirect to projects), src/components/shell/{AppShell,Sidebar,PublicHeader,OrgSwitcher (sets last_org cookie),LocaleSwitcher (router.replace with locale + setLocale when signed in),ThemeToggle,UserMenu,TicketKeyJump,TimeZoneCookie}.tsx.",
+    "scripts/check-i18n-keys.ts: flatten both message files, assert identical key sets and identical ICU argument names per key, and that every value of codes.ts/enums.ts lists has its key (errors.<code>, auth.errors.<code>, integrations.reason.<code>, integrations.error.<code>, errorsPanel.enrichment.<code>, comments.system.<kind>, activity.<kind>, tickets.type/priority/source/status.<v>, members.role.<v>, errorsPanel.level.<v>). Exit 1 on any mismatch.",
+    "Projects and tickets (increment 4): src/lib/domain/{ticket-key,project-key,slug}.ts; src/server/services/rank.ts (nextRank, resolveDropRank per §4.8 using planDropRank/rebalanceKeys and set_column_ranks), services/projects.ts and services/tickets.ts written against a minimal `Db` type that both the user SupabaseClient and FEAT-005's scopedDb satisfy, taking (db, ctx) with ctx = {orgId, actorId?, actorKind}; queries in src/server/queries/{projects,tickets}.ts.",
+    "Server actions src/server/actions/{projects,tickets,labels}.ts: createProject (uppercase key), updateProject (name, description, default assignee), archive/unarchiveProject; createTicket (create_ticket RPC with nextRank), updateTicket (single-field patch via update_ticket), setTicketLabels (set_ticket_labels), deleteTicket (remove storage prefix <org>/<ticket>/ then delete; admin only). All via withAction and ActionResult.",
+    "UI: src/app/[locale]/[orgSlug]/projects/page.tsx (list, create dialog, show archived toggle), projects/[projectKey]/settings/page.tsx, browse/[ticketKey]/page.tsx using src/components/tickets/{TicketDetail,TicketFields,CreateTicketDialog,TicketTypeIcon,PriorityIcon,LabelPicker,AssigneePicker,EpicPicker}.tsx with inline edit per field and the epic's children list; src/components/markdown/{Markdown,MarkdownEditor}.tsx with react-markdown + remark-gfm + rehype-sanitize (src/lib/markdown/sanitize-schema.ts), safe links, urlTransform allowing http/https/mailto. Viewers see read-only controls.",
+    "scripts/concurrency-check.ts (§15 step 6): sign in as ana@demo.local with the anon key and fire 50 parallel create_ticket RPCs into LOAD, assert 50 distinct numbers and max-min = 49.",
+    "Run lint, typecheck, format:check, test, check:i18n, build. With Docker: start `npm run dev` in the background and run the manual checks in acceptance; run `npm run check:concurrency`. Stop the dev server. Commit `feat: auth, organizations, i18n, projects and tickets`."
+  ],
+  "acceptance_criteria": [
+    "lint, typecheck, format:check, test, check:i18n and build all exit 0",
+    "/ redirects to /es/login rendered in Spanish; the switcher yields /en/login in English and the choice persists across reload (AC 23)",
+    "Sign up, sign in, sign out work locally; a magic link from Mailpit (http://127.0.0.1:54324) signs in (AC 6, 7)",
+    "A signed-out visit to a protected URL returns to it after login (AC 8); a valid invitation joins with the invited role, revoked/expired shows a translated error (AC 9)",
+    "owner@demo.local switches between Demo and Acme and the URL and data change (AC 2)",
+    "Creating project OPS again (or ops) in Demo returns the translated project_key_taken error; OPS in another org succeeds (AC 10)",
+    "`npm run check:concurrency` reports 50 unique sequential numbers (AC 11); /es/demo/browse/OPS-1 shows all fields (AC 12); epic rules are enforced with translated errors (AC 13)"
+  ],
+  "verification": [
+    "npm run lint ; npm run typecheck ; npm run format:check",
+    "npm test",
+    "npm run check:i18n",
+    "npm run build",
+    "npm run check:concurrency (Docker required)",
+    "npm run dev + manual checks listed in acceptance_criteria (Docker required)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

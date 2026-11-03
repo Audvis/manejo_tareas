@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-005",
+  "type": "feat",
+  "description": "plan.md increment 8 (plus the API-tokens part of increment 7): org-scoped service-role access (scopedDb, adminBootstrap), API token creation/listing/revocation with secrets shown once and only hashes stored, and the MCP server at /api/mcp using @modelcontextprotocol/sdk 1.26.0 via mcp-handler 1.1.0 (Streamable HTTP, stateless) with per-org Bearer tokens and the tools of design §7.3, plus the mcp-smoke and check-no-admin-in-client scripts. Depends on FEAT-003 services and FEAT-004 settings layout.",
+  "status": "pending",
+  "steps": [
+    "src/server/db/scoped.ts per design §2.3: scopedDb(orgId, opts?) memoizing the admin client; OrgScopedTable union + runtime allow-list (throw scoped_table_not_allowed); select/update/delete add .eq('organization_id', orgId) (organizations filters on id); insert/upsert force organization_id; tickets and ticket_cards builders expose only select (by type); rpc(name, args) injects p_org_id. Ensure it satisfies the Db type used by FEAT-003 services.",
+    "src/server/db/bootstrap.ts: adminBootstrap.findApiTokenByHash, touchApiToken, getIntegrationForIngest, listDueWork, failStrandedDeliveries (the last three are used by FEAT-006; implement them now with the §2.3/§8.1 queries). Both modules are the only importers of src/lib/supabase/admin.ts (ESLint rule from FEAT-001).",
+    "src/lib/crypto/tokens.ts (generateApiToken → mt_<8 base62>_<43 base64url>, sha256 Buffer hash, prefix) and src/lib/crypto/timing-safe.ts (constant-time string/buffer compare).",
+    "Tokens settings (TOK-1…4): src/server/actions/tokens.ts (createToken: admin check, generate, insert name/prefix/token_hash/expires_at with .select('id, prefix, name, created_at, expires_at'), return the full token once; revokeToken sets revoked_at; renameToken), src/app/[locale]/[orgSlug]/settings/tokens/page.tsx and src/components/settings/tokens/{TokenList,CreateTokenDialog,TokenSecretDialog}.tsx (copy button, 'no se volverá a mostrar' warning). Add the Tokens tab to the settings layout.",
+    "src/server/http/read-body.ts readBodyLimited(req, maxBytes) (Content-Length check, streaming abort with 413), src/server/mcp/body-limit.ts withBodyLimit (JSON-RPC 413 body, GET/DELETE pass-through), src/server/mcp/auth.ts verifyApiToken per §7.2 (regex, sha256, findApiTokenByHash, revoked/expired → undefined, AuthInfo extra {orgId, tokenId, tokenName}, after(() => touchApiToken)).",
+    "src/app/api/mcp/route.ts exactly as §7.1 (runtime nodejs, dynamic force-dynamic, maxDuration 60, createMcpHandler(registerTools, {serverInfo}, {basePath: '/api', disableSse: true, maxDuration: 60}), withMcpAuth(..., {required: true}), withBodyLimit(env.MCP_MAX_BODY_BYTES), exported as GET/POST/DELETE). Check signatures against node_modules/mcp-handler/dist/index.d.ts.",
+    "src/server/mcp/{server.ts (registerTools), errors.ts (withToolErrors, semantic errors via createTranslator({locale:'en', namespace:'errors'})), dto.ts (TicketSummary, ErrorGroupDTO, ErrorEventDTO, url with org default_locale)} and one file per tool in src/server/mcp/tools/: list_projects, list_statuses, list_members, search_tickets, get_ticket (fields, labels, parent/children, comments ≤ commentsLimit, attachment metadata, error groups + latest event, includeRaw capped at 256 KB), get_error_event, create_ticket (source mcp, p_actor_id tokenId, nextRank), update_ticket (update_ticket RPC then set_ticket_labels when labels given; changed list), transition_ticket (move_ticket null rank; status_not_in_project with details.validStatuses; transition_not_allowed), assign_ticket (MemberRef uuid or email via organization_members + profiles!inner), add_comment (comment insert with author_id = tokenId). All via registerTool with inputSchema/outputSchema, structuredContent + text mirror, English descriptions written for agents, reusing src/server/services/*.",
+    "scripts/mcp-smoke.ts implementing every assertion of design §15 step 10 (SDK Client + StreamableHTTPClientTransport; plain fetch for the 401 trio with byte-identical bodies; create/transition/get_ticket OPS-7/invalid inputs isError with field path/cross-org Acme key not_found/2 MiB → 413/activity actor checks via service-role client/add_comment actor_kind api_token/update_ticket labels). scripts/check-no-admin-in-client.ts (scan .next/static/** for the SUPABASE_SERVICE_ROLE_KEY value and 'lib/supabase/admin'; exit 1 on a hit).",
+    "Add tokens/MCP strings to messages/es.json and en.json. Run lint, typecheck, format:check, test, check:i18n, build, then check:no-admin-in-client. With Docker: `npm run dev` in background, create a token and a revoked token in the UI (or via the action), run `npm run mcp:smoke -- --token <t> --revoked <r>`, stop the server. Commit `feat: API tokens and MCP server`."
+  ],
+  "acceptance_criteria": [
+    "lint, typecheck, format:check, test, check:i18n, build and check:no-admin-in-client exit 0 (AC 54)",
+    "Creating a token shows the secret once; the DB stores only token_hash and prefix (AC 26)",
+    "`npm run mcp:smoke` passes: all §7.3 tools listed (AC 27); missing/wrong/revoked tokens get 401 with identical bodies and an org-A token cannot read or modify org-B tickets (AC 28); create_ticket sets source = mcp and the bot actor, transition to a bogus status is a tool error (AC 29); get_ticket on OPS-7 returns stack trace, breadcrumbs, tags, request, user, release, environment, count and source URL (AC 30); invalid inputs return isError results with field paths (AC 31); a 2 MiB body gets 413 (SEC-9)"
+  ],
+  "verification": [
+    "npm run lint ; npm run typecheck ; npm run format:check",
+    "npm test",
+    "npm run check:i18n",
+    "npm run build ; npm run check:no-admin-in-client",
+    "npm run mcp:smoke -- --token <token> --revoked <revoked-token> (Docker + npm run dev required)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

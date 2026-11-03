@@ -1,0 +1,41 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "plan.md increments 5, 6 and 7: Kanban board with drag and drop (server-computed fractional ranks with rebalance), Supabase Realtime updates, list view with URL filters/search/pagination, ticket detail as page and sheet, the error context panel (rendered from seeded error data), comments, attachments in Storage, activity history, and org settings General + Members & Invitations. Depends on FEAT-003 (services, shell, i18n).",
+  "status": "pending",
+  "steps": [
+    "Board (design §10): src/app/[locale]/[orgSlug]/projects/[projectKey]/board/page.tsx loads statuses + ticket_cards (done column: 50 most recently updated + 'show more'); src/components/board/{Board,Column,SortableCard,useBoardRealtime}.tsx with @dnd-kit pointer + keyboard sensors, a status Select in each card's menu, optimistic Map reorder, sort by (rank, created_at, id).",
+    "moveTicket server action in src/server/actions/tickets.ts with the §12 input schema ({ticketId, statusKey, afterId, beforeId}); it calls resolveDropRank (FEAT-003 services/rank.ts) and the move_ticket RPC and returns {rank}; the client reverts and toasts t(error.messageKey) on failure (AC 17).",
+    "useBoardRealtime(projectId): channel 'board:'+projectId, postgres_changes INSERT and UPDATE filtered by project_id=eq.<id>, plus an unfiltered DELETE listener that removes only ids present in the Map; 150 ms per-id debounced refetch from ticket_cards; remove a card whose refetch is empty or in another project; ignore events for cards with a pending optimistic move; full refetch on CHANNEL_ERROR/reconnect.",
+    "src/components/tickets/TicketCard.tsx: key, title, type icon, priority icon, assignee avatar, labels, error badge with error_count.",
+    "List: src/app/[locale]/[orgSlug]/projects/[projectKey]/list/page.tsx and [orgSlug]/issues/page.tsx; src/server/queries/list.ts with the §10 zod search-param schema (invalid entries dropped), label names → ids then .overlaps('label_ids'), textSearch('search_vector', toPrefixTsQuery(q), {config:'simple'}) plus key match, sort/dir, page size 50 with count 'exact'; src/lib/domain/search.ts (toPrefixTsQuery); src/components/list/{FiltersBar,TicketTable,Pagination}.tsx updating the URL with router.replace.",
+    "Ticket detail sheet: board and list open TicketDetail inside a shadcn Sheet when ?selected=KEY is present (deep-linkable); the browse page stays the full-page variant.",
+    "Error context panel (VIEW-7): src/components/errors/{ErrorContextPanel,StackTrace,Breadcrumbs,RequestInfo,RawPayload}.tsx and a getRawPayload server action (raw_fragment ?? delivery.raw_body, 1 MB display cap, PII notice, copy button); selectors for other events/groups; translated level/source/enrichment labels. Verify against seeded OPS-7 (Sentry) and OPS-8 (CloudWatch).",
+    "Comments (COL-1): src/components/comments/{CommentList,CommentForm,CommentItem}.tsx, src/server/actions/comments.ts and src/server/services/comments.ts (create/edit own/delete own or any for admins; author from principals with kind; edited marker; system comments rendered from comments.system.<system_kind> + metadata).",
+    "Attachments (COL-2/3): src/components/attachments/{AttachmentList,UploadButton}.tsx; client-side size (NEXT_PUBLIC_ATTACHMENT_MAX_MB) and extension checks; browser upload to attachments/<org>/<ticket>/<uuid>-<sanitized>; src/server/actions/attachments.ts registerAttachment (re-validate size, MIME and extension blocklists from §12, remove the object on any rejection, log removal failure at warn), getSignedUrl (createSignedUrl 60 s), deleteAttachment (uploader or admin). Inline image preview.",
+    "Activity (COL-4/5): src/components/activity/{ActivityFeed.tsx,activity-message.ts} rendering every activity_kind as a translated ICU sentence with actor (user/api_token/integration/system), from/to values, and useFormatter relative times.",
+    "Loading/error/empty states (VIEW-8): loading.tsx (skeletons) and error.tsx (translated + retry) for every route segment under [orgSlug]; translated empty-state components.",
+    "Settings (increment 7): src/app/[locale]/[orgSlug]/settings/layout.tsx with tabs General, Members (tokens and integrations tabs are added by FEAT-005/006; render them conditionally or as links added later); settings/general/page.tsx (name, slug with warning, default_locale, delete org with typed-slug confirmation removing the storage prefix first, owner only); settings/members/page.tsx (role select, remove, leave, owner-only promote and transfer_ownership, last_owner toast) with src/components/settings/members/*, src/server/actions/{members,invitations}.ts (create, revoke, copy link ${APP_URL}/${locale}/invite/${token}), src/server/services/members.ts.",
+    "scripts/seed-bulk.ts: insert 1,000 tickets into one Demo project using the service-role key from .env.local with an explicit actor (via create_ticket with p_actor_id = a Demo user), for PERF-1.",
+    "Add all new strings to messages/es.json and en.json. Run lint, typecheck, format:check, test, check:i18n, build. With Docker: run the manual checks in acceptance with `npm run dev` (background), then stop it. Commit `feat: board, list, detail, collaboration and org settings`."
+  ],
+  "acceptance_criteria": [
+    "lint, typecheck, format:check, test, check:i18n and build exit 0",
+    "Dragging a card from todo to in_progress persists after reload (AC 15); two browsers see moves and newly created tickets within ~2 s (AC 16); a viewer's drag reverts with an error toast (AC 17)",
+    "List filters (status, assignee incl. me/unassigned, priority, type, label, source) and text search return correct subsets on seed data and the URL reproduces the view (AC 18)",
+    "OPS-7 detail shows the full error context panel with masked Authorization/Cookie and a collapsed raw payload (AC 19)",
+    "Own comment add/edit/delete works, admin deletes others', `<script>` renders inert (AC 20); an image previews inline, a >25 MB file is rejected with a translated error (AC 21, 22); each field change adds one translated activity line (AC 14)",
+    "Last owner cannot be demoted or removed (translated error, AC 4); invitations can be created, revoked and copied (ORG-5)",
+    "After `npm run seed:bulk`, board and list of that project render in under 1.5 s locally (PERF-1)"
+  ],
+  "verification": [
+    "npm run lint ; npm run typecheck ; npm run format:check",
+    "npm test",
+    "npm run check:i18n",
+    "npm run build",
+    "npm run dev + manual checks in acceptance_criteria (Docker required)",
+    "npm run seed:bulk then time the board/list first render (Docker required)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
