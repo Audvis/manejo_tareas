@@ -1,0 +1,9 @@
+.next
+node_modules
+src/components/ui
+src/lib/supabase/database.types.ts
+package-lock.json
+.agents
+next-env.d.ts
+aws/log-forwarder/.aws-sam
+supabase/.temp

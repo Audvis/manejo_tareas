@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "chore",
   "description": "plan.md increment 1: scaffold the Next.js 16 App Router app with TypeScript strict, Tailwind v4, shadcn/ui, ESLint flat config (with the import-boundary and i18n rules of design §2.2/§2.4/§6.3), Prettier, Vitest, .env.example, vercel.json, and the base server/domain modules (env, log, result, codes, enums). The repo is empty, so create-next-app cannot be used. First FEAT; everything else depends on it.",
-  "status": "pending",
+  "status": "done",
   "steps": [
     "Write package.json by hand: name manejo_tareas, private, \"engines\": {\"node\": \">=22\"}, and every script from design §16 (dev, build, start, lint, format, format:check, typecheck = `tsc --noEmit` (FEAT-006 changes it to `tsc --noEmit && tsc -p aws/log-forwarder --noEmit`; npm runs scripts through cmd, where && works), test = `vitest run --passWithNoTests`, test:watch, db:start, db:stop, db:reset, db:test, db:types, seed:bulk, check:concurrency, check:i18n, check:no-admin-in-client, check:sam-yaml, send:test-event, mcp:smoke, cron:process-pending, all TS scripts via tsx). Scripts whose files do not exist yet may be declared now.",
     "Install runtime deps: `npm install next@16 react@19 react-dom@19 next-intl@4 @supabase/supabase-js@2 @supabase/ssr zod@^4 react-hook-form @hookform/resolvers next-themes sonner lucide-react @dnd-kit/core @dnd-kit/sortable fractional-indexing react-markdown remark-gfm rehype-sanitize server-only` and `npm install --save-exact @modelcontextprotocol/sdk@1.26.0 mcp-handler@1.1.0`. Dev deps: `npm install -D typescript @types/node @types/react @types/react-dom tailwindcss@4 @tailwindcss/postcss eslint eslint-config-next eslint-plugin-i18next prettier prettier-plugin-tailwindcss vitest tsx supabase selfsigned yaml`. Confirm package.json shows the two exact MCP pins without ^.",
@@ -31,5 +31,5 @@
     "git status --short (no .env.local, no .next)"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Intl.supportedValuesOf('timeZone') in Node 22 omits 'UTC', so env.ts adds it to the allowed set (the §16 default). ENRICHMENT_ERROR_CODES stores 'http' for the http_<status> family. INGEST_FAULT_INJECTION is parsed as '0'/'1' (its §16 form), not 'true'/'false'."
 }
