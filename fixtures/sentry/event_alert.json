@@ -1,0 +1,190 @@
+{
+  "action": "triggered",
+  "installation": {
+    "uuid": "7a485448-a9e2-4c85-8a3c-4f44175783c9"
+  },
+  "data": {
+    "event": {
+      "event_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "project": 4505469596663808,
+      "release": "web@2.14.0",
+      "dist": null,
+      "platform": "node",
+      "message": "",
+      "datetime": "2026-10-28T14:03:12.418000Z",
+      "timestamp": 1793196192.418,
+      "level": "error",
+      "logger": "",
+      "culprit": "POST /api/orders",
+      "location": "src/server/orders/service.ts",
+      "title": "TypeError: Cannot read properties of undefined (reading 'id')",
+      "type": "error",
+      "environment": "production",
+      "server_name": "web-7d9f8c6b5-x2k4p",
+      "issue_id": "4621849263",
+      "issue_url": "https://sentry.io/api/0/organizations/demo-co/issues/4621849263/",
+      "url": "https://sentry.io/api/0/projects/demo-co/web/events/a1b2c3d4e5f60718293a4b5c6d7e8f90/",
+      "web_url": "https://demo-co.sentry.io/issues/4621849263/events/a1b2c3d4e5f60718293a4b5c6d7e8f90/",
+      "exception": {
+        "values": [
+          {
+            "type": "TypeError",
+            "value": "Cannot read properties of undefined (reading 'id')",
+            "mechanism": { "type": "onunhandledrejection", "handled": false },
+            "stacktrace": {
+              "frames": [
+                {
+                  "filename": "node:internal/process/task_queues",
+                  "abs_path": "node:internal/process/task_queues",
+                  "module": "task_queues",
+                  "function": "process.processTicksAndRejections",
+                  "lineno": 95,
+                  "colno": 5,
+                  "in_app": false
+                },
+                {
+                  "filename": "/app/node_modules/express/lib/router/layer.js",
+                  "abs_path": "/app/node_modules/express/lib/router/layer.js",
+                  "module": "express.lib.router:layer",
+                  "function": "Layer.handle [as handle_request]",
+                  "lineno": 95,
+                  "colno": 5,
+                  "in_app": false
+                },
+                {
+                  "filename": "src/server/orders/route.ts",
+                  "abs_path": "/app/dist/server/orders/route.js",
+                  "module": "server.orders:route",
+                  "function": "createOrderHandler",
+                  "lineno": 41,
+                  "colno": 22,
+                  "in_app": true,
+                  "pre_context": [
+                    "export async function createOrderHandler(req, res) {",
+                    "  const input = parseOrder(req.body);"
+                  ],
+                  "context_line": "  const order = await createOrder(req.user, input);",
+                  "post_context": ["  res.status(201).json(order);", "}"]
+                },
+                {
+                  "filename": "src/server/orders/service.ts",
+                  "abs_path": "/app/dist/server/orders/service.js",
+                  "module": "server.orders:service",
+                  "function": "createOrder",
+                  "lineno": 88,
+                  "colno": 31,
+                  "in_app": true,
+                  "pre_context": [
+                    "export async function createOrder(user, input) {",
+                    "  const cart = await loadCart(input.cartId);"
+                  ],
+                  "context_line": "  const customerId = cart.customer.id;",
+                  "post_context": [
+                    "  const total = computeTotal(cart.items);",
+                    "  return db.orders.insert({ customerId, total });"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "breadcrumbs": {
+        "values": [
+          {
+            "timestamp": 1793196190.102,
+            "type": "http",
+            "category": "http",
+            "level": "info",
+            "message": null,
+            "data": {
+              "method": "GET",
+              "url": "https://api.payments.example.com/v1/customers/cus_19ab",
+              "status_code": 200
+            }
+          },
+          {
+            "timestamp": 1793196191.876,
+            "type": "default",
+            "category": "query",
+            "level": "info",
+            "message": "select * from carts where id = $1",
+            "data": { "duration_ms": 4 }
+          },
+          {
+            "timestamp": 1793196192.401,
+            "type": "default",
+            "category": "console",
+            "level": "warning",
+            "message": "cart 8f1d without customer",
+            "data": null
+          }
+        ]
+      },
+      "tags": [
+        ["environment", "production"],
+        ["level", "error"],
+        ["release", "web@2.14.0"],
+        ["runtime", "node v22.11.0"],
+        ["server_name", "web-7d9f8c6b5-x2k4p"],
+        ["transaction", "POST /api/orders"],
+        ["url", "https://shop.demo.local/api/orders"]
+      ],
+      "contexts": {
+        "runtime": { "name": "node", "version": "v22.11.0", "type": "runtime" },
+        "os": {
+          "name": "Linux",
+          "version": "6.1.0",
+          "kernel_version": "6.1.0-28-cloud-amd64",
+          "type": "os"
+        },
+        "trace": {
+          "trace_id": "3f2a9b8c7d6e4f10a1b2c3d4e5f60718",
+          "span_id": "9a8b7c6d5e4f3a2b",
+          "op": "http.server",
+          "status": "internal_error",
+          "type": "trace"
+        },
+        "app": { "app_start_time": "2026-10-28T09:12:44Z", "type": "app" }
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://shop.demo.local/api/orders",
+        "query_string": [["source", "checkout"]],
+        "data": { "cartId": "8f1d", "coupon": null },
+        "headers": [
+          ["Accept", "application/json"],
+          [
+            "Authorization",
+            "Bearer eyJhbGciOiJIUzI1NiJ9.demo-token-not-real.signature"
+          ],
+          ["Content-Type", "application/json"],
+          ["Cookie", "session=s%3Ademo-session-not-real; theme=dark"],
+          ["Host", "shop.demo.local"],
+          [
+            "User-Agent",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36"
+          ],
+          ["X-Request-Id", "req_01HF8Z3K9Q"]
+        ],
+        "env": { "REMOTE_ADDR": "203.0.113.24" }
+      },
+      "user": {
+        "id": "usr_4821",
+        "email": "maria.lopez@example.com",
+        "username": "mlopez",
+        "ip_address": "203.0.113.24"
+      },
+      "sdk": { "name": "sentry.javascript.node", "version": "8.38.0" },
+      "extra": { "cartItems": 3 },
+      "fingerprint": ["{{ default }}"],
+      "hashes": ["c2bd4ec6b0b1e1d9f6f0c1a8d5b2e3f4"]
+    },
+    "triggered_rule": "Errores nuevos en producción"
+  },
+  "actor": {
+    "type": "application",
+    "id": "sentry",
+    "name": "Sentry"
+  }
+}

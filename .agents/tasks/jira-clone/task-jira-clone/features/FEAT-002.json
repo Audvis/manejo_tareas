@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "plan.md increment 2: the complete Supabase database per design §4, §5 and §16 — ten migrations (extensions/enums, identity & tenancy, projects/tickets, collaboration/activity, tokens/integrations, ingestion tables + ticket_cards view + apply_error_occurrence/apply_error_signal, RPCs, RLS + privilege model, storage, realtime), seed with Demo and Acme orgs, the pure rank module with its Vitest parity test, a small pgTAP suite (001–004), and generated database types. Depends on FEAT-001. All later FEATs depend on this schema.",
-  "status": "pending",
+  "status": "done",
   "steps": [
     "Run `docker info`. If it fails, `Start-Process \"C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe\"` and poll `docker info` every 10 s for up to 3 minutes. Record the outcome in findings.",
     "Run `npx --no-install supabase init` (answer no to IDE settings if prompted; use `--force` only if config exists). Edit supabase/config.toml per design §16: project_id manejo_tareas, [db] major_version = 17, [api] schemas = [\"public\",\"graphql_public\"], [auth] site_url http://localhost:3000 and additional_redirect_urls, [auth.email] enable_signup = true, enable_confirmations = false, minimum_password_length = 8, templates magic_link/recovery/confirmation with content_path ./supabase/templates/*.html, [storage.buckets.attachments] public = false, file_size_limit = \"50MiB\", realtime enabled.",
@@ -40,5 +40,5 @@
     "npm run lint ; npm run typecheck ; npm run format:check"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Docker: first docker info failed (server not running); Docker Desktop was started and the server came up. Windows reserves TCP 54287-54486 on this machine, so supabase start could not bind 54322; verification ran with the config ports temporarily shifted by +4000 and config.toml was restored to 54321-54327 before commit (fix locally with net stop winnat / net start winnat as admin). db:reset clean, db:test 136/136 pass, PG 17.11, db:types regenerates byte-identical, npm test/lint/typecheck/format:check/build pass. Deviations: (1) occurrence/regression system comments keep the delivery id in metadata.deliveryId and leave comments.delivery_id null, because one delivery (log batch) can comment on several tickets and the specified unique index (delivery_id, system_kind) is reserved for idempotent signal comments. (2) guard_archived_project also allows the parent_id set-null caused by deleting a parent epic and skips rows whose org is already gone, so admins can delete archived epics and org deletion cascades. (3) organizations.slug check casts to text because the citext ~ operator is case-insensitive. (4) Extra private helpers: sync_user_email, sync_profile_principal, new_url_token, actor_kind, is_org_principal, write_activity, integration_type_label (no grants to API roles). (5) enable_signup is set under [auth] (the CLI 3 key); [auth.email] has no enable_signup key. (6) Seed adds one API token principal per org (hashes match no usable token) for pgTAP actor tests. database.types.ts is the raw CLI output (unformatted, prettier/eslint-ignored)."
 }

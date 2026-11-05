@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <body
+    style="font-family: system-ui, sans-serif; line-height: 1.5; color: #111"
+  >
+    <h2>Confirma tu correo</h2>
+    <p>
+      Gracias por registrarte en Manejo de Tareas. Confirma tu dirección de
+      correo:
+    </p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}"
+        >Confirmar correo</a
+      >
+    </p>
+    <p>Si no creaste una cuenta, puedes ignorar este correo.</p>
+    <hr />
+    <h2>Confirm your email</h2>
+    <p>
+      Thanks for signing up for Manejo de Tareas. Please confirm your email
+      address:
+    </p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}"
+        >Confirm email</a
+      >
+    </p>
+    <p>If you did not create an account, you can ignore this email.</p>
+  </body>
+</html>
