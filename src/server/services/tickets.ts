@@ -1,0 +1,150 @@
+import "server-only";
+import type {
+  TicketPriority,
+  TicketSource,
+  TicketType,
+} from "@/lib/domain/enums";
+import type { TicketPatch } from "@/lib/domain/schemas";
+import type { Database, Json } from "@/lib/supabase/database.types";
+import { AppError, toAppError } from "@/server/db/errors";
+import { nextRank } from "./rank";
+import type { Db, ServiceCtx } from "./types";
+
+// Ticket writes always go through the §4.8 RPCs, never `from("tickets")`
+// insert/update, so the same code works with scopedDb (FEAT-005).
+
+export type TicketRow =
+  Database["public"]["Functions"]["create_ticket"]["Returns"];
+
+type Fn<N extends keyof Database["public"]["Functions"]> =
+  Database["public"]["Functions"][N]["Args"];
+
+/**
+ * The generated RPC arg types mark every parameter as non-null, but the SQL
+ * functions accept null for optional values. This keeps the call sites honest
+ * about which values may be null.
+ */
+function rpcArgs<N extends keyof Database["public"]["Functions"]>(args: {
+  [K in keyof Fn<N>]: Fn<N>[K] | null;
+}): Fn<N> {
+  return args as Fn<N>;
+}
+
+export type CreateTicketInput = {
+  projectId: string;
+  type: TicketType;
+  title: string;
+  description?: string | null;
+  priority: TicketPriority;
+  assigneeId?: string | null;
+  parentId?: string | null;
+  dueDate?: string | null;
+  labels?: string[];
+  source?: TicketSource;
+  statusKey?: string | null;
+};
+
+async function initialStatusId(db: Db, projectId: string): Promise<string> {
+  const { data, error } = await db
+    .from("project_statuses")
+    .select("id")
+    .eq("project_id", projectId)
+    .eq("is_initial", true)
+    .maybeSingle();
+  if (error) throw toAppError(error);
+  if (!data) throw new AppError("project_not_found");
+  return data.id;
+}
+
+async function statusIdByKey(
+  db: Db,
+  projectId: string,
+  key: string,
+): Promise<string> {
+  const { data, error } = await db
+    .from("project_statuses")
+    .select("id")
+    .eq("project_id", projectId)
+    .eq("key", key)
+    .maybeSingle();
+  if (error) throw toAppError(error);
+  if (!data) throw new AppError("status_not_in_project");
+  return data.id;
+}
+
+export async function createTicket(
+  db: Db,
+  ctx: ServiceCtx,
+  input: CreateTicketInput,
+): Promise<TicketRow> {
+  const statusId = input.statusKey
+    ? await statusIdByKey(db, input.projectId, input.statusKey)
+    : await initialStatusId(db, input.projectId);
+  const rank = await nextRank(db, input.projectId, statusId);
+
+  const { data, error } = await db.rpc(
+    "create_ticket",
+    rpcArgs<"create_ticket">({
+      p_org_id: ctx.orgId,
+      p_project_id: input.projectId,
+      p_type: input.type,
+      p_title: input.title.trim(),
+      p_description: input.description?.trim() ? input.description : null,
+      p_priority: input.priority,
+      p_assignee_id: input.assigneeId ?? null,
+      p_parent_id: input.parentId ?? null,
+      p_due_date: input.dueDate ?? null,
+      p_labels: input.labels ?? [],
+      p_rank: rank,
+      p_source: input.source ?? "manual",
+      p_actor_id: ctx.actorId ?? null,
+      p_status_key: input.statusKey ?? null,
+    }),
+  );
+  if (error) throw toAppError(error);
+  if (!data) throw new AppError("internal_error");
+  return data as TicketRow;
+}
+
+/** Single-field patch through update_ticket (inline edits, MCP update_ticket). */
+export async function updateTicket(
+  db: Db,
+  ctx: ServiceCtx,
+  ticketId: string,
+  patch: TicketPatch,
+): Promise<TicketRow> {
+  let value: Json = patch.value;
+  if (patch.field === "title") value = patch.value.trim();
+  if (patch.field === "description" && !patch.value?.trim()) value = null;
+
+  const { data, error } = await db.rpc(
+    "update_ticket",
+    rpcArgs<"update_ticket">({
+      p_org_id: ctx.orgId,
+      p_ticket_id: ticketId,
+      p_patch: { [patch.field]: value },
+      p_actor_id: ctx.actorId ?? null,
+    }),
+  );
+  if (error) throw toAppError(error);
+  if (!data) throw new AppError("internal_error");
+  return data as TicketRow;
+}
+
+export async function setTicketLabels(
+  db: Db,
+  ctx: ServiceCtx,
+  ticketId: string,
+  labels: string[],
+): Promise<void> {
+  const { error } = await db.rpc(
+    "set_ticket_labels",
+    rpcArgs<"set_ticket_labels">({
+      p_org_id: ctx.orgId,
+      p_ticket_id: ticketId,
+      p_label_names: labels,
+      p_actor_id: ctx.actorId ?? null,
+    }),
+  );
+  if (error) throw toAppError(error);
+}

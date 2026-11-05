@@ -1,0 +1,278 @@
+import { Archive, Eye } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Link } from "@/i18n/navigation";
+import type { OrgRole, StatusCategory } from "@/lib/domain/enums";
+import { cn } from "@/lib/utils";
+import { roleAtLeast } from "@/lib/domain/roles";
+import type { MemberOption } from "@/server/queries/projects";
+import type {
+  LabelRef,
+  TicketDetailData,
+  TicketRef,
+} from "@/server/queries/tickets";
+import { PriorityIcon } from "./PriorityIcon";
+import {
+  DeleteTicketButton,
+  TicketDescriptionField,
+  TicketFields,
+  TicketTitleField,
+} from "./TicketFields";
+import { TicketTypeIcon } from "./TicketTypeIcon";
+
+const STATUS_TONE: Record<StatusCategory, string> = {
+  todo: "bg-muted text-foreground",
+  in_progress: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  done: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+};
+
+export async function StatusBadge({
+  statusKey,
+  name,
+  category,
+}: {
+  statusKey: string;
+  name: string | null;
+  category: StatusCategory;
+}) {
+  const t = await getTranslations("tickets.status");
+  return (
+    <Badge
+      variant="secondary"
+      className={cn("font-medium", STATUS_TONE[category])}
+      data-testid="ticket-status"
+    >
+      {name ?? (t.has(statusKey) ? t(statusKey) : statusKey)}
+    </Badge>
+  );
+}
+
+/**
+ * design §10 ticket detail (server component). Used by browse/[ticketKey];
+ * FEAT-004 reuses it inside a Sheet for board/list.
+ */
+export async function TicketDetail({
+  ticket,
+  orgId,
+  orgSlug,
+  role,
+  members,
+  epics,
+  labels,
+}: {
+  ticket: TicketDetailData;
+  orgId: string;
+  orgSlug: string;
+  role: OrgRole;
+  members: MemberOption[];
+  epics: TicketRef[];
+  labels: LabelRef[];
+}) {
+  const t = await getTranslations("tickets");
+  const tProjects = await getTranslations("projects");
+  const format = await getFormatter();
+  const archived = ticket.project.archivedAt !== null;
+  const canEdit = roleAtLeast(role, "member") && !archived;
+  const target = { orgId, ticketId: ticket.id };
+  const doneChildren = ticket.children.filter(
+    (c) => c.statusCategory === "done",
+  ).length;
+  const reporterName = ticket.reporter
+    ? ticket.reporter.kind === "user"
+      ? ticket.reporter.displayName
+      : `${t(`principal.${ticket.reporter.kind}`)}: ${ticket.reporter.displayName}`
+    : t("principal.system");
+
+  return (
+    <article
+      className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6"
+      data-testid="ticket-detail"
+    >
+      <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+        <Link href={`/${orgSlug}/projects`} className="hover:text-foreground">
+          {tProjects("title")}
+        </Link>
+        <span aria-hidden>/</span>
+        <Link
+          href={`/${orgSlug}/projects/${ticket.project.key}/settings`}
+          className="hover:text-foreground"
+        >
+          {ticket.project.name}
+        </Link>
+        {ticket.parent ? (
+          <>
+            <span aria-hidden>/</span>
+            <Link
+              href={`/${orgSlug}/browse/${ticket.parent.key}`}
+              className="flex items-center gap-1 hover:text-foreground"
+            >
+              <TicketTypeIcon type="epic" className="size-4" />
+              {ticket.parent.key}
+            </Link>
+          </>
+        ) : null}
+        <span aria-hidden>/</span>
+        <span className="flex items-center gap-1.5 font-medium text-foreground">
+          <TicketTypeIcon type={ticket.type} className="size-4" />
+          <span className="sr-only">{t(`type.${ticket.type}`)}</span>
+          <span data-testid="ticket-key">{ticket.key}</span>
+        </span>
+      </nav>
+
+      {archived ? (
+        <Alert>
+          <Archive className="size-4" />
+          <AlertDescription>{t("archivedReadOnly")}</AlertDescription>
+        </Alert>
+      ) : !roleAtLeast(role, "member") ? (
+        <Alert>
+          <Eye className="size-4" />
+          <AlertDescription>{t("viewerReadOnly")}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid min-w-0 content-start gap-6">
+          <TicketTitleField
+            target={target}
+            value={ticket.title}
+            canEdit={canEdit}
+          />
+          <TicketDescriptionField
+            target={target}
+            value={ticket.description}
+            canEdit={canEdit}
+          />
+
+          {ticket.type === "epic" ? (
+            <section className="grid gap-3" data-testid="epic-children">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold">{t("children.title")}</h2>
+                {ticket.children.length > 0 ? (
+                  <span className="text-xs text-muted-foreground">
+                    {t("children.progress", {
+                      done: doneChildren,
+                      total: ticket.children.length,
+                    })}
+                  </span>
+                ) : null}
+              </div>
+              {ticket.children.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {t("children.empty")}
+                </p>
+              ) : (
+                <ul className="divide-y rounded-md border">
+                  {ticket.children.map((child) => (
+                    <li key={child.id}>
+                      <Link
+                        href={`/${orgSlug}/browse/${child.key}`}
+                        className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-accent"
+                      >
+                        <TicketTypeIcon type={child.type} />
+                        <span className="w-16 shrink-0 font-mono text-xs text-muted-foreground">
+                          {child.key}
+                        </span>
+                        <span
+                          className={cn(
+                            "min-w-0 flex-1 truncate",
+                            child.statusCategory === "done" &&
+                              "text-muted-foreground line-through",
+                          )}
+                        >
+                          {child.title}
+                        </span>
+                        <PriorityIcon priority={child.priority} />
+                        <StatusBadge
+                          statusKey={child.statusKey}
+                          name={null}
+                          category={child.statusCategory}
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ) : null}
+        </div>
+
+        <aside className="grid content-start gap-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <CardTitle className="text-sm">{t("details")}</CardTitle>
+              <StatusBadge
+                statusKey={ticket.status.key}
+                name={ticket.status.name}
+                category={ticket.status.category}
+              />
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              <TicketFields
+                target={target}
+                canEdit={canEdit}
+                type={ticket.type}
+                hasChildren={ticket.children.length > 0}
+                priority={ticket.priority}
+                assigneeId={ticket.assigneeId}
+                parentId={ticket.parentId}
+                dueDate={ticket.dueDate}
+                labels={ticket.labels.map((l) => l.name)}
+                people={members.map((m) => ({
+                  id: m.id,
+                  displayName: m.displayName,
+                  avatarUrl: m.avatarUrl,
+                }))}
+                epics={epics}
+                availableLabels={labels}
+              />
+              <Separator />
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                <dt className="text-muted-foreground">
+                  {t("fields.reporter")}
+                </dt>
+                <dd className="truncate" data-testid="ticket-reporter">
+                  {reporterName}
+                </dd>
+                <dt className="text-muted-foreground">{t("fields.source")}</dt>
+                <dd data-testid="ticket-source">
+                  {t(`source.${ticket.source}`)}
+                </dd>
+                <dt className="text-muted-foreground">{t("fields.created")}</dt>
+                <dd>
+                  <time dateTime={ticket.createdAt}>
+                    {format.dateTime(new Date(ticket.createdAt), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </time>
+                </dd>
+                <dt className="text-muted-foreground">{t("fields.updated")}</dt>
+                <dd>
+                  <time dateTime={ticket.updatedAt}>
+                    {format.dateTime(new Date(ticket.updatedAt), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </time>
+                </dd>
+              </dl>
+            </CardContent>
+          </Card>
+          {roleAtLeast(role, "admin") ? (
+            <div className="flex justify-end">
+              <DeleteTicketButton
+                target={target}
+                ticketKey={ticket.key}
+                redirectTo={`/${orgSlug}/projects`}
+              />
+            </div>
+          ) : null}
+        </aside>
+      </div>
+    </article>
+  );
+}

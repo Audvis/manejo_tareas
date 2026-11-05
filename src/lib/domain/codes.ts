@@ -41,6 +41,8 @@ export const APP_ERROR_CODES = [
   "file_too_large",
   "file_type_blocked",
   "upload_failed",
+  // Supabase Auth failures; messageKey is auth.errors.<code> (§6.1)
+  "auth_failed",
 ] as const;
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
 
@@ -137,5 +139,7 @@ export const VALIDATION_KEYS = [
   "validation.invalid_format.other",
   "validation.custom",
   "validation.parent_not_epic",
+  "validation.slug_reserved",
+  "validation.passwords_mismatch",
 ] as const;
 export type ValidationKey = (typeof VALIDATION_KEYS)[number];

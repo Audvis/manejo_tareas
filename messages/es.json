@@ -1,0 +1,485 @@
+{
+  "common": {
+    "tagline": "Gestión de tareas que convierte errores en tickets",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "create": "Crear",
+    "creating": "Creando…",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "close": "Cerrar",
+    "back": "Volver",
+    "none": "Ninguno",
+    "optional": "Opcional",
+    "loading": "Cargando…",
+    "saved": "Cambios guardados",
+    "noResults": "Sin resultados",
+    "readOnly": "Solo lectura",
+    "notFound": {
+      "title": "Página no encontrada",
+      "description": "La página que buscas no existe o no tienes acceso a ella.",
+      "action": "Volver al inicio"
+    },
+    "markdown": {
+      "write": "Escribir",
+      "preview": "Vista previa",
+      "placeholder": "Escribe en Markdown…",
+      "empty": "Nada que previsualizar.",
+      "hint": "Admite Markdown: **negrita**, listas, tablas y `código`."
+    },
+    "theme": {
+      "label": "Cambiar tema",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "system": "Sistema"
+    },
+    "language": {
+      "label": "Cambiar idioma",
+      "es": "Español",
+      "en": "English"
+    }
+  },
+  "auth": {
+    "submitting": "Enviando…",
+    "signOut": "Cerrar sesión",
+    "login": {
+      "title": "Inicia sesión",
+      "subtitle": "Accede a tu espacio de trabajo.",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "submit": "Iniciar sesión",
+      "passwordTab": "Contraseña",
+      "magicTab": "Enlace mágico",
+      "magicSubmit": "Enviarme un enlace",
+      "magicHint": "Te enviaremos un enlace de un solo uso para entrar sin contraseña.",
+      "magicSent": "Revisa tu correo: te enviamos un enlace para iniciar sesión.",
+      "forgot": "¿Olvidaste tu contraseña?",
+      "noAccount": "¿No tienes cuenta?",
+      "signupLink": "Regístrate",
+      "linkInvalid": "El enlace no es válido o ya expiró. Solicita uno nuevo."
+    },
+    "signup": {
+      "title": "Crea tu cuenta",
+      "subtitle": "Empieza a organizar el trabajo de tu equipo.",
+      "displayName": "Nombre",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "passwordHint": "Mínimo 8 caracteres.",
+      "submit": "Crear cuenta",
+      "haveAccount": "¿Ya tienes cuenta?",
+      "loginLink": "Inicia sesión",
+      "confirmEmail": "Te enviamos un correo para confirmar tu cuenta."
+    },
+    "forgot": {
+      "title": "Recupera tu contraseña",
+      "subtitle": "Te enviaremos un enlace para restablecerla.",
+      "email": "Correo electrónico",
+      "submit": "Enviar enlace",
+      "sent": "Si existe una cuenta con ese correo, recibirás un enlace en unos minutos.",
+      "back": "Volver a iniciar sesión"
+    },
+    "reset": {
+      "title": "Nueva contraseña",
+      "subtitle": "Elige una contraseña nueva para tu cuenta.",
+      "password": "Nueva contraseña",
+      "confirm": "Confirmar contraseña",
+      "submit": "Guardar contraseña",
+      "success": "Contraseña actualizada",
+      "noSession": "El enlace de recuperación expiró o ya se usó. Solicita uno nuevo."
+    },
+    "errors": {
+      "invalid_credentials": "Correo o contraseña incorrectos.",
+      "email_not_confirmed": "Confirma tu correo antes de iniciar sesión.",
+      "user_already_exists": "Ya existe una cuenta con ese correo.",
+      "email_exists": "Ya existe una cuenta con ese correo.",
+      "weak_password": "La contraseña es demasiado débil.",
+      "same_password": "La nueva contraseña debe ser distinta de la actual.",
+      "email_address_invalid": "El correo no es válido.",
+      "over_email_send_rate_limit": "Enviamos demasiados correos. Espera un momento e inténtalo de nuevo.",
+      "over_request_rate_limit": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "otp_expired": "El enlace expiró. Solicita uno nuevo.",
+      "signup_disabled": "El registro está desactivado.",
+      "session_expired": "Tu sesión expiró. Inicia sesión de nuevo.",
+      "unknown": "No se pudo completar la operación. Inténtalo de nuevo."
+    }
+  },
+  "shell": {
+    "nav": {
+      "projects": "Proyectos",
+      "account": "Mi cuenta"
+    },
+    "sidebar": {
+      "label": "Navegación principal",
+      "projectsHeading": "Proyectos",
+      "noProjects": "Aún no hay proyectos"
+    },
+    "jump": {
+      "label": "Ir a un ticket",
+      "placeholder": "Ir a ticket (OPS-12)",
+      "invalid": "Escribe una clave de ticket válida, como OPS-12."
+    },
+    "userMenu": {
+      "label": "Menú de usuario",
+      "account": "Mi cuenta",
+      "signOut": "Cerrar sesión"
+    },
+    "openMenu": "Abrir menú"
+  },
+  "account": {
+    "title": "Mi cuenta",
+    "subtitle": "Tu perfil es visible para los miembros de tus organizaciones.",
+    "email": "Correo electrónico",
+    "displayName": "Nombre visible",
+    "avatarUrl": "URL del avatar",
+    "avatarHint": "Una imagen pública (https). Déjalo vacío para usar tus iniciales.",
+    "locale": "Idioma",
+    "saved": "Perfil actualizado",
+    "backToApp": "Volver a la app"
+  },
+  "org": {
+    "onboarding": {
+      "title": "Crea tu organización",
+      "subtitle": "Una organización agrupa proyectos, miembros e integraciones.",
+      "name": "Nombre de la organización",
+      "slug": "Identificador en la URL",
+      "slugHint": "Tus direcciones serán {url}",
+      "submit": "Crear organización",
+      "disabledTitle": "La creación de organizaciones está desactivada",
+      "disabledDescription": "Pide a un administrador que te envíe una invitación para unirte a su organización.",
+      "signedInAs": "Sesión iniciada como {email}"
+    },
+    "switcher": {
+      "label": "Cambiar de organización",
+      "heading": "Tus organizaciones",
+      "create": "Crear organización"
+    }
+  },
+  "members": {
+    "title": "Miembros",
+    "role": {
+      "viewer": "Lector",
+      "member": "Miembro",
+      "admin": "Administrador",
+      "owner": "Propietario"
+    }
+  },
+  "invitations": {
+    "title": "Invitación",
+    "joinOrg": "Te invitaron a unirte a {org}",
+    "asRole": "Rol: {role}",
+    "forEmail": "Invitación para {email}",
+    "accept": "Aceptar invitación",
+    "signInToAccept": "Inicia sesión para aceptar",
+    "signUpToAccept": "Crear una cuenta",
+    "accepted": "Te uniste a la organización",
+    "status": {
+      "expired": "Esta invitación expiró. Pide una nueva al administrador.",
+      "revoked": "Esta invitación fue revocada.",
+      "accepted": "Esta invitación ya fue aceptada.",
+      "invalid": "La invitación no es válida."
+    }
+  },
+  "projects": {
+    "title": "Proyectos",
+    "subtitle": "Organiza el trabajo de {org} por proyecto.",
+    "new": "Nuevo proyecto",
+    "showArchived": "Mostrar archivados",
+    "archivedBadge": "Archivado",
+    "empty": "Aún no hay proyectos.",
+    "emptyAdmin": "Crea el primer proyecto para empezar a registrar tickets.",
+    "emptyMember": "Pide a un administrador que cree un proyecto.",
+    "openTickets": "{count, plural, =0 {Sin tickets abiertos} one {# ticket abierto} other {# tickets abiertos}}",
+    "settingsLink": "Configuración",
+    "newTicket": "Nuevo ticket",
+    "create": {
+      "title": "Nuevo proyecto",
+      "description": "La clave identifica los tickets (OPS-1, OPS-2…) y no se puede cambiar después.",
+      "name": "Nombre",
+      "key": "Clave",
+      "keyHint": "De 2 a 10 caracteres: letras mayúsculas y números, empezando por una letra.",
+      "descriptionLabel": "Descripción",
+      "submit": "Crear proyecto",
+      "created": "Proyecto {key} creado"
+    },
+    "settings": {
+      "title": "Configuración de {key}",
+      "general": "General",
+      "name": "Nombre",
+      "description": "Descripción",
+      "key": "Clave",
+      "keyImmutable": "La clave no se puede cambiar.",
+      "defaultAssignee": "Responsable por defecto",
+      "defaultAssigneeHint": "Se asigna a los tickets nuevos que no tengan responsable.",
+      "noDefaultAssignee": "Sin responsable por defecto",
+      "saved": "Proyecto actualizado",
+      "archiveTitle": "Archivar proyecto",
+      "archiveDescription": "Un proyecto archivado es de solo lectura: no se pueden crear ni editar sus tickets.",
+      "unarchiveDescription": "Desarchiva el proyecto para volver a crear y editar tickets.",
+      "archive": "Archivar",
+      "unarchive": "Desarchivar",
+      "archived": "Proyecto archivado",
+      "unarchived": "Proyecto desarchivado",
+      "archivedBanner": "Este proyecto está archivado y es de solo lectura.",
+      "readOnlyNotice": "Solo los administradores pueden cambiar la configuración del proyecto."
+    },
+    "recent": "Actualizados recientemente",
+    "noTickets": "Aún no hay tickets en este proyecto."
+  },
+  "tickets": {
+    "type": {
+      "bug": "Error",
+      "task": "Tarea",
+      "story": "Historia",
+      "epic": "Épica"
+    },
+    "priority": {
+      "lowest": "Mínima",
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta",
+      "highest": "Máxima"
+    },
+    "status": {
+      "todo": "Por hacer",
+      "in_progress": "En curso",
+      "in_review": "En revisión",
+      "done": "Hecho"
+    },
+    "source": {
+      "manual": "Manual",
+      "mcp": "Agente (MCP)",
+      "sentry": "Sentry",
+      "cloudwatch_alarm": "Alarma de CloudWatch",
+      "cloudwatch_logs": "CloudWatch Logs",
+      "webhook": "Webhook"
+    },
+    "fields": {
+      "title": "Título",
+      "description": "Descripción",
+      "type": "Tipo",
+      "priority": "Prioridad",
+      "status": "Estado",
+      "assignee": "Responsable",
+      "reporter": "Informador",
+      "labels": "Etiquetas",
+      "dueDate": "Fecha límite",
+      "parent": "Épica",
+      "project": "Proyecto",
+      "source": "Origen",
+      "created": "Creado",
+      "updated": "Actualizado"
+    },
+    "principal": {
+      "user": "Persona",
+      "api_token": "Agente",
+      "integration": "Integración",
+      "system": "Sistema"
+    },
+    "unassigned": "Sin asignar",
+    "noDueDate": "Sin fecha",
+    "noParent": "Sin épica",
+    "noLabels": "Sin etiquetas",
+    "noDescription": "Sin descripción.",
+    "clearDate": "Quitar fecha",
+    "editTitle": "Editar título",
+    "editDescription": "Editar descripción",
+    "details": "Detalles",
+    "archivedReadOnly": "El proyecto está archivado: este ticket es de solo lectura.",
+    "viewerReadOnly": "Tienes acceso de solo lectura en esta organización.",
+    "create": {
+      "title": "Nuevo ticket",
+      "submit": "Crear ticket",
+      "created": "Ticket {key} creado",
+      "noProjects": "No hay proyectos activos donde crear tickets."
+    },
+    "children": {
+      "title": "Tickets de la épica",
+      "empty": "Esta épica aún no tiene tickets.",
+      "progress": "{done} de {total} hechos"
+    },
+    "labelPicker": {
+      "placeholder": "Buscar o crear etiqueta…",
+      "create": "Crear «{name}»",
+      "empty": "No hay etiquetas.",
+      "limit": "Máximo {max} etiquetas.",
+      "remove": "Quitar {name}"
+    },
+    "epicPicker": {
+      "placeholder": "Buscar épica…",
+      "empty": "No hay épicas en este proyecto."
+    },
+    "assigneePicker": {
+      "placeholder": "Buscar persona…",
+      "empty": "Sin coincidencias."
+    },
+    "delete": {
+      "action": "Eliminar ticket",
+      "title": "¿Eliminar {key}?",
+      "description": "Se eliminarán sus comentarios, adjuntos y vínculos con errores. Esta acción no se puede deshacer.",
+      "confirm": "Eliminar definitivamente",
+      "deleted": "Ticket {key} eliminado"
+    }
+  },
+  "board": {
+    "title": "Tablero",
+    "empty": "No hay tickets en esta columna."
+  },
+  "list": {
+    "title": "Lista",
+    "empty": "No hay tickets que coincidan."
+  },
+  "filters": {
+    "title": "Filtros",
+    "clear": "Limpiar filtros",
+    "search": "Buscar tickets…"
+  },
+  "comments": {
+    "title": "Comentarios",
+    "empty": "Aún no hay comentarios.",
+    "system": {
+      "error_occurrences": "Se registraron {count} nuevas ocurrencias de este error.",
+      "error_regressed": "El error volvió a ocurrir y el ticket se reabrió.",
+      "external_resolved": "Marcado como resuelto en {source}.",
+      "external_unresolved": "Marcado como no resuelto en {source}.",
+      "external_assigned": "Asignado en {source}.",
+      "external_ignored": "Ignorado en {source}.",
+      "alarm_ok": "La alarma volvió al estado OK."
+    }
+  },
+  "attachments": {
+    "title": "Adjuntos",
+    "empty": "Sin adjuntos."
+  },
+  "activity": {
+    "title": "Actividad",
+    "ticket_created": "{actor} creó el ticket",
+    "field_changed": "{actor} cambió {field}",
+    "label_added": "{actor} añadió la etiqueta {label}",
+    "label_removed": "{actor} quitó la etiqueta {label}",
+    "comment_added": "{actor} comentó",
+    "comment_edited": "{actor} editó un comentario",
+    "comment_deleted": "{actor} eliminó un comentario",
+    "attachment_added": "{actor} adjuntó {file}",
+    "attachment_removed": "{actor} quitó el adjunto {file}",
+    "ticket_deleted": "{actor} eliminó {key}",
+    "error_linked": "{actor} vinculó un error",
+    "error_regressed": "El error volvió a ocurrir",
+    "external_signal": "{actor} envió una señal externa"
+  },
+  "errorsPanel": {
+    "title": "Contexto del error",
+    "level": {
+      "debug": "Depuración",
+      "info": "Información",
+      "warning": "Advertencia",
+      "error": "Error",
+      "fatal": "Fatal"
+    },
+    "enrichment": {
+      "http": "Sentry respondió HTTP {status}.",
+      "timeout": "Se agotó el tiempo de espera al consultar Sentry.",
+      "invalid_json": "Sentry devolvió una respuesta no válida.",
+      "too_large": "La respuesta de Sentry es demasiado grande.",
+      "network": "Error de red al consultar Sentry."
+    }
+  },
+  "integrations": {
+    "title": "Integraciones",
+    "reason": {
+      "resource": "Recurso no soportado",
+      "environment": "Entorno ignorado",
+      "insufficient_data": "Datos insuficientes",
+      "no_error_lines": "Sin líneas de error",
+      "no_linked_ticket": "Sin ticket vinculado",
+      "subscription_confirmed": "Suscripción confirmada",
+      "unsubscribe_confirmation": "Confirmación de baja",
+      "project_archived": "Proyecto archivado",
+      "below_min_level": "Por debajo del nivel mínimo"
+    },
+    "error": {
+      "invalid_json": "JSON no válido",
+      "schema_invalid": "El cuerpo no cumple el esquema",
+      "normalize_failed": "No se pudo normalizar el evento",
+      "time_budget_exceeded": "Se agotó el tiempo de procesamiento",
+      "dedup_conflict": "Conflicto de deduplicación",
+      "subscribe_failed": "Falló la confirmación de la suscripción",
+      "subscribe_url_invalid": "URL de suscripción no válida",
+      "project_archived": "Proyecto archivado",
+      "internal_error": "Error interno"
+    }
+  },
+  "tokens": {
+    "title": "Tokens de API"
+  },
+  "ingestion": {
+    "title": "Ingesta de errores"
+  },
+  "emails": {
+    "magicLinkSubject": "Tu enlace para iniciar sesión"
+  },
+  "errors": {
+    "last_owner": "La organización debe conservar al menos un propietario.",
+    "invalid_parent": "La épica no es válida: debe ser una épica del mismo proyecto.",
+    "epic_cannot_have_parent": "Una épica no puede pertenecer a otra épica.",
+    "epic_has_children": "No puedes cambiar el tipo: esta épica tiene tickets hijos.",
+    "immutable_field": "Este campo no se puede modificar.",
+    "assignee_not_member": "La persona asignada no es miembro de la organización.",
+    "status_not_in_project": "El estado no pertenece a este proyecto.",
+    "transition_not_allowed": "Esta transición de estado no está permitida.",
+    "invitation_invalid": "La invitación no es válida o ya fue usada.",
+    "invitation_expired": "La invitación expiró.",
+    "invitation_email_mismatch": "Esta invitación es para otro correo. Inicia sesión con la cuenta invitada.",
+    "email_not_confirmed": "Confirma tu correo antes de continuar.",
+    "invalid_rank": "No se pudo calcular la posición del ticket.",
+    "actor_required": "Falta el autor de la operación.",
+    "project_not_found": "El proyecto no existe.",
+    "project_archived": "El proyecto está archivado y es de solo lectura.",
+    "org_creation_disabled": "La creación de organizaciones está desactivada.",
+    "not_found": "No se encontró el recurso.",
+    "not_a_member": "La persona no es miembro de la organización.",
+    "invalid_target": "El destino no es válido.",
+    "invalid_patch": "El cambio no es válido.",
+    "forbidden": "No tienes permiso para realizar esta acción.",
+    "project_key_taken": "Ya existe un proyecto con esa clave en esta organización.",
+    "slug_taken": "Ese identificador ya está en uso.",
+    "slug_reserved": "Ese identificador está reservado.",
+    "label_exists": "Ya existe una etiqueta con ese nombre.",
+    "invitation_exists": "Ya hay una invitación activa para ese correo.",
+    "conflict": "El recurso ya existe.",
+    "validation_failed": "Revisa los campos marcados.",
+    "invalid_reference": "Uno de los elementos referenciados no existe.",
+    "internal_error": "Ocurrió un error inesperado. Inténtalo de nuevo.",
+    "file_too_large": "El archivo supera el tamaño máximo permitido.",
+    "file_type_blocked": "Este tipo de archivo no está permitido.",
+    "upload_failed": "No se pudo subir el archivo.",
+    "auth_failed": "No se pudo completar la autenticación."
+  },
+  "validation": {
+    "required": "Este campo es obligatorio.",
+    "invalid_type": "El valor no es válido.",
+    "invalid_value": "El valor no es válido.",
+    "too_small": {
+      "string": "Debe tener al menos {minimum} caracteres.",
+      "number": "Debe ser mayor o igual a {minimum}.",
+      "array": "Selecciona al menos {minimum}."
+    },
+    "too_big": {
+      "string": "Debe tener como máximo {maximum} caracteres.",
+      "number": "Debe ser menor o igual a {maximum}.",
+      "array": "Máximo {maximum} elementos."
+    },
+    "invalid_format": {
+      "email": "Escribe un correo válido.",
+      "url": "Escribe una URL válida (https://…).",
+      "uuid": "El identificador no es válido.",
+      "regex": "El formato no es válido.",
+      "date": "Escribe una fecha válida.",
+      "other": "El formato no es válido."
+    },
+    "custom": "El valor no es válido.",
+    "parent_not_epic": "El padre debe ser una épica.",
+    "slug_reserved": "Ese identificador está reservado.",
+    "passwords_mismatch": "Las contraseñas no coinciden."
+  }
+}

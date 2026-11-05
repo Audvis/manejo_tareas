@@ -1,0 +1,199 @@
+import { Settings } from "lucide-react";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CreateProjectDialog } from "@/components/projects/CreateProjectDialog";
+import { ShowArchivedToggle } from "@/components/projects/ShowArchivedToggle";
+import { CreateTicketDialog } from "@/components/tickets/CreateTicketDialog";
+import { PriorityIcon } from "@/components/tickets/PriorityIcon";
+import { StatusBadge } from "@/components/tickets/TicketDetail";
+import { TicketTypeIcon } from "@/components/tickets/TicketTypeIcon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
+import { roleAtLeast } from "@/lib/domain/roles";
+import { getOrgContext } from "@/server/queries/org";
+import {
+  countOpenTickets,
+  listMembers,
+  listProjects,
+} from "@/server/queries/projects";
+import {
+  listEpicsByProject,
+  listLabels,
+  listRecentTickets,
+} from "@/server/queries/tickets";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("projects");
+  return { title: t("title") };
+}
+
+export default async function ProjectsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ orgSlug: string }>;
+  searchParams: Promise<{ archived?: string }>;
+}) {
+  const [{ orgSlug }, { archived }] = await Promise.all([params, searchParams]);
+  const ctx = await getOrgContext(orgSlug);
+  if (!ctx) notFound();
+  const { org, role } = ctx;
+  const showArchived = archived === "1";
+  const isAdmin = roleAtLeast(role, "admin");
+  const canWrite = roleAtLeast(role, "member");
+
+  const projects = await listProjects(org.id, showArchived);
+  const active = projects.filter((p) => p.archived_at === null);
+  const [t, openCounts, recent, members, labels, epics] = await Promise.all([
+    getTranslations("projects"),
+    countOpenTickets(projects.map((p) => p.id)),
+    listRecentTickets(projects.map((p) => p.id)),
+    canWrite ? listMembers(org.id) : Promise.resolve([]),
+    canWrite ? listLabels(org.id) : Promise.resolve([]),
+    canWrite
+      ? listEpicsByProject(active.map((p) => p.id))
+      : Promise.resolve({}),
+  ]);
+
+  return (
+    <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid gap-1">
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground">
+            {t("subtitle", { org: org.name })}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Suspense>
+            <ShowArchivedToggle />
+          </Suspense>
+          {canWrite ? (
+            <CreateTicketDialog
+              orgId={org.id}
+              orgSlug={org.slug}
+              projects={active.map((p) => ({
+                id: p.id,
+                key: p.key,
+                name: p.name,
+              }))}
+              people={members.map((m) => ({
+                id: m.id,
+                displayName: m.displayName,
+                avatarUrl: m.avatarUrl,
+              }))}
+              labels={labels}
+              epicsByProject={epics}
+              triggerVariant="outline"
+            />
+          ) : null}
+          {isAdmin ? <CreateProjectDialog orgId={org.id} /> : null}
+        </div>
+      </header>
+
+      {projects.length === 0 ? (
+        <Card className="border-dashed">
+          <CardHeader className="items-center text-center">
+            <CardTitle>{t("empty")}</CardTitle>
+            <CardDescription>
+              {isAdmin ? t("emptyAdmin") : t("emptyMember")}
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2" data-testid="project-list">
+          {projects.map((project) => {
+            const tickets = recent[project.id] ?? [];
+            return (
+              <Card
+                key={project.id}
+                data-testid={`project-${project.key}`}
+                className="gap-4"
+              >
+                <CardHeader className="flex flex-row items-start justify-between gap-3">
+                  <div className="grid min-w-0 gap-1">
+                    <CardTitle className="flex items-center gap-2">
+                      <Badge variant="outline" className="font-mono">
+                        {project.key}
+                      </Badge>
+                      <span className="truncate">{project.name}</span>
+                      {project.archived_at ? (
+                        <Badge variant="secondary">{t("archivedBadge")}</Badge>
+                      ) : null}
+                    </CardTitle>
+                    <CardDescription className="line-clamp-2">
+                      {project.description ??
+                        t("openTickets", {
+                          count: openCounts.get(project.id) ?? 0,
+                        })}
+                    </CardDescription>
+                    {project.description ? (
+                      <span className="text-xs text-muted-foreground">
+                        {t("openTickets", {
+                          count: openCounts.get(project.id) ?? 0,
+                        })}
+                      </span>
+                    ) : null}
+                  </div>
+                  <Button variant="ghost" size="icon" asChild>
+                    <Link
+                      href={`/${org.slug}/projects/${project.key}/settings`}
+                      aria-label={t("settingsLink")}
+                    >
+                      <Settings className="size-4" />
+                    </Link>
+                  </Button>
+                </CardHeader>
+                <CardContent className="grid gap-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("recent")}
+                  </p>
+                  {tickets.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      {t("noTickets")}
+                    </p>
+                  ) : (
+                    <ul className="divide-y rounded-md border">
+                      {tickets.map((ticket) => (
+                        <li key={ticket.id}>
+                          <Link
+                            href={`/${org.slug}/browse/${ticket.key}`}
+                            className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
+                          >
+                            <TicketTypeIcon type={ticket.type} />
+                            <span className="w-16 shrink-0 font-mono text-xs text-muted-foreground">
+                              {ticket.key}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate">
+                              {ticket.title}
+                            </span>
+                            <PriorityIcon priority={ticket.priority} />
+                            <StatusBadge
+                              statusKey={ticket.statusKey}
+                              name={null}
+                              category={ticket.statusCategory}
+                            />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
