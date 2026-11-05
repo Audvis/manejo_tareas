@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "plan.md increments 3 and 4: Supabase client factories, proxy (session refresh + locale cookie redirect + auth gate), next-intl i18n (es default, en second, language switcher, message files), auth flows (password, magic link, reset, invitations accept), onboarding/org creation, app shell with org switcher, then projects (keys, archive, settings) and tickets CRUD (types incl. epic children, priority, assignee, reporter, labels, due date, Markdown description) through the DB RPCs, with shared services reusable by MCP. Depends on FEAT-002.",
-  "status": "pending",
+  "status": "done",
   "steps": [
     "Supabase clients per design §6.1: src/lib/supabase/server.ts (createServerClient with cookies getAll/setAll in try/catch), client.ts (createBrowserClient singleton), proxy.ts (updateSession), admin.ts (`import \"server-only\"`, service-role key, no session persistence). Type them with Database from database.types.ts.",
     "i18n: src/i18n/routing.ts (locales ['es','en'], defaultLocale 'es', localePrefix 'always', localeDetection false), request.ts (load messages/${locale}.json, timeZone from validated `tz` cookie else DEFAULT_TIME_ZONE), navigation.ts (createNavigation). messages/es.json + en.json with all namespaces of §6.3 (common, auth incl. auth.errors.<code>, shell, org, members, invitations, projects, tickets incl. type/priority/status/source, board, list, filters, comments, attachments, activity, errorsPanel, integrations, tokens, errors.<code> for every APP_ERROR_CODES value, validation, ingestion, emails). Spanish is the primary copy.",

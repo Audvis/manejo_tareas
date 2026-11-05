@@ -61,3 +61,33 @@ Re-run after resume (Docker 28.3.2, standard config.toml ports 54321-54327; the 
 - `npm run db:types`: regenerated file has the same SHA-256 as the working-tree file.
 - RLS via PostgREST: `ana@demo.local` sees 24 tickets, only Demo's org id, and only org `demo`; `tickets?organization_id=eq.<Acme>` returns 0 rows. `owner@acme.local` sees 5 tickets and only org `acme`. Anonymous `GET /rest/v1/tickets` returns HTTP 401.
 - `npm test` (21 passed), `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`: all exit 0.
+
+## FEAT-003
+
+Environment: Windows, PowerShell, Node 22.23.4, Docker Desktop running, Supabase local stack on the standard ports (API 54321, DB 54322, Mailpit 54324). Resumed from the WIP commit `0b6cb3a`. The diff covers every file listed in FEAT-003.json steps 1-11. The untracked `scripts/concurrency-check.ts` is step 12 of FEAT-003. It was formatted with Prettier and committed as `18dd9de`.
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` | exit 0 |
+| `npm run lint` | exit 0 |
+| `npm run format:check` | exit 0 (after `prettier --write scripts/concurrency-check.ts`, the only file it flagged) |
+| `npm test` | exit 0, 21 passed |
+| `npm run check:i18n` | exit 0, "361 keys per locale, 138 required code/enum keys present in es, en" |
+| `npm run build` | exit 0. Routes: `/[locale]`, `/[locale]/[orgSlug]`, `.../projects`, `.../projects/[projectKey]/settings`, `.../browse/[ticketKey]`, `/[locale]/{login,signup,forgot-password,reset-password,onboarding,account,invite/[token]}`, `/[locale]/[...rest]`, `/auth/{confirm,callback}`, plus the proxy |
+| `npm run check:concurrency` | exit 0. "created 50 tickets in 282 ms as ana@demo.local", "numbers 51..100, distinct 50, keys unique", "PASS: 50 unique sequential numbers (max - min = 49)" (AC 11). The range starts at 51 because an earlier interrupted run had already created LOAD-1..50 |
+
+Runtime checks: `npm run dev` ran in the background on http://localhost:3000. A stale dev server from the interrupted run (PID 33528) was stopped first. A Playwright script drove headless Edge (`playwright-core`, installed in a temp folder outside the repo; package.json is unchanged). Result: 33/33 checks passed. Screenshots are in `evidence/feat-003/`. The dev server was stopped afterwards.
+
+- AC 23: `/` redirects to `/es/login` with `html lang="es"` and the Spanish title. The switcher goes to `/en/login` in English. After a reload it is still English, and `/` now redirects to `/en/login` because of the `NEXT_LOCALE` cookie (01, 02).
+- AC 8: signed out, `/es/demo/browse/OPS-1` redirects to `/es/login?next=%2Fes%2Fdemo%2Fbrowse%2FOPS-1`. After signing in as owner@demo.local the browser lands on `/es/demo/browse/OPS-1`.
+- AC 12: OPS-1 shows the key, title, status "Hecho", type, priority, assignee, epic, due date, labels, reporter "Olga Owner", source "Manual", and created/updated dates. The same page renders in English at `/en/demo/browse/OPS-1` (03, 04).
+- AC 2: owner@demo.local switches Demo to Acme. The URL becomes `/es/acme/projects` and the list shows CORE but not Operaciones. Switching back returns to `/es/demo/projects` (05, 06).
+- AC 10: creating `OPS` and `ops` in Demo both show "Ya existe un proyecto con esa clave en esta organización." on the key field (07). owner@acme.local creates OPS in Acme, which the DB confirms with 1 row. owner@demo.local, who is only a member of Acme, does not see the "Nuevo proyecto" button there.
+- AC 13: on epic WEB-1, which has children, only "Épica" is enabled in the type select (08). Changing child WEB-2 to epic shows the translated `epic_cannot_have_parent` error, and the DB still has WEB-1=epic and WEB-2=story. WEB-1 lists its children WEB-2, WEB-3 and WEB-4 (09). The server-side `epic_has_children` and `invalid_parent` paths are covered by pgTAP (FEAT-002). The UI blocks those inputs before they reach the server.
+- AC 6: sign-out returns to `/es/login`, after which protected pages redirect to login. Signing up a new user goes to `/es/onboarding`. Creating an org there makes the user its owner (10). The new user then signs in with a password.
+- AC 9: the revoked invitation shows "Esta invitación fue revocada." (11). The expired one shows the translated expired message in ES and EN. The new user accepts a valid invitation to Demo with role admin (12), lands on `/es/demo/projects`, and the DB role is `admin`. The accepted token then shows the "accepted" status. The invitation rows were inserted with psql because the invitation UI is a later FEAT.
+- AC 7: the magic link tab sends the email to ana@demo.local. The Mailpit API returns a `/auth/confirm?token_hash=…&type=email&next=…` link, and opening it signs in at `/es/demo/projects` (13).
+- viewer@demo.local sees OPS-1 read-only: the type select is disabled and there is no edit-title or delete button (14).
+- Dev log: no server errors. The only hydration warnings are `caret-color: transparent` style diffs. Playwright injects that style when it takes screenshots, so they do not come from the app.
+
+Local DB side effects of these checks (not reset): 50 more LOAD tickets, an Acme OPS project, QA users `qa<timestamp>@example.test` with their `qa-<timestamp>` orgs, and test invitations. `npm run db:reset` restores the seed.
