@@ -141,5 +141,6 @@ export const VALIDATION_KEYS = [
   "validation.parent_not_epic",
   "validation.slug_reserved",
   "validation.passwords_mismatch",
+  "validation.slug_confirm_mismatch",
 ] as const;
 export type ValidationKey = (typeof VALIDATION_KEYS)[number];

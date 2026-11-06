@@ -1,19 +1,20 @@
 import { Archive, Eye } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { ActivityFeed } from "@/components/activity/ActivityFeed";
+import { AttachmentList } from "@/components/attachments/AttachmentList";
+import { CommentList } from "@/components/comments/CommentList";
+import { ErrorContextPanel } from "@/components/errors/ErrorContextPanel";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import type { OrgRole, StatusCategory } from "@/lib/domain/enums";
+import { bareName } from "@/lib/domain/principal";
 import { cn } from "@/lib/utils";
 import { roleAtLeast } from "@/lib/domain/roles";
-import type { MemberOption } from "@/server/queries/projects";
-import type {
-  LabelRef,
-  TicketDetailData,
-  TicketRef,
-} from "@/server/queries/tickets";
+import type { TicketDetailBundle } from "@/server/queries/ticket-detail";
 import { PriorityIcon } from "./PriorityIcon";
 import {
   DeleteTicketButton,
@@ -51,31 +52,32 @@ export async function StatusBadge({
 }
 
 /**
- * design §10 ticket detail (server component). Used by browse/[ticketKey];
- * FEAT-004 reuses it inside a Sheet for board/list.
+ * design §10 ticket detail (server component). Used by browse/[ticketKey]
+ * (variant "page") and inside the board/list Sheet (variant "sheet").
  */
 export async function TicketDetail({
-  ticket,
+  bundle,
   orgId,
   orgSlug,
   role,
-  members,
-  epics,
-  labels,
+  variant = "page",
 }: {
-  ticket: TicketDetailData;
+  bundle: TicketDetailBundle;
   orgId: string;
   orgSlug: string;
   role: OrgRole;
-  members: MemberOption[];
-  epics: TicketRef[];
-  labels: LabelRef[];
+  variant?: "page" | "sheet";
 }) {
+  const { ticket, members, epics, labels } = bundle;
   const t = await getTranslations("tickets");
   const tProjects = await getTranslations("projects");
+  const tComments = await getTranslations("comments");
+  const tActivity = await getTranslations("activity");
+  const tAttachments = await getTranslations("attachments");
   const format = await getFormatter();
   const archived = ticket.project.archivedAt !== null;
   const canEdit = roleAtLeast(role, "member") && !archived;
+  const isAdmin = roleAtLeast(role, "admin");
   const target = { orgId, ticketId: ticket.id };
   const doneChildren = ticket.children.filter(
     (c) => c.statusCategory === "done",
@@ -83,21 +85,25 @@ export async function TicketDetail({
   const reporterName = ticket.reporter
     ? ticket.reporter.kind === "user"
       ? ticket.reporter.displayName
-      : `${t(`principal.${ticket.reporter.kind}`)}: ${ticket.reporter.displayName}`
+      : `${t(`principal.${ticket.reporter.kind}`)}: ${bareName(ticket.reporter.kind, ticket.reporter.displayName)}`
     : t("principal.system");
+  const sheet = variant === "sheet";
 
   return (
     <article
-      className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6"
+      className={cn(
+        "mx-auto grid w-full gap-6",
+        sheet ? "px-4 py-4 sm:px-6" : "max-w-6xl px-4 py-6 sm:px-6",
+      )}
       data-testid="ticket-detail"
     >
-      <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+      <nav className="flex flex-wrap items-center gap-1.5 pr-8 text-sm text-muted-foreground">
         <Link href={`/${orgSlug}/projects`} className="hover:text-foreground">
           {tProjects("title")}
         </Link>
         <span aria-hidden>/</span>
         <Link
-          href={`/${orgSlug}/projects/${ticket.project.key}/settings`}
+          href={`/${orgSlug}/projects/${ticket.project.key}/board`}
           className="hover:text-foreground"
         >
           {ticket.project.name}
@@ -134,7 +140,14 @@ export async function TicketDetail({
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div
+        className={cn(
+          "grid gap-6",
+          sheet
+            ? "xl:grid-cols-[minmax(0,1fr)_18rem]"
+            : "lg:grid-cols-[minmax(0,1fr)_20rem]",
+        )}
+      >
         <div className="grid min-w-0 content-start gap-6">
           <TicketTitleField
             target={target}
@@ -198,6 +211,60 @@ export async function TicketDetail({
               )}
             </section>
           ) : null}
+
+          {bundle.errors.groups.length > 0 ? (
+            <ErrorContextPanel
+              orgId={orgId}
+              groups={bundle.errors.groups}
+              initialEvent={bundle.errors.initialEvent}
+            />
+          ) : null}
+
+          <section className="grid gap-3">
+            <h2 className="text-sm font-semibold">
+              {tAttachments("title")}
+              {bundle.attachments.length > 0 ? (
+                <span className="ml-1.5 font-normal text-muted-foreground">
+                  {bundle.attachments.length}
+                </span>
+              ) : null}
+            </h2>
+            <AttachmentList
+              attachments={bundle.attachments}
+              orgId={orgId}
+              ticketId={ticket.id}
+              currentUserId={bundle.currentUserId}
+              canWrite={canEdit}
+              isAdmin={isAdmin}
+            />
+          </section>
+
+          <Tabs defaultValue="comments" className="gap-4">
+            <TabsList>
+              <TabsTrigger value="comments" data-testid="tab-comments">
+                {tComments("title")}
+                <span className="text-muted-foreground">
+                  {bundle.comments.length}
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="history" data-testid="tab-history">
+                {tActivity("title")}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="comments">
+              <CommentList
+                comments={bundle.comments}
+                orgId={orgId}
+                ticketId={ticket.id}
+                currentUserId={bundle.currentUserId}
+                canWrite={canEdit}
+                isAdmin={isAdmin}
+              />
+            </TabsContent>
+            <TabsContent value="history">
+              <ActivityFeed entries={bundle.activity} />
+            </TabsContent>
+          </Tabs>
         </div>
 
         <aside className="grid content-start gap-4">
@@ -267,7 +334,7 @@ export async function TicketDetail({
               <DeleteTicketButton
                 target={target}
                 ticketKey={ticket.key}
-                redirectTo={`/${orgSlug}/projects`}
+                redirectTo={`/${orgSlug}/projects/${ticket.project.key}/board`}
               />
             </div>
           ) : null}

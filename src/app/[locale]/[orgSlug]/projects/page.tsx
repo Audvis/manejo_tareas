@@ -126,7 +126,13 @@ export default async function ProjectsPage({
                       <Badge variant="outline" className="font-mono">
                         {project.key}
                       </Badge>
-                      <span className="truncate">{project.name}</span>
+                      <Link
+                        href={`/${org.slug}/projects/${project.key}/board`}
+                        className="truncate hover:underline"
+                        data-testid={`project-board-${project.key}`}
+                      >
+                        {project.name}
+                      </Link>
                       {project.archived_at ? (
                         <Badge variant="secondary">{t("archivedBadge")}</Badge>
                       ) : null}

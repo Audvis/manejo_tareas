@@ -38,6 +38,12 @@
       "label": "Change language",
       "es": "Español",
       "en": "English"
+    },
+    "routeError": {
+      "title": "Something went wrong",
+      "description": "We could not load this page. Try again in a few seconds.",
+      "reference": "Reference: {digest}",
+      "retry": "Try again"
     }
   },
   "auth": {
@@ -107,6 +113,8 @@
   "shell": {
     "nav": {
       "projects": "Projects",
+      "issues": "All tickets",
+      "settings": "Settings",
       "account": "My account"
     },
     "sidebar": {
@@ -155,6 +163,43 @@
       "create": "Create organization"
     }
   },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage {org}.",
+    "tabs": {
+      "label": "Settings sections",
+      "general": "General",
+      "members": "Members"
+    },
+    "general": {
+      "title": "General",
+      "readOnly": "Only administrators can change these details.",
+      "name": "Organization name",
+      "slug": "URL identifier",
+      "slugHint": "Lowercase letters, digits and hyphens.",
+      "slugWarning": "Changing the identifier breaks existing links.",
+      "defaultLocale": "Language for automatically generated tickets",
+      "defaultLocaleHint": "Used in the descriptions written by error integrations.",
+      "saved": "Organization updated"
+    },
+    "danger": {
+      "title": "Danger zone",
+      "description": "Deleting the organization removes its projects, tickets, attachments and integrations. This cannot be undone.",
+      "action": "Delete organization",
+      "confirmTitle": "Delete the organization?",
+      "confirmDescription": "All of its data and files will be permanently deleted.",
+      "typeSlug": "Type {slug} to confirm",
+      "confirm": "Delete permanently",
+      "deleted": "Organization deleted"
+    },
+    "members": {
+      "title": "{count, plural, one {# member} other {# members}}",
+      "description": "People with access to this organization.",
+      "descriptionAdmin": "Change roles or remove members. The organization must always keep an owner.",
+      "invitationsTitle": "Invitations",
+      "invitationsDescription": "Create an invitation link and share it with the invited person."
+    }
+  },
   "members": {
     "title": "Members",
     "role": {
@@ -162,9 +207,34 @@
       "member": "Member",
       "admin": "Admin",
       "owner": "Owner"
-    }
+    },
+    "you": "You",
+    "roleFor": "Role of {name}",
+    "transfer": "Transfer ownership",
+    "transferTitle": "Transfer ownership to {name}?",
+    "transferDescription": "They become an owner and you stay as an admin.",
+    "leave": "Leave",
+    "leaveTitle": "Leave the organization?",
+    "leaveDescription": "You will lose access to its projects and tickets. Your assigned tickets become unassigned.",
+    "remove": "Remove",
+    "removeTitle": "Remove {name}?",
+    "removeDescription": "They will lose access to the organization and their assigned tickets become unassigned."
   },
   "invitations": {
+    "manage": {
+      "email": "Email",
+      "emailPlaceholder": "person@company.com",
+      "role": "Role",
+      "submit": "Invite",
+      "created": "Invitation created. Copy the link to share it.",
+      "empty": "No pending invitations.",
+      "expired": "Expired",
+      "expires": "Expires {when}",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "revoke": "Revoke",
+      "revoked": "Invitation revoked"
+    },
     "title": "Invitation",
     "joinOrg": "You were invited to join {org}",
     "asRole": "Role: {role}",
@@ -224,7 +294,13 @@
       "readOnlyNotice": "Only administrators can change the project settings."
     },
     "recent": "Recently updated",
-    "noTickets": "No tickets in this project yet."
+    "noTickets": "No tickets in this project yet.",
+    "nav": {
+      "label": "Project views",
+      "board": "Board",
+      "list": "List",
+      "settings": "Settings"
+    }
   },
   "tickets": {
     "type": {
@@ -319,27 +395,92 @@
       "description": "Its comments, attachments and error links will be deleted. This cannot be undone.",
       "confirm": "Delete permanently",
       "deleted": "Ticket {key} deleted"
+    },
+    "sheet": {
+      "description": "Ticket detail",
+      "openFull": "Open full page"
     }
   },
   "board": {
     "title": "Board",
-    "empty": "No tickets in this column."
+    "empty": "No tickets in this column.",
+    "moreLabels": "+{count}",
+    "errorCount": "{count, plural, one {# error occurrence} other {# error occurrences}}",
+    "draggable": "draggable card",
+    "cardLabel": "{key}: {title}",
+    "cardMenu": "Actions for {key}",
+    "open": "Open",
+    "moveTo": "Move to",
+    "showMore": "Show more ({count} left)",
+    "announce": {
+      "start": "Moving {key}.",
+      "over": "{key} is over the {column} column.",
+      "end": "{key} was dropped in the {column} column.",
+      "cancel": "Moving {key} was cancelled.",
+      "instructions": "To move a card, press Space, use the arrow keys to choose a position, and press Space or Enter to drop it. Escape cancels."
+    }
   },
   "list": {
     "title": "List",
-    "empty": "No matching tickets."
+    "empty": "No matching tickets.",
+    "emptyHint": "Try other filters or clear the search.",
+    "issuesTitle": "All tickets",
+    "issuesSubtitle": "Tickets from every project in {org}.",
+    "columns": {
+      "key": "Key",
+      "title": "Title",
+      "status": "Status",
+      "priority": "Priority",
+      "assignee": "Assignee",
+      "updated": "Updated"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "summary": "{from}–{to} of {total}",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    }
   },
   "filters": {
     "title": "Filters",
     "clear": "Clear filters",
-    "search": "Search tickets…"
+    "search": "Search tickets…",
+    "noOptions": "No options.",
+    "me": "Assigned to me",
+    "facet": {
+      "status": "Status",
+      "assignee": "Assignee",
+      "priority": "Priority",
+      "type": "Type",
+      "label": "Label",
+      "source": "Source"
+    },
+    "sortLabel": "Sort by",
+    "sort": {
+      "updated": "Last updated",
+      "created": "Created",
+      "priority": "Priority",
+      "due": "Due date"
+    },
+    "dirAsc": "Ascending order",
+    "dirDesc": "Descending order",
+    "refresh": "Refresh"
   },
   "comments": {
     "title": "Comments",
     "empty": "No comments yet.",
+    "placeholder": "Write a comment…",
+    "submit": "Comment",
+    "sending": "Sending…",
+    "edited": "(edited)",
+    "editAction": "Edit comment",
+    "deleteAction": "Delete comment",
+    "deleteTitle": "Delete the comment?",
+    "deleteDescription": "The comment disappears for everyone. This cannot be undone.",
     "system": {
-      "error_occurrences": "{count} new occurrences of this error were recorded.",
-      "error_regressed": "The error happened again and the ticket was reopened.",
+      "error_occurrences": "{countSinceLast, plural, one {# new occurrence} other {# new occurrences}} of this error were recorded (total: {total}).",
+      "error_regressed": "The error happened again (total: {total}) and the ticket was reopened.",
       "external_resolved": "Marked as resolved in {source}.",
       "external_unresolved": "Marked as unresolved in {source}.",
       "external_assigned": "Assigned in {source}.",
@@ -349,10 +490,20 @@
   },
   "attachments": {
     "title": "Attachments",
-    "empty": "No attachments."
+    "empty": "No attachments.",
+    "upload": "Attach file",
+    "uploading": "Uploading…",
+    "uploaded": "Attached {name}",
+    "maxSize": "The limit is {max} MB.",
+    "meta": "{size} · {who}",
+    "download": "Download {name}",
+    "remove": "Remove {name}"
   },
   "activity": {
-    "title": "Activity",
+    "title": "History",
+    "empty": "No activity yet.",
+    "none": "none",
+    "unknownActor": "Someone",
     "ticket_created": "{actor} created the ticket",
     "field_changed": "{actor} changed {field}",
     "label_added": "{actor} added the label {label}",
@@ -364,8 +515,26 @@
     "attachment_removed": "{actor} removed the attachment {file}",
     "ticket_deleted": "{actor} deleted {key}",
     "error_linked": "{actor} linked an error",
-    "error_regressed": "The error happened again",
-    "external_signal": "{actor} sent an external signal"
+    "error_regressed": "{actor} reopened the ticket because the error happened again",
+    "external_signal": "{actor} reported: {signal}",
+    "systemComment": "{actor} added an automatic comment",
+    "changes": {
+      "title": "{actor} changed the title from “{from}” to “{to}”",
+      "description": "{actor} updated the description",
+      "status": "{actor} changed the status from {from} to {to}",
+      "priority": "{actor} changed the priority from {from} to {to}",
+      "assignee": "{actor} changed the assignee from {from} to {to}",
+      "due_date": "{actor} changed the due date from {from} to {to}",
+      "parent": "{actor} changed the epic from {from} to {to}",
+      "type": "{actor} changed the type from {from} to {to}"
+    },
+    "signal": {
+      "resolved": "resolved in the source",
+      "unresolved": "reopened in the source",
+      "assigned": "assigned in the source",
+      "ignored": "ignored in the source",
+      "alarm_ok": "the alarm returned to OK"
+    }
   },
   "errorsPanel": {
     "title": "Error context",
@@ -382,6 +551,57 @@
       "invalid_json": "Sentry returned an invalid response.",
       "too_large": "The Sentry response is too large.",
       "network": "Network error while querying Sentry."
+    },
+    "enrichmentStatus": {
+      "not_needed": "No enrichment",
+      "pending": "Fetching the full event from Sentry…",
+      "done": "Full event fetched from Sentry",
+      "failed": "Could not fetch the full event"
+    },
+    "groupSelect": "Linked error",
+    "eventSelect": "Occurrence",
+    "eventOption": "Occurrence {n} · {date}",
+    "environment": "Environment: {value}",
+    "release": "Release: {value}",
+    "service": "Service: {value}",
+    "platform": "Platform: {value}",
+    "server": "Server: {value}",
+    "openSource": "Open in {source}",
+    "occurrences": "Occurrences",
+    "firstSeen": "First seen",
+    "lastSeen": "Last seen",
+    "noEvent": "No events were stored for this error.",
+    "sections": {
+      "stack": "Stack trace",
+      "breadcrumbs": "Breadcrumbs",
+      "tags": "Tags",
+      "request": "Request",
+      "user": "User",
+      "contexts": "Contexts",
+      "extra": "Extra data",
+      "raw": "Raw payload"
+    },
+    "stack": {
+      "frames": "{count, plural, one {# frame} other {# frames}}",
+      "onlyInApp": "App code only",
+      "showAll": "Show all frames",
+      "in": "in {fn}",
+      "inApp": "app"
+    },
+    "request": {
+      "query": "Query",
+      "headers": "Headers",
+      "body": "Body"
+    },
+    "raw": {
+      "show": "Show raw payload",
+      "hide": "Hide raw payload",
+      "piiNotice": "The raw payload may contain personal data. Share it only with people who need it.",
+      "size": "{size} KB",
+      "truncated": "Showing the first MB of {size} MB.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "empty": "The raw payload was not stored."
     }
   },
   "integrations": {
@@ -480,6 +700,7 @@
     "custom": "The value is not valid.",
     "parent_not_epic": "The parent must be an epic.",
     "slug_reserved": "That identifier is reserved.",
-    "passwords_mismatch": "Passwords do not match."
+    "passwords_mismatch": "Passwords do not match.",
+    "slug_confirm_mismatch": "The identifier does not match."
   }
 }

@@ -2,15 +2,22 @@
 
 import {
   createTicketSchema,
+  errorEventRefSchema,
+  moveTicketSchema,
   ticketRefSchema,
   updateTicketSchema,
 } from "@/lib/domain/schemas";
+import { RAW_DISPLAY_LIMIT } from "@/lib/errors/event-view";
 import { createClient } from "@/lib/supabase/server";
 import { requireActionUser, requireOrgRole } from "@/server/auth/require";
 import { AppError, toAppError } from "@/server/db/errors";
 import { log } from "@/server/log";
+import { loadErrorEvent } from "@/server/queries/errors";
+import { resolveDropRank } from "@/server/services/rank";
 import {
   createTicket as createTicketService,
+  moveTicket as moveTicketService,
+  resolveMoveTarget,
   updateTicket as updateTicketService,
 } from "@/server/services/tickets";
 import { withAction } from "./_with-action";
@@ -53,6 +60,105 @@ export const updateTicket = withAction(
       input.patch,
     );
     return { key: ticket.key, updatedAt: ticket.updated_at };
+  },
+);
+
+/**
+ * design §10 board drop: the server computes the rank between the two
+ * neighbors (rebalancing ties) and moves the ticket with move_ticket.
+ */
+export const moveTicket = withAction(
+  "moveTicket",
+  moveTicketSchema,
+  async (input) => {
+    await requireActionUser();
+    const supabase = await createClient();
+    const ctx = userCtx(input.orgId);
+    const { projectId, statusId } = await resolveMoveTarget(
+      supabase,
+      ctx,
+      input.ticketId,
+      input.statusKey,
+    );
+    const rank = await resolveDropRank(supabase, ctx, {
+      ticketId: input.ticketId,
+      projectId,
+      statusId,
+      afterId: input.afterId,
+      beforeId: input.beforeId,
+    });
+    const ticket = await moveTicketService(
+      supabase,
+      ctx,
+      input.ticketId,
+      input.statusKey,
+      rank,
+    );
+    return { rank: ticket.rank };
+  },
+);
+
+/** VIEW-7 selector: another event of a group linked to the ticket. */
+export const getErrorEvent = withAction(
+  "getErrorEvent",
+  errorEventRefSchema,
+  async (input) => {
+    await requireActionUser();
+    const supabase = await createClient();
+    const event = await loadErrorEvent(supabase, input.orgId, input.eventId);
+    if (!event) throw new AppError("not_found");
+    return event;
+  },
+);
+
+/**
+ * VIEW-7 raw viewer: `raw_fragment ?? delivery.raw_body` (or raw_text),
+ * pretty-printed and capped at 1 MB for display.
+ */
+export const getRawPayload = withAction(
+  "getRawPayload",
+  errorEventRefSchema,
+  async (input) => {
+    await requireActionUser();
+    const supabase = await createClient();
+    const { data: event, error } = await supabase
+      .from("error_events")
+      .select("raw_fragment, delivery_id")
+      .eq("organization_id", input.orgId)
+      .eq("id", input.eventId)
+      .maybeSingle();
+    if (error) throw toAppError(error);
+    if (!event) throw new AppError("not_found");
+
+    let text: string | null = null;
+    if (event.raw_fragment !== null) {
+      text = JSON.stringify(event.raw_fragment, null, 2);
+    } else if (event.delivery_id) {
+      const { data: delivery, error: deliveryError } = await supabase
+        .from("integration_deliveries")
+        .select("raw_body, raw_text")
+        .eq("organization_id", input.orgId)
+        .eq("id", event.delivery_id)
+        .maybeSingle();
+      if (deliveryError) throw toAppError(deliveryError);
+      if (delivery?.raw_body !== null && delivery?.raw_body !== undefined) {
+        text = JSON.stringify(delivery.raw_body, null, 2);
+      } else if (delivery?.raw_text) {
+        try {
+          text = JSON.stringify(JSON.parse(delivery.raw_text), null, 2);
+        } catch {
+          text = delivery.raw_text;
+        }
+      }
+    }
+    if (text === null) return { text: null, truncated: false, size: 0 };
+    const size = text.length;
+    const truncated = size > RAW_DISPLAY_LIMIT;
+    return {
+      text: truncated ? text.slice(0, RAW_DISPLAY_LIMIT) : text,
+      truncated,
+      size,
+    };
   },
 );
 

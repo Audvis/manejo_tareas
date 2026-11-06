@@ -57,6 +57,7 @@ export function CreateTicketDialog({
   epicsByProject,
   triggerLabel,
   triggerVariant = "default",
+  openCreated = true,
 }: {
   orgId: string;
   orgSlug: string;
@@ -67,6 +68,8 @@ export function CreateTicketDialog({
   epicsByProject: Record<string, EpicOption[]>;
   triggerLabel?: string;
   triggerVariant?: "default" | "outline" | "secondary";
+  /** Navigate to the new ticket (default) or stay and refresh (board). */
+  openCreated?: boolean;
 }) {
   const t = useTranslations("tickets");
   const tCommon = useTranslations("common");
@@ -106,7 +109,7 @@ export function CreateTicketDialog({
         toast.success(t("create.created", { key: result.data.key }));
         setOpen(false);
         form.reset();
-        router.push(`/${orgSlug}/browse/${result.data.key}`);
+        if (openCreated) router.push(`/${orgSlug}/browse/${result.data.key}`);
         router.refresh();
         return;
       }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { TICKET_PRIORITIES, TICKET_TYPES } from "./enums";
+import { ORG_ROLES, TICKET_PRIORITIES, TICKET_TYPES } from "./enums";
 import { projectKeySchema } from "./project-key";
 import { slugSchema } from "./slug";
 
@@ -119,4 +119,91 @@ export const setTicketLabelsSchema = z.object({
   orgId: uuid,
   ticketId: uuid,
   labels: ticketLabels,
+});
+
+/** §12 board move: both neighbor keys are required and differ from the ticket. */
+export const moveTicketSchema = z
+  .object({
+    orgId: uuid,
+    ticketId: uuid,
+    statusKey: z.string().min(1).max(50),
+    afterId: nullableUuid,
+    beforeId: nullableUuid,
+  })
+  .refine((v) => v.afterId !== v.ticketId && v.beforeId !== v.ticketId, {
+    path: ["ticketId"],
+    message: "A neighbor cannot be the moved ticket",
+  });
+
+export const commentBody = z
+  .string()
+  .max(20_000)
+  .refine((v) => v.trim().length > 0, {
+    params: { i18nKey: "validation.required" },
+    message: "Required",
+  });
+
+export const createCommentSchema = z.object({
+  orgId: uuid,
+  ticketId: uuid,
+  body: commentBody,
+});
+
+export const editCommentSchema = z.object({
+  orgId: uuid,
+  commentId: uuid,
+  body: commentBody,
+});
+
+export const commentRefSchema = z.object({ orgId: uuid, commentId: uuid });
+
+export const registerAttachmentSchema = z.object({
+  orgId: uuid,
+  ticketId: uuid,
+  path: z.string().min(1).max(512),
+  fileName: z.string().min(1).max(255),
+  size: z.number().int().min(1),
+  mimeType: z.string().max(255),
+});
+
+export const attachmentRefSchema = z.object({
+  orgId: uuid,
+  attachmentId: uuid,
+});
+
+export const errorEventRefSchema = z.object({ orgId: uuid, eventId: uuid });
+
+export const updateOrgSchema = z.object({
+  orgId: uuid,
+  name: z.string().trim().min(2).max(80),
+  slug: slugSchema,
+  defaultLocale: z.enum(LOCALES),
+});
+
+export const deleteOrgSchema = z.object({
+  orgId: uuid,
+  confirmSlug: z.string().trim().min(1).max(40),
+});
+
+export const orgRefSchema = z.object({ orgId: uuid });
+
+export const memberRoleSchema = z.object({
+  orgId: uuid,
+  userId: uuid,
+  role: z.enum(ORG_ROLES),
+});
+
+export const memberRefSchema = z.object({ orgId: uuid, userId: uuid });
+
+export const INVITABLE_ROLES = ["viewer", "member", "admin"] as const;
+
+export const createInvitationSchema = z.object({
+  orgId: uuid,
+  email,
+  role: z.enum(INVITABLE_ROLES),
+});
+
+export const invitationRefSchema = z.object({
+  orgId: uuid,
+  invitationId: uuid,
 });

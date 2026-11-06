@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ArchiveProjectButton } from "@/components/projects/ArchiveProjectButton";
+import { ProjectTabs } from "@/components/projects/ProjectHeader";
 import { ProjectSettingsForm } from "@/components/projects/ProjectSettingsForm";
 import { CreateTicketDialog } from "@/components/tickets/CreateTicketDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -93,6 +94,12 @@ export default async function ProjectSettingsPage({
           />
         ) : null}
       </header>
+
+      <ProjectTabs
+        orgSlug={ctx.org.slug}
+        projectKey={project.key}
+        active="settings"
+      />
 
       {project.archived_at ? (
         <Alert data-testid="archived-banner">

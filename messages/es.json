@@ -38,6 +38,12 @@
       "label": "Cambiar idioma",
       "es": "Español",
       "en": "English"
+    },
+    "routeError": {
+      "title": "Algo salió mal",
+      "description": "No pudimos cargar esta página. Inténtalo de nuevo en unos segundos.",
+      "reference": "Referencia: {digest}",
+      "retry": "Reintentar"
     }
   },
   "auth": {
@@ -107,6 +113,8 @@
   "shell": {
     "nav": {
       "projects": "Proyectos",
+      "issues": "Todos los tickets",
+      "settings": "Configuración",
       "account": "Mi cuenta"
     },
     "sidebar": {
@@ -155,6 +163,43 @@
       "create": "Crear organización"
     }
   },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Administra {org}.",
+    "tabs": {
+      "label": "Secciones de configuración",
+      "general": "General",
+      "members": "Miembros"
+    },
+    "general": {
+      "title": "General",
+      "readOnly": "Solo los administradores pueden cambiar estos datos.",
+      "name": "Nombre de la organización",
+      "slug": "Identificador en la URL",
+      "slugHint": "Letras minúsculas, números y guiones.",
+      "slugWarning": "Al cambiar el identificador, los enlaces antiguos dejarán de funcionar.",
+      "defaultLocale": "Idioma para tickets generados automáticamente",
+      "defaultLocaleHint": "Se usa en las descripciones que crean las integraciones de errores.",
+      "saved": "Organización actualizada"
+    },
+    "danger": {
+      "title": "Zona de peligro",
+      "description": "Eliminar la organización borra sus proyectos, tickets, adjuntos e integraciones. No se puede deshacer.",
+      "action": "Eliminar organización",
+      "confirmTitle": "¿Eliminar la organización?",
+      "confirmDescription": "Se borrarán todos sus datos y archivos de forma permanente.",
+      "typeSlug": "Escribe {slug} para confirmar",
+      "confirm": "Eliminar definitivamente",
+      "deleted": "Organización eliminada"
+    },
+    "members": {
+      "title": "{count, plural, one {# miembro} other {# miembros}}",
+      "description": "Personas con acceso a esta organización.",
+      "descriptionAdmin": "Cambia roles o quita miembros. La organización siempre debe tener un propietario.",
+      "invitationsTitle": "Invitaciones",
+      "invitationsDescription": "Crea un enlace de invitación y compártelo con la persona invitada."
+    }
+  },
   "members": {
     "title": "Miembros",
     "role": {
@@ -162,9 +207,34 @@
       "member": "Miembro",
       "admin": "Administrador",
       "owner": "Propietario"
-    }
+    },
+    "you": "Tú",
+    "roleFor": "Rol de {name}",
+    "transfer": "Transferir propiedad",
+    "transferTitle": "¿Transferir la propiedad a {name}?",
+    "transferDescription": "La persona pasará a ser propietaria y tú quedarás como administrador.",
+    "leave": "Salir",
+    "leaveTitle": "¿Salir de la organización?",
+    "leaveDescription": "Perderás el acceso a sus proyectos y tickets. Tus tickets asignados quedarán sin responsable.",
+    "remove": "Quitar",
+    "removeTitle": "¿Quitar a {name}?",
+    "removeDescription": "Perderá el acceso a la organización y sus tickets asignados quedarán sin responsable."
   },
   "invitations": {
+    "manage": {
+      "email": "Correo electrónico",
+      "emailPlaceholder": "persona@empresa.com",
+      "role": "Rol",
+      "submit": "Invitar",
+      "created": "Invitación creada. Copia el enlace para compartirlo.",
+      "empty": "No hay invitaciones pendientes.",
+      "expired": "Expirada",
+      "expires": "Expira {when}",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "revoke": "Revocar",
+      "revoked": "Invitación revocada"
+    },
     "title": "Invitación",
     "joinOrg": "Te invitaron a unirte a {org}",
     "asRole": "Rol: {role}",
@@ -224,7 +294,13 @@
       "readOnlyNotice": "Solo los administradores pueden cambiar la configuración del proyecto."
     },
     "recent": "Actualizados recientemente",
-    "noTickets": "Aún no hay tickets en este proyecto."
+    "noTickets": "Aún no hay tickets en este proyecto.",
+    "nav": {
+      "label": "Vistas del proyecto",
+      "board": "Tablero",
+      "list": "Lista",
+      "settings": "Configuración"
+    }
   },
   "tickets": {
     "type": {
@@ -319,27 +395,92 @@
       "description": "Se eliminarán sus comentarios, adjuntos y vínculos con errores. Esta acción no se puede deshacer.",
       "confirm": "Eliminar definitivamente",
       "deleted": "Ticket {key} eliminado"
+    },
+    "sheet": {
+      "description": "Detalle del ticket",
+      "openFull": "Abrir en página completa"
     }
   },
   "board": {
     "title": "Tablero",
-    "empty": "No hay tickets en esta columna."
+    "empty": "No hay tickets en esta columna.",
+    "moreLabels": "+{count}",
+    "errorCount": "{count, plural, one {# ocurrencia de error} other {# ocurrencias de error}}",
+    "draggable": "tarjeta arrastrable",
+    "cardLabel": "{key}: {title}",
+    "cardMenu": "Acciones de {key}",
+    "open": "Abrir",
+    "moveTo": "Mover a",
+    "showMore": "Mostrar más ({count} restantes)",
+    "announce": {
+      "start": "Moviendo {key}.",
+      "over": "{key} está sobre la columna {column}.",
+      "end": "{key} se soltó en la columna {column}.",
+      "cancel": "Se canceló el movimiento de {key}.",
+      "instructions": "Para mover una tarjeta, pulsa Espacio, usa las flechas para elegir la posición y pulsa Espacio o Intro para soltarla. Escape cancela."
+    }
   },
   "list": {
     "title": "Lista",
-    "empty": "No hay tickets que coincidan."
+    "empty": "No hay tickets que coincidan.",
+    "emptyHint": "Prueba con otros filtros o limpia la búsqueda.",
+    "issuesTitle": "Todos los tickets",
+    "issuesSubtitle": "Tickets de todos los proyectos de {org}.",
+    "columns": {
+      "key": "Clave",
+      "title": "Título",
+      "status": "Estado",
+      "priority": "Prioridad",
+      "assignee": "Responsable",
+      "updated": "Actualizado"
+    },
+    "pagination": {
+      "label": "Paginación",
+      "summary": "{from}–{to} de {total}",
+      "page": "Página {page} de {pages}",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    }
   },
   "filters": {
     "title": "Filtros",
     "clear": "Limpiar filtros",
-    "search": "Buscar tickets…"
+    "search": "Buscar tickets…",
+    "noOptions": "Sin opciones.",
+    "me": "Asignados a mí",
+    "facet": {
+      "status": "Estado",
+      "assignee": "Responsable",
+      "priority": "Prioridad",
+      "type": "Tipo",
+      "label": "Etiqueta",
+      "source": "Origen"
+    },
+    "sortLabel": "Ordenar por",
+    "sort": {
+      "updated": "Actualización",
+      "created": "Creación",
+      "priority": "Prioridad",
+      "due": "Fecha límite"
+    },
+    "dirAsc": "Orden ascendente",
+    "dirDesc": "Orden descendente",
+    "refresh": "Actualizar"
   },
   "comments": {
     "title": "Comentarios",
     "empty": "Aún no hay comentarios.",
+    "placeholder": "Escribe un comentario…",
+    "submit": "Comentar",
+    "sending": "Enviando…",
+    "edited": "(editado)",
+    "editAction": "Editar comentario",
+    "deleteAction": "Eliminar comentario",
+    "deleteTitle": "¿Eliminar el comentario?",
+    "deleteDescription": "El comentario desaparecerá para todos. Esta acción no se puede deshacer.",
     "system": {
-      "error_occurrences": "Se registraron {count} nuevas ocurrencias de este error.",
-      "error_regressed": "El error volvió a ocurrir y el ticket se reabrió.",
+      "error_occurrences": "{countSinceLast, plural, one {Se registró # nueva ocurrencia} other {Se registraron # nuevas ocurrencias}} de este error (total: {total}).",
+      "error_regressed": "El error volvió a ocurrir (total: {total}) y el ticket se reabrió.",
       "external_resolved": "Marcado como resuelto en {source}.",
       "external_unresolved": "Marcado como no resuelto en {source}.",
       "external_assigned": "Asignado en {source}.",
@@ -349,10 +490,20 @@
   },
   "attachments": {
     "title": "Adjuntos",
-    "empty": "Sin adjuntos."
+    "empty": "Sin adjuntos.",
+    "upload": "Adjuntar archivo",
+    "uploading": "Subiendo…",
+    "uploaded": "Se adjuntó {name}",
+    "maxSize": "El máximo es {max} MB.",
+    "meta": "{size} · {who}",
+    "download": "Descargar {name}",
+    "remove": "Quitar {name}"
   },
   "activity": {
-    "title": "Actividad",
+    "title": "Historial",
+    "empty": "Sin actividad todavía.",
+    "none": "ninguno",
+    "unknownActor": "Alguien",
     "ticket_created": "{actor} creó el ticket",
     "field_changed": "{actor} cambió {field}",
     "label_added": "{actor} añadió la etiqueta {label}",
@@ -364,8 +515,26 @@
     "attachment_removed": "{actor} quitó el adjunto {file}",
     "ticket_deleted": "{actor} eliminó {key}",
     "error_linked": "{actor} vinculó un error",
-    "error_regressed": "El error volvió a ocurrir",
-    "external_signal": "{actor} envió una señal externa"
+    "error_regressed": "{actor} reabrió el ticket porque el error volvió a ocurrir",
+    "external_signal": "{actor} informó: {signal}",
+    "systemComment": "{actor} añadió un comentario automático",
+    "changes": {
+      "title": "{actor} cambió el título de «{from}» a «{to}»",
+      "description": "{actor} actualizó la descripción",
+      "status": "{actor} cambió el estado de {from} a {to}",
+      "priority": "{actor} cambió la prioridad de {from} a {to}",
+      "assignee": "{actor} cambió el responsable de {from} a {to}",
+      "due_date": "{actor} cambió la fecha límite de {from} a {to}",
+      "parent": "{actor} cambió la épica de {from} a {to}",
+      "type": "{actor} cambió el tipo de {from} a {to}"
+    },
+    "signal": {
+      "resolved": "resuelto en el origen",
+      "unresolved": "reabierto en el origen",
+      "assigned": "asignado en el origen",
+      "ignored": "ignorado en el origen",
+      "alarm_ok": "la alarma volvió a OK"
+    }
   },
   "errorsPanel": {
     "title": "Contexto del error",
@@ -382,6 +551,57 @@
       "invalid_json": "Sentry devolvió una respuesta no válida.",
       "too_large": "La respuesta de Sentry es demasiado grande.",
       "network": "Error de red al consultar Sentry."
+    },
+    "enrichmentStatus": {
+      "not_needed": "Sin enriquecimiento",
+      "pending": "Obteniendo el evento completo de Sentry…",
+      "done": "Evento completo obtenido de Sentry",
+      "failed": "No se pudo obtener el evento completo"
+    },
+    "groupSelect": "Error vinculado",
+    "eventSelect": "Ocurrencia",
+    "eventOption": "Ocurrencia {n} · {date}",
+    "environment": "Entorno: {value}",
+    "release": "Versión: {value}",
+    "service": "Servicio: {value}",
+    "platform": "Plataforma: {value}",
+    "server": "Servidor: {value}",
+    "openSource": "Abrir en {source}",
+    "occurrences": "Ocurrencias",
+    "firstSeen": "Primera vez",
+    "lastSeen": "Última vez",
+    "noEvent": "No hay eventos guardados para este error.",
+    "sections": {
+      "stack": "Traza",
+      "breadcrumbs": "Migas de pan",
+      "tags": "Etiquetas",
+      "request": "Petición",
+      "user": "Usuario",
+      "contexts": "Contextos",
+      "extra": "Datos adicionales",
+      "raw": "Payload original"
+    },
+    "stack": {
+      "frames": "{count, plural, one {# marco} other {# marcos}}",
+      "onlyInApp": "Solo código de la app",
+      "showAll": "Mostrar todos los marcos",
+      "in": "en {fn}",
+      "inApp": "app"
+    },
+    "request": {
+      "query": "Parámetros",
+      "headers": "Cabeceras",
+      "body": "Cuerpo"
+    },
+    "raw": {
+      "show": "Mostrar payload original",
+      "hide": "Ocultar payload original",
+      "piiNotice": "El payload original puede contener datos personales. Compártelo solo con quien lo necesite.",
+      "size": "{size} KB",
+      "truncated": "Se muestra el primer MB de {size} MB.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "empty": "No se guardó el payload original."
     }
   },
   "integrations": {
@@ -480,6 +700,7 @@
     "custom": "El valor no es válido.",
     "parent_not_epic": "El padre debe ser una épica.",
     "slug_reserved": "Ese identificador está reservado.",
-    "passwords_mismatch": "Las contraseñas no coinciden."
+    "passwords_mismatch": "Las contraseñas no coinciden.",
+    "slug_confirm_mismatch": "El identificador no coincide."
   }
 }

@@ -131,6 +131,51 @@ export async function updateTicket(
   return data as TicketRow;
 }
 
+/**
+ * Status change through move_ticket. A null rank puts the ticket at the
+ * bottom of the target column (MCP transition_ticket, ingestion reopen).
+ */
+export async function moveTicket(
+  db: Db,
+  ctx: ServiceCtx,
+  ticketId: string,
+  statusKey: string,
+  rank: string | null,
+): Promise<TicketRow> {
+  const { data, error } = await db.rpc(
+    "move_ticket",
+    rpcArgs<"move_ticket">({
+      p_org_id: ctx.orgId,
+      p_ticket_id: ticketId,
+      p_status_key: statusKey,
+      p_rank: rank,
+      p_actor_id: ctx.actorId ?? null,
+    }),
+  );
+  if (error) throw toAppError(error);
+  if (!data) throw new AppError("internal_error");
+  return data as TicketRow;
+}
+
+/** Drop target of a board move: the ticket's project and the status id. */
+export async function resolveMoveTarget(
+  db: Db,
+  ctx: ServiceCtx,
+  ticketId: string,
+  statusKey: string,
+): Promise<{ projectId: string; statusId: string }> {
+  const { data: ticket, error } = await db
+    .from("tickets")
+    .select("project_id")
+    .eq("organization_id", ctx.orgId)
+    .eq("id", ticketId)
+    .maybeSingle();
+  if (error) throw toAppError(error);
+  if (!ticket) throw new AppError("not_found");
+  const statusId = await statusIdByKey(db, ticket.project_id, statusKey);
+  return { projectId: ticket.project_id, statusId };
+}
+
 export async function setTicketLabels(
   db: Db,
   ctx: ServiceCtx,
