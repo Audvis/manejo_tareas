@@ -4,11 +4,8 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-/**
- * ORG-3 settings tabs. Integrations (FEAT-006) adds its entry to TABS when
- * that page exists.
- */
-const TABS = ["general", "members", "tokens"] as const;
+/** ORG-3 settings tabs. */
+const TABS = ["general", "members", "tokens", "integrations"] as const;
 
 export function SettingsTabs({ orgSlug }: { orgSlug: string }) {
   const t = useTranslations("settings.tabs");
@@ -21,7 +18,7 @@ export function SettingsTabs({ orgSlug }: { orgSlug: string }) {
     >
       {TABS.map((tab) => {
         const href = `/${orgSlug}/settings/${tab}`;
-        const active = pathname === href;
+        const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link
             key={tab}

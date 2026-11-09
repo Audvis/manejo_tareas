@@ -19,11 +19,18 @@ export type RetryableFields = {
   received_at: string;
 };
 
-export function isRetryable(delivery: RetryableFields, now = new Date()): boolean {
+export function isRetryable(
+  delivery: RetryableFields,
+  now = new Date(),
+): boolean {
   if (delivery.status === "failed") return true;
-  if (delivery.status === "ignored") return delivery.status_reason === "project_archived";
+  if (delivery.status === "ignored")
+    return delivery.status_reason === "project_archived";
   if (delivery.status === "pending") {
-    return new Date(delivery.received_at).getTime() < now.getTime() - STRANDED_AFTER_MS;
+    return (
+      new Date(delivery.received_at).getTime() <
+      now.getTime() - STRANDED_AFTER_MS
+    );
   }
   return false;
 }
@@ -77,7 +84,11 @@ export async function retryDeliveries(input: {
     }
     const outcome = await processDelivery(db, delivery.id, { requestId });
     scheduleEnrichment(db, outcome);
-    results.push({ id: delivery.id, status: outcome.status, error: outcome.error });
+    results.push({
+      id: delivery.id,
+      status: outcome.status,
+      error: outcome.error,
+    });
   }
   log.info("ingest.retry", {
     requestId,

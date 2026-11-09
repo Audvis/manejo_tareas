@@ -44,7 +44,9 @@ function customTags(): (ScalarTag | CollectionTag)[] {
     tags.push({
       tag,
       resolve: (value: string) =>
-        long === "Fn::GetAtt" ? { [long]: value.split(".") } : { [long]: value },
+        long === "Fn::GetAtt"
+          ? { [long]: value.split(".") }
+          : { [long]: value },
     });
     for (const collection of ["seq", "map"] as const) {
       tags.push({
@@ -110,7 +112,11 @@ for (const [name, type] of Object.entries(expectedParams)) {
   expect(params[name]?.Type === type, `Parameter ${name} must be ${type}`);
 }
 
-for (const name of ["HasReservedConcurrency", "CreateTopic", "HasAlarmsEndpoint"]) {
+for (const name of [
+  "HasReservedConcurrency",
+  "CreateTopic",
+  "HasAlarmsEndpoint",
+]) {
   expect(Boolean(template.Conditions?.[name]), `Condition ${name} missing`);
 }
 
@@ -136,8 +142,7 @@ expect(
 );
 
 const fn = resources.ForwarderFunction as
-  | { Properties?: { Policies?: unknown[]; Runtime?: string } }
-  | undefined;
+  { Properties?: { Policies?: unknown[]; Runtime?: string } } | undefined;
 const policies = JSON.stringify(fn?.Properties?.Policies ?? []);
 expect(
   policies.includes("secretsmanager:GetSecretValue") &&

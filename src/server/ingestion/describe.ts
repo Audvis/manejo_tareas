@@ -51,7 +51,8 @@ export function describeTicket(
     [t("fields.firstSeen"), firstSeen.toISOString()],
     [t("fields.occurrences"), String(count)],
   ];
-  if (event.errorType) rows.splice(1, 0, [t("fields.errorType"), event.errorType]);
+  if (event.errorType)
+    rows.splice(1, 0, [t("fields.errorType"), event.errorType]);
 
   const parts = [
     t("summary", { source: sourceName, integration: integration.name }),
@@ -80,7 +81,12 @@ export function describeTicket(
       fence(lines.join("\n")),
     );
   } else if (event.stackRaw) {
-    parts.push("", `### ${t("details")}`, "", fence(event.stackRaw.slice(0, 4000)));
+    parts.push(
+      "",
+      `### ${t("details")}`,
+      "",
+      fence(event.stackRaw.slice(0, 4000)),
+    );
   }
 
   if (event.sourceUrl) {

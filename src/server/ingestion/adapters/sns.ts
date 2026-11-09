@@ -55,10 +55,7 @@ export const snsAdapter: Adapter = {
     const envelope = parseEnvelope(raw);
     if (!envelope) return { ok: false, reason: "invalid_json" };
     if (!envelope.success) return { ok: false, reason: "invalid_envelope" };
-    const config = readIntegrationConfig(
-      "cloudwatch_sns",
-      integration.config,
-    );
+    const config = readIntegrationConfig("cloudwatch_sns", integration.config);
     return verifySnsMessage(envelope.data, config.allowedTopicArns, {
       fetchCert: fetchSnsCert,
       skipSignature: devFlag(env.SNS_SIGNATURE_BYPASS),
@@ -104,7 +101,8 @@ export async function confirmSnsSubscription(
       signal: AbortSignal.timeout(SUBSCRIBE_TIMEOUT_MS),
     });
     await res.body?.cancel().catch(() => undefined);
-    if (res.ok) return { status: "processed", reason: "subscription_confirmed" };
+    if (res.ok)
+      return { status: "processed", reason: "subscription_confirmed" };
     return { status: "failed", error: `subscribe_failed:${res.status}` };
   } catch (err) {
     const timeout =

@@ -170,7 +170,8 @@
       "label": "Settings sections",
       "general": "General",
       "members": "Members",
-      "tokens": "API tokens"
+      "tokens": "API tokens",
+      "integrations": "Integrations"
     },
     "general": {
       "title": "General",
@@ -607,6 +608,127 @@
   },
   "integrations": {
     "title": "Integrations",
+    "description": "Turn errors from Sentry, CloudWatch and signed webhooks into tickets, without duplicates.",
+    "adminOnly": "Only administrators can create and configure integrations.",
+    "empty": "No integrations yet. Create one to start receiving errors.",
+    "create": "New integration",
+    "createTitle": "Create integration",
+    "createDescription": "Choose the error source and the project where tickets are created.",
+    "submit": "Create integration",
+    "created": "Integration created",
+    "configure": "Configure",
+    "back": "Back to integrations",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "projectArchived": "Project archived",
+    "archivedBanner": "The target project is archived; events are ignored.",
+    "ingestionUrl": "Ingestion URL",
+    "copy": "Copy",
+    "copied": "Copied",
+    "type": {
+      "label": "Source",
+      "sentry": "Sentry",
+      "cloudwatch_sns": "CloudWatch Alarms (SNS)",
+      "cloudwatch_logs": "CloudWatch Logs",
+      "generic_webhook": "Generic webhook"
+    },
+    "setup": {
+      "sentry": "In Sentry, create an internal integration, paste this URL as the Webhook URL, enable the “issue” and “error” resources and copy the Client Secret into the Secrets section.",
+      "cloudwatch_sns": "Subscribe this URL (HTTPS) to your alarms' SNS topic. The subscription is confirmed automatically and every message is verified with the AWS certificate.",
+      "cloudwatch_logs": "Deploy the aws/log-forwarder Lambda with this URL and the signing secret stored in Secrets Manager.",
+      "generic_webhook": "Send a JSON POST signed with HMAC-SHA256: X-Webhook-Timestamp and X-Webhook-Signature (v1=…) headers."
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "Production Sentry",
+      "project": "Target project",
+      "defaultPriority": "Default priority",
+      "defaultAssignee": "Default assignee",
+      "unassigned": "Unassigned"
+    },
+    "form": {
+      "invalidConfig": "There is an invalid value in “{field}”."
+    },
+    "secret": {
+      "title": "Signing secret for “{name}”",
+      "description": "Configure it in the sender to sign every request.",
+      "warningTitle": "It will not be shown again",
+      "warning": "Store it somewhere safe now. If you lose it, rotate the secret.",
+      "done": "I saved it"
+    },
+    "general": {
+      "title": "General",
+      "active": "Integration enabled",
+      "activeHint": "When disabled, it answers 403 and stores no events.",
+      "enabledToast": "Integration enabled",
+      "disabledToast": "Integration disabled",
+      "saved": "Integration updated"
+    },
+    "config": {
+      "title": "Rules and options",
+      "saved": "Configuration saved",
+      "rules": "Priority rules",
+      "rulesHint": "The first matching rule wins. If none matches, the default priority is used. Changes only affect new tickets.",
+      "rule": "Rule {n}",
+      "addRule": "Add rule",
+      "removeRule": "Remove rule",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "resetRules": "Restore default rules",
+      "ruleLevels": "Levels (none = all)",
+      "ruleEnvironments": "Environments (empty = all)",
+      "rulePriority": "Priority",
+      "listPlaceholder": "production, staging",
+      "listHint": "Comma separated.",
+      "commentWindow": "Comment window (minutes)",
+      "commentWindowHint": "At most one new-occurrences comment per window (5–10080).",
+      "ignoreEnvironments": "Ignored environments",
+      "labels": "Ticket labels",
+      "sentryBaseUrl": "Sentry base URL",
+      "sentryOrgSlug": "Sentry organization slug",
+      "sentryOrgSlugHint": "With the slug and the API token, the full event of each issue is fetched.",
+      "allowedTopicArns": "Allowed SNS topic ARNs",
+      "allowedTopicArnsHint": "One per line. Empty accepts any topic with a valid signature (less strict).",
+      "ticketInsufficientData": "Also create tickets for INSUFFICIENT_DATA",
+      "minLevel": "Minimum log level"
+    },
+    "secrets": {
+      "title": "Secrets",
+      "writeOnly": "Secrets cannot be viewed again, only replaced.",
+      "sentryHint": "The Client Secret verifies webhook signatures. The API token (optional) lets the app fetch the full event.",
+      "clientSecret": "Client Secret",
+      "apiToken": "Sentry API token",
+      "unchanged": "Unchanged",
+      "clearApiToken": "Remove the API token",
+      "saved": "Secrets saved",
+      "rotate": "Rotate secret",
+      "rotateHint": "Generates a new signing secret and shows it once.",
+      "rotateTitle": "Rotate the signing secret?",
+      "rotateDescription": "The current secret stops working immediately. Update the sender with the new one.",
+      "snsHint": "SNS signs its messages with AWS certificates: there is no secret to configure."
+    },
+    "danger": {
+      "title": "Delete integration",
+      "description": "The ingestion URL stops working (404). Tickets and history are kept.",
+      "confirmTitle": "Delete “{name}”?",
+      "deleted": "Integration deleted"
+    },
+    "deliveries": {
+      "title": "Recent deliveries",
+      "description": "The 50 most recent deliveries and their outcome.",
+      "empty": "No deliveries received yet.",
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "technical": "Technical detail",
+      "retry": "Retry",
+      "retryAll": "Retry all retryable",
+      "retried": "{processed} of {total} deliveries processed"
+    },
+    "status": {
+      "pending": "Pending",
+      "processed": "Processed",
+      "failed": "Failed",
+      "ignored": "Ignored"
+    },
     "reason": {
       "resource": "Unsupported resource",
       "environment": "Ignored environment",

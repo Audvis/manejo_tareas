@@ -44,7 +44,8 @@ const SOURCES: Record<
 };
 
 const SEED_SECRETS: Record<string, string> = {
-  "30000000-0000-4000-8000-000000000001": "local-sentry-client-secret-demo-0001",
+  "30000000-0000-4000-8000-000000000001":
+    "local-sentry-client-secret-demo-0001",
   "30000000-0000-4000-8000-000000000003": "local-logs-signing-secret-demo-0003",
   "30000000-0000-4000-8000-000000000004":
     "local-generic-signing-secret-demo-0004",
@@ -63,7 +64,8 @@ const flag = (name: string) => process.argv.includes(`--${name}`);
 type Request = { headers: Record<string, string>; body: string };
 
 function hmacHeaders(secret: string, body: string): Record<string, string> {
-  const nowSec = Math.floor(Date.now() / 1000) - (flag("stale") ? STALE_SECONDS : 0);
+  const nowSec =
+    Math.floor(Date.now() / 1000) - (flag("stale") ? STALE_SECONDS : 0);
   const signed = signRequest(secret, body, nowSec);
   return {
     "content-type": "application/json",
@@ -92,7 +94,8 @@ function buildSentry(
     const id = randomBytes(16).toString("hex");
     if (data.event) data.event.event_id = id;
     if (data.error) data.error.event_id = id;
-    const lastEvent = data.issue?.lastEvent as Record<string, unknown> | undefined;
+    const lastEvent = data.issue?.lastEvent as
+      Record<string, unknown> | undefined;
     if (lastEvent) lastEvent.id = id;
     body = JSON.stringify(json);
   }
@@ -113,7 +116,10 @@ function buildSentry(
   ];
 }
 
-function buildSns(json: Record<string, unknown> | null, text: string): Request[] {
+function buildSns(
+  json: Record<string, unknown> | null,
+  text: string,
+): Request[] {
   let body = text;
   if (json) {
     if (flag("new-event-id")) json.MessageId = randomUUID();
@@ -158,7 +164,9 @@ function buildLogs(
     console.log("CONTROL_MESSAGE: the Lambda drops it, nothing is sent.");
     return [];
   }
-  const suffix = flag("new-event-id") ? `-${randomBytes(4).toString("hex")}` : "";
+  const suffix = flag("new-event-id")
+    ? `-${randomBytes(4).toString("hex")}`
+    : "";
   const shift = flag("new-event-id") ? 1000 : 0;
   const events = batch.logEvents.map((e) => ({
     ...e,
@@ -179,7 +187,10 @@ function buildLogs(
     const body = JSON.stringify(chunk.body);
     return {
       body,
-      headers: { ...hmacHeaders(secret, body), "x-webhook-id": chunk.body.batchId },
+      headers: {
+        ...hmacHeaders(secret, body),
+        "x-webhook-id": chunk.body.batchId,
+      },
     };
   });
 }
@@ -198,7 +209,9 @@ function buildGeneric(
 }
 
 async function main(): Promise<number> {
-  const [source, fixture] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+  const [source, fixture] = process.argv
+    .slice(2)
+    .filter((a) => !a.startsWith("--"));
   if (!source || !fixture || !(source in SOURCES)) {
     console.error(
       "Usage: npm run send:test-event -- <sentry|sns|logs|generic> <fixture> [--integration <id>] [--secret <s>] [--bad-signature] [--stale] [--new-event-id] [--url <base>]",
@@ -246,7 +259,8 @@ async function main(): Promise<number> {
       body: request.body,
     });
     const responseText = await res.text();
-    const label = requests.length > 1 ? ` [chunk ${i + 1}/${requests.length}]` : "";
+    const label =
+      requests.length > 1 ? ` [chunk ${i + 1}/${requests.length}]` : "";
     console.log(
       `${source}/${fixture}${label} -> ${res.status} ${responseText} (x-request-id: ${res.headers.get("x-request-id") ?? "-"})`,
     );

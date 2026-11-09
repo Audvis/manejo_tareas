@@ -22,8 +22,7 @@ import { enrichSentryEvent } from "./enrich-sentry";
 
 // design §8.1 (handleWebhook, steps 1–13) and §8.3 (processDelivery).
 
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Allow-listed request headers stored with a delivery (never signatures). */
 const STORED_HEADERS = [
@@ -63,11 +62,18 @@ type DbError = { code?: string; message?: string };
 
 function isUnavailable(error: DbError, status?: number): boolean {
   const code = error.code ?? "";
-  if (status !== undefined && (status === 0 || (status >= 502 && status <= 504))) {
+  if (
+    status !== undefined &&
+    (status === 0 || (status >= 502 && status <= 504))
+  ) {
     return true;
   }
-  if (code.startsWith("08") || code === "57P01" || code === "57014") return true;
-  return code === "" && /fetch failed|ECONNREFUSED|network|timed? ?out/i.test(error.message ?? "");
+  if (code.startsWith("08") || code === "57P01" || code === "57014")
+    return true;
+  return (
+    code === "" &&
+    /fetch failed|ECONNREFUSED|network|timed? ?out/i.test(error.message ?? "")
+  );
 }
 
 function respond(
@@ -183,7 +189,12 @@ async function dispatch(
   result: NormalizeResult,
   started: number,
   budgetMs: number,
-): Promise<{ status: DeliveryStatus; reason?: string; error?: string; enrich: string[] }> {
+): Promise<{
+  status: DeliveryStatus;
+  reason?: string;
+  error?: string;
+  enrich: string[];
+}> {
   if (result.kind === "ignored") {
     return { status: "ignored", reason: result.reason, enrich: [] };
   }
@@ -205,7 +216,9 @@ async function dispatch(
       if (error.code === "P0001" && error.message === "project_archived") {
         throw new IngestError("project_archived", "project archived");
       }
-      throw new Error(`apply_error_signal failed: ${error.code} ${error.message}`);
+      throw new Error(
+        `apply_error_signal failed: ${error.code} ${error.message}`,
+      );
     }
     const outcome = (data as { outcome?: string } | null)?.outcome;
     return outcome === "no_linked_ticket"
@@ -266,7 +279,10 @@ export async function processDelivery(
   const budgetMs = opts.budgetMs ?? INLINE_BUDGET_MS;
   const row = await claimAttempt(db, deliveryId);
   if (!row) {
-    log.warn("ingest.delivery_not_found", { requestId: opts.requestId, deliveryId });
+    log.warn("ingest.delivery_not_found", {
+      requestId: opts.requestId,
+      deliveryId,
+    });
     return { deliveryId, status: "not_found", enrich: [] };
   }
   const fields = {
@@ -278,7 +294,9 @@ export async function processDelivery(
 
   let integration: IngestIntegration | null = null;
   try {
-    integration = await adminBootstrap.getIntegrationForIngest(row.integration_id);
+    integration = await adminBootstrap.getIntegrationForIngest(
+      row.integration_id,
+    );
     if (!integration || integration.organization_id !== db.orgId) {
       const error = "internal_error:integration_not_found";
       await finish(db, deliveryId, "failed", { error });
@@ -317,8 +335,18 @@ export async function processDelivery(
       );
     }
 
-    const out = await dispatch(db, deliveryId, integration, result, started, budgetMs);
-    await finish(db, deliveryId, out.status, { reason: out.reason, error: out.error });
+    const out = await dispatch(
+      db,
+      deliveryId,
+      integration,
+      result,
+      started,
+      budgetMs,
+    );
+    await finish(db, deliveryId, out.status, {
+      reason: out.reason,
+      error: out.error,
+    });
     log.info("ingest.processed", {
       ...fields,
       outcome: out.status,
@@ -335,22 +363,41 @@ export async function processDelivery(
   } catch (err) {
     if (err instanceof IngestError && err.code === "project_archived") {
       await finish(db, deliveryId, "ignored", { reason: "project_archived" });
-      return { deliveryId, status: "ignored", enrich: [], integration: integration ?? undefined };
+      return {
+        deliveryId,
+        status: "ignored",
+        enrich: [],
+        integration: integration ?? undefined,
+      };
     }
     const code = err instanceof IngestError ? err.code : "internal_error";
     const detail = err instanceof Error ? err.message : String(err);
     const error = sanitizeError(code, detail);
-    const transient = code === "time_budget_exceeded" || code === "dedup_conflict";
-    log[transient ? "warn" : "error"]("ingest.failed", { ...fields, outcome: code, error });
+    const transient =
+      code === "time_budget_exceeded" || code === "dedup_conflict";
+    log[transient ? "warn" : "error"]("ingest.failed", {
+      ...fields,
+      outcome: code,
+      error,
+    });
     await finish(db, deliveryId, "failed", { error }).catch((finishErr) =>
       log.error("ingest.finish_failed", { ...fields, error: finishErr }),
     );
-    return { deliveryId, status: "failed", error, enrich: [], integration: integration ?? undefined };
+    return {
+      deliveryId,
+      status: "failed",
+      error,
+      enrich: [],
+      integration: integration ?? undefined,
+    };
   }
 }
 
 /** Schedules Sentry enrichment after the response (§8.1 step 12). */
-export function scheduleEnrichment(db: ScopedDb, outcome: ProcessOutcome): void {
+export function scheduleEnrichment(
+  db: ScopedDb,
+  outcome: ProcessOutcome,
+): void {
   if (outcome.enrich.length === 0 || !outcome.integration) return;
   const integration = outcome.integration;
   after(async () => {
@@ -406,7 +453,8 @@ export async function handleWebhook(
   const fields = { requestId, integrationId };
 
   // 1. Route params
-  if (!UUID.test(integrationId)) return respond(requestId, 404, { error: "not_found" });
+  if (!UUID.test(integrationId))
+    return respond(requestId, 404, { error: "not_found" });
 
   // 2. Body (size limit)
   const body = await readBodyLimited(req, adapter.maxBodyBytes());
@@ -435,10 +483,17 @@ export async function handleWebhook(
   try {
     verified = await adapter.verify(raw, req.headers, integration);
   } catch (err) {
-    verified = { ok: false, reason: err instanceof Error ? err.message : "error" };
+    verified = {
+      ok: false,
+      reason: err instanceof Error ? err.message : "error",
+    };
   }
   if (!verified.ok) {
-    log.warn("ingest.invalid_signature", { ...fields, orgId, reason: verified.reason });
+    log.warn("ingest.invalid_signature", {
+      ...fields,
+      orgId,
+      reason: verified.reason,
+    });
     return respond(requestId, 401, { error: "invalid_signature" });
   }
 
@@ -500,15 +555,31 @@ export async function handleWebhook(
     inserted.error &&
     ["22P05", "22P02", "22021"].includes(inserted.error.code ?? "")
   ) {
-    log.warn("ingest.stored_as_text", { ...fields, orgId, code: inserted.error.code });
-    inserted = await insertDelivery(db, { ...row, raw_body: null, raw_text: asText() });
+    log.warn("ingest.stored_as_text", {
+      ...fields,
+      orgId,
+      code: inserted.error.code,
+    });
+    inserted = await insertDelivery(db, {
+      ...row,
+      raw_body: null,
+      raw_text: asText(),
+    });
   }
   if (inserted.error) {
     if (isUnavailable(inserted.error, inserted.status)) {
-      log.error("ingest.store_unavailable", { ...fields, orgId, code: inserted.error.code });
+      log.error("ingest.store_unavailable", {
+        ...fields,
+        orgId,
+        code: inserted.error.code,
+      });
       return respond(requestId, 503, { error: "unavailable" });
     }
-    log.error("ingest.store_failed", { ...fields, orgId, code: inserted.error.code });
+    log.error("ingest.store_failed", {
+      ...fields,
+      orgId,
+      code: inserted.error.code,
+    });
     return respond(requestId, 500, { error: "internal_error" });
   }
   if (!inserted.id) {
@@ -518,7 +589,12 @@ export async function handleWebhook(
   const deliveryId = inserted.id;
   if (parseError) {
     const code = parseError.split(":")[0];
-    log.warn("ingest.unparsable", { ...fields, orgId, deliveryId, outcome: code });
+    log.warn("ingest.unparsable", {
+      ...fields,
+      orgId,
+      deliveryId,
+      outcome: code,
+    });
     return respond(requestId, 200, {
       status: "failed",
       deliveryId,

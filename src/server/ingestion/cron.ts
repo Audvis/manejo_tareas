@@ -19,7 +19,9 @@ export type CronSummary = {
   skipped: number;
 };
 
-export async function runProcessPending(now = new Date()): Promise<CronSummary> {
+export async function runProcessPending(
+  now = new Date(),
+): Promise<CronSummary> {
   const requestId = randomUUID();
   const started = Date.now();
   const summary: CronSummary = {
@@ -47,9 +49,13 @@ export async function runProcessPending(now = new Date()): Promise<CronSummary> 
       summary.skipped++;
       continue;
     }
-    const outcome = await processDelivery(scopedDb(row.organizationId), row.id, {
-      requestId,
-    });
+    const outcome = await processDelivery(
+      scopedDb(row.organizationId),
+      row.id,
+      {
+        requestId,
+      },
+    );
     summary.processed.push({ id: row.id, status: outcome.status });
   }
 

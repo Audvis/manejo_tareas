@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { getOrgContext } from "@/server/queries/org";
 
-/** ORG-3: organization settings with General, Members and API tokens tabs. */
+/** ORG-3: organization settings (General, Members, API tokens, Integrations). */
 export default async function SettingsLayout({
   children,
   params,

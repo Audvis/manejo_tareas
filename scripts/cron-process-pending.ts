@@ -17,7 +17,8 @@ function loadEnvFile(): void {
 async function main(): Promise<number> {
   loadEnvFile();
   const i = process.argv.indexOf("--url");
-  const base = (i >= 0 ? process.argv[i + 1] : undefined) ?? "http://localhost:3000";
+  const base =
+    (i >= 0 ? process.argv[i + 1] : undefined) ?? "http://localhost:3000";
   const secret = process.env.CRON_SECRET;
   if (!secret) {
     console.error("CRON_SECRET is not set (.env.local).");

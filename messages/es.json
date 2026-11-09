@@ -170,7 +170,8 @@
       "label": "Secciones de configuración",
       "general": "General",
       "members": "Miembros",
-      "tokens": "Tokens de API"
+      "tokens": "Tokens de API",
+      "integrations": "Integraciones"
     },
     "general": {
       "title": "General",
@@ -607,6 +608,127 @@
   },
   "integrations": {
     "title": "Integraciones",
+    "description": "Convierten errores de Sentry, CloudWatch y webhooks firmados en tickets, sin duplicados.",
+    "adminOnly": "Solo los administradores pueden crear y configurar integraciones.",
+    "empty": "Aún no hay integraciones. Crea una para empezar a recibir errores.",
+    "create": "Nueva integración",
+    "createTitle": "Crear integración",
+    "createDescription": "Elige el origen de los errores y el proyecto donde se crearán los tickets.",
+    "submit": "Crear integración",
+    "created": "Integración creada",
+    "configure": "Configurar",
+    "back": "Volver a integraciones",
+    "enabled": "Activa",
+    "disabled": "Desactivada",
+    "projectArchived": "Proyecto archivado",
+    "archivedBanner": "El proyecto destino está archivado; los eventos se ignoran.",
+    "ingestionUrl": "URL de ingesta",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "type": {
+      "label": "Origen",
+      "sentry": "Sentry",
+      "cloudwatch_sns": "CloudWatch Alarms (SNS)",
+      "cloudwatch_logs": "CloudWatch Logs",
+      "generic_webhook": "Webhook genérico"
+    },
+    "setup": {
+      "sentry": "En Sentry, crea una integración interna, pega esta URL como Webhook URL, activa los recursos «issue» y «error» y copia el Client Secret en la sección Secretos.",
+      "cloudwatch_sns": "Suscribe esta URL (HTTPS) al tema SNS de tus alarmas. La suscripción se confirma sola y cada mensaje se verifica con el certificado de AWS.",
+      "cloudwatch_logs": "Despliega la Lambda de aws/log-forwarder con esta URL y el secreto de firma guardado en Secrets Manager.",
+      "generic_webhook": "Envía un POST JSON firmado con HMAC-SHA256: cabeceras X-Webhook-Timestamp y X-Webhook-Signature (v1=…)."
+    },
+    "fields": {
+      "name": "Nombre",
+      "namePlaceholder": "Sentry producción",
+      "project": "Proyecto destino",
+      "defaultPriority": "Prioridad por defecto",
+      "defaultAssignee": "Responsable por defecto",
+      "unassigned": "Sin asignar"
+    },
+    "form": {
+      "invalidConfig": "Hay un valor no válido en «{field}»."
+    },
+    "secret": {
+      "title": "Secreto de firma de «{name}»",
+      "description": "Configúralo en el emisor para firmar cada petición.",
+      "warningTitle": "No se volverá a mostrar",
+      "warning": "Guárdalo ahora en un lugar seguro. Si lo pierdes, rota el secreto.",
+      "done": "Ya lo guardé"
+    },
+    "general": {
+      "title": "General",
+      "active": "Integración activa",
+      "activeHint": "Desactivada, responde 403 y no guarda eventos.",
+      "enabledToast": "Integración activada",
+      "disabledToast": "Integración desactivada",
+      "saved": "Integración actualizada"
+    },
+    "config": {
+      "title": "Reglas y opciones",
+      "saved": "Configuración guardada",
+      "rules": "Reglas de prioridad",
+      "rulesHint": "Gana la primera regla que coincide. Si ninguna coincide se usa la prioridad por defecto. Los cambios solo afectan a tickets nuevos.",
+      "rule": "Regla {n}",
+      "addRule": "Agregar regla",
+      "removeRule": "Quitar regla",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "resetRules": "Restablecer reglas predeterminadas",
+      "ruleLevels": "Niveles (ninguno = todos)",
+      "ruleEnvironments": "Entornos (vacío = todos)",
+      "rulePriority": "Prioridad",
+      "listPlaceholder": "production, staging",
+      "listHint": "Separados por comas.",
+      "commentWindow": "Ventana de comentarios (minutos)",
+      "commentWindowHint": "Como máximo un comentario de nuevas ocurrencias por ventana (5–10080).",
+      "ignoreEnvironments": "Entornos ignorados",
+      "labels": "Etiquetas de los tickets",
+      "sentryBaseUrl": "URL base de Sentry",
+      "sentryOrgSlug": "Slug de la organización en Sentry",
+      "sentryOrgSlugHint": "Con el slug y el token de API se obtiene el evento completo de cada issue.",
+      "allowedTopicArns": "ARN de temas SNS permitidos",
+      "allowedTopicArnsHint": "Uno por línea. Vacío acepta cualquier tema con firma válida (menos estricto).",
+      "ticketInsufficientData": "Crear tickets también para INSUFFICIENT_DATA",
+      "minLevel": "Nivel mínimo de los logs"
+    },
+    "secrets": {
+      "title": "Secretos",
+      "writeOnly": "Los secretos no se pueden volver a ver, solo reemplazar.",
+      "sentryHint": "El Client Secret verifica la firma de los webhooks. El token de API (opcional) permite obtener el evento completo.",
+      "clientSecret": "Client Secret",
+      "apiToken": "Token de API de Sentry",
+      "unchanged": "Sin cambios",
+      "clearApiToken": "Quitar el token de API",
+      "saved": "Secretos guardados",
+      "rotate": "Rotar secreto",
+      "rotateHint": "Genera un secreto de firma nuevo y lo muestra una sola vez.",
+      "rotateTitle": "¿Rotar el secreto de firma?",
+      "rotateDescription": "El secreto actual deja de funcionar de inmediato. Actualiza el emisor con el nuevo.",
+      "snsHint": "SNS firma sus mensajes con certificados de AWS: no hay secreto que configurar."
+    },
+    "danger": {
+      "title": "Eliminar integración",
+      "description": "La URL de ingesta deja de funcionar (404). Los tickets y el historial se conservan.",
+      "confirmTitle": "¿Eliminar «{name}»?",
+      "deleted": "Integración eliminada"
+    },
+    "deliveries": {
+      "title": "Entregas recientes",
+      "description": "Las 50 entregas más recientes, con su resultado.",
+      "empty": "Aún no se recibieron entregas.",
+      "attempts": "{count, plural, one {# intento} other {# intentos}}",
+      "technical": "Detalle técnico",
+      "retry": "Reintentar",
+      "retryAll": "Reintentar todos los reintentables",
+      "retried": "{processed} de {total} entregas procesadas"
+    },
+    "status": {
+      "pending": "Pendiente",
+      "processed": "Procesada",
+      "failed": "Fallida",
+      "ignored": "Ignorada"
+    },
     "reason": {
       "resource": "Recurso no soportado",
       "environment": "Entorno ignorado",

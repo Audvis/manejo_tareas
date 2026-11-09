@@ -70,7 +70,8 @@ async function readState(
       .select("id, status_category")
       .eq("id", group.ticket_id)
       .maybeSingle();
-    if (ticketError) throw new Error(`tickets read failed: ${ticketError.message}`);
+    if (ticketError)
+      throw new Error(`tickets read failed: ${ticketError.message}`);
     if (data) ticket = { id: data.id, statusCategory: data.status_category };
   }
   return {
@@ -78,7 +79,9 @@ async function readState(
     state: {
       version: group.version,
       ticket,
-      lastCommentAt: group.last_comment_at ? new Date(group.last_comment_at) : null,
+      lastCommentAt: group.last_comment_at
+        ? new Date(group.last_comment_at)
+        : null,
       countAtLastComment: Number(group.count_at_last_comment),
       occurrenceCount: Number(group.occurrence_count),
     },
@@ -142,7 +145,9 @@ export async function applyOccurrence(
       p_fingerprint: group.fingerprint,
       p_group_id: groupId as string,
       p_expected_version: (state?.version ?? null) as number,
-      p_expected_ticket_id: (creates ? null : (state?.ticket?.id ?? null)) as string,
+      p_expected_ticket_id: (creates
+        ? null
+        : (state?.ticket?.id ?? null)) as string,
       p_action: action.kind,
       p_comment: action.kind === "increment" ? action.comment : false,
       p_count: group.count,

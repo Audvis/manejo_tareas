@@ -90,7 +90,8 @@ export async function enrichSentryEvent(
     .select("id, group_id, enrichment_status")
     .eq("id", eventId)
     .maybeSingle();
-  if (error || !event || event.enrichment_status !== "pending") return "skipped";
+  if (error || !event || event.enrichment_status !== "pending")
+    return "skipped";
   const { data: group } = await db
     .from("error_groups")
     .select("external_id")
@@ -155,6 +156,9 @@ export async function enrichSentryEvent(
     })
     .eq("id", eventId);
   if (updateError) return fail("invalid_json");
-  log.info("ingest.enrichment_done", { integrationId: integration.id, eventId });
+  log.info("ingest.enrichment_done", {
+    integrationId: integration.id,
+    eventId,
+  });
   return "done";
 }
