@@ -89,7 +89,8 @@ export function useBoardRealtime(
     // subscriber and filters out every event.
     void supabase.auth.getSession().then(async ({ data }) => {
       if (disposed) return;
-      if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      if (data.session)
+        await supabase.realtime.setAuth(data.session.access_token);
       if (disposed) return;
       channel.subscribe((status) => {
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
