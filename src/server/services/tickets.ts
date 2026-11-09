@@ -131,6 +131,38 @@ export async function updateTicket(
   return data as TicketRow;
 }
 
+/** update_ticket's allowed patch keys (§4.8); a null value clears the field. */
+export type TicketFieldsPatch = Partial<{
+  title: string;
+  description: string | null;
+  priority: TicketPriority;
+  type: TicketType;
+  assignee_id: string | null;
+  parent_id: string | null;
+  due_date: string | null;
+}>;
+
+/** Multi-field patch in one update_ticket call (MCP update_ticket). */
+export async function updateTicketFields(
+  db: Db,
+  ctx: ServiceCtx,
+  ticketId: string,
+  patch: TicketFieldsPatch,
+): Promise<TicketRow> {
+  const { data, error } = await db.rpc(
+    "update_ticket",
+    rpcArgs<"update_ticket">({
+      p_org_id: ctx.orgId,
+      p_ticket_id: ticketId,
+      p_patch: patch as Json,
+      p_actor_id: ctx.actorId ?? null,
+    }),
+  );
+  if (error) throw toAppError(error);
+  if (!data) throw new AppError("internal_error");
+  return data as TicketRow;
+}
+
 /**
  * Status change through move_ticket. A null rank puts the ticket at the
  * bottom of the target column (MCP transition_ticket, ingestion reopen).

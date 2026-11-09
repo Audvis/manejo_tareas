@@ -94,7 +94,7 @@ export async function createComment(
   db: Db,
   ctx: ServiceCtx,
   input: { ticketId: string; body: string },
-): Promise<{ id: string }> {
+): Promise<{ id: string; created_at: string }> {
   // Service-role callers (MCP) attribute the comment to their principal; for
   // users the prepare_comment trigger forces author_id = auth.uid().
   const row = {
@@ -106,7 +106,7 @@ export async function createComment(
   const { data, error } = await db
     .from("comments")
     .insert(row)
-    .select("id")
+    .select("id, created_at")
     .single();
   if (error) throw toAppError(error);
   return data;
