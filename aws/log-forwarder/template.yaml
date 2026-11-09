@@ -1,0 +1,164 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform:
+  - AWS::LanguageExtensions
+  - AWS::Serverless-2016-10-31
+Description: >-
+  Manejo de Tareas: reenvía errores de CloudWatch Logs a la app (webhook firmado
+  con HMAC) y, opcionalmente, crea un tema SNS para las alarmas de CloudWatch
+  suscrito a la URL de ingesta de la app (design §9).
+
+Parameters:
+  IngestUrl:
+    Type: String
+    Description: URL de ingesta de la integración "CloudWatch Logs" (Configuración → Integraciones).
+    AllowedPattern: "^https://.+"
+  SigningSecretArn:
+    Type: String
+    Description: ARN del secreto de Secrets Manager con el secreto de firma de la integración.
+    AllowedPattern: "^arn:aws(-cn|-us-gov)?:secretsmanager:.+"
+  LogGroupNames:
+    Type: CommaDelimitedList
+    Description: Grupos de logs a suscribir, separados por comas.
+  FilterPattern:
+    Type: String
+    Default: '?ERROR ?Error ?Exception ?FATAL ?Traceback ?"Caused by" ?"    at "'
+    Description: >-
+      Patrón del filtro de suscripción. Usa "" para reenviar todos los eventos.
+  AlarmsEndpointUrl:
+    Type: String
+    Default: ""
+    Description: URL de ingesta de la integración "CloudWatch Alarms (SNS)". Vacío = sin suscripción.
+  CreateAlarmTopic:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Crea un tema SNS para las acciones de las alarmas.
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365]
+    Description: Retención de los logs propios del reenviador.
+  ReservedConcurrency:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    Description: >-
+      Concurrencia reservada (0 = sin reservar). Las cuentas nuevas suelen tener
+      una cuota de 10 y cualquier reserva falla; en producción se recomienda 5.
+
+Conditions:
+  HasReservedConcurrency: !Not [!Equals [!Ref ReservedConcurrency, 0]]
+  CreateTopic: !Equals [!Ref CreateAlarmTopic, "true"]
+  HasAlarmsEndpoint:
+    !And [!Condition CreateTopic, !Not [!Equals [!Ref AlarmsEndpointUrl, ""]]]
+
+Resources:
+  ForwarderFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        Sourcemap: false
+        EntryPoints:
+          - src/handler.ts
+        External:
+          - "@aws-sdk/*"
+    Properties:
+      CodeUri: .
+      Handler: handler.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 60
+      ReservedConcurrentExecutions:
+        !If [
+          HasReservedConcurrency,
+          !Ref ReservedConcurrency,
+          !Ref AWS::NoValue,
+        ]
+      LoggingConfig:
+        LogGroup: !Ref ForwarderLogGroup
+      Environment:
+        Variables:
+          INGEST_URL: !Ref IngestUrl
+          SIGNING_SECRET_ARN: !Ref SigningSecretArn
+          MAX_BODY_BYTES: "900000"
+          MAX_EVENTS: "500"
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref SigningSecretArn
+
+  ForwarderLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-log-forwarder"
+      RetentionInDays: !Ref LogRetentionDays
+
+  ForwarderInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !GetAtt ForwarderFunction.Arn
+      Principal: logs.amazonaws.com
+      SourceArn: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:*:*"
+      SourceAccount: !Ref AWS::AccountId
+
+  Fn::ForEach::SubscriptionFilters:
+    - LogGroupName
+    - !Ref LogGroupNames
+    - "Filter&{LogGroupName}":
+        Type: AWS::Logs::SubscriptionFilter
+        DependsOn: ForwarderInvokePermission
+        Properties:
+          LogGroupName: !Ref LogGroupName
+          DestinationArn: !GetAtt ForwarderFunction.Arn
+          FilterPattern: !Ref FilterPattern
+
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Condition: CreateTopic
+    Properties:
+      TopicName: !Sub "${AWS::StackName}-alarms"
+
+  AlarmTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Condition: CreateTopic
+    Properties:
+      Topics:
+        - !Ref AlarmTopic
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudWatchAlarms
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref AlarmTopic
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  AlarmSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlarmsEndpoint
+    Properties:
+      TopicArn: !Ref AlarmTopic
+      Protocol: https
+      Endpoint: !Ref AlarmsEndpointUrl
+
+Outputs:
+  ForwarderFunctionArn:
+    Description: ARN de la Lambda reenviadora.
+    Value: !GetAtt ForwarderFunction.Arn
+  AlarmTopicArn:
+    Condition: CreateTopic
+    Description: >-
+      ARN del tema SNS. Agrégalo a las acciones de tus alarmas y a
+      "allowedTopicArns" de la integración.
+    Value: !Ref AlarmTopic

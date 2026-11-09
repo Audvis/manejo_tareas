@@ -1,0 +1,36 @@
+{
+  "action": "resolved",
+  "installation": {
+    "uuid": "7a485448-a9e2-4c85-8a3c-4f44175783c9"
+  },
+  "data": {
+    "issue": {
+      "id": "4621849263",
+      "shortId": "WEB-2A",
+      "title": "TypeError: Cannot read properties of undefined (reading 'id')",
+      "culprit": "POST /api/orders",
+      "web_url": "https://demo-co.sentry.io/issues/4621849263/",
+      "url": "https://sentry.io/api/0/organizations/demo-co/issues/4621849263/",
+      "level": "error",
+      "status": "resolved",
+      "statusDetails": { "inRelease": "web@2.14.1" },
+      "platform": "node",
+      "project": { "id": "4505469596663808", "name": "web", "slug": "web" },
+      "type": "error",
+      "metadata": {
+        "type": "TypeError",
+        "value": "Cannot read properties of undefined (reading 'id')"
+      },
+      "assignedTo": null,
+      "count": "4",
+      "userCount": 2,
+      "firstSeen": "2026-10-28T14:03:12.418000Z",
+      "lastSeen": "2026-10-29T08:41:05.002000Z"
+    }
+  },
+  "actor": {
+    "type": "user",
+    "id": "2817361",
+    "name": "Ana Martínez"
+  }
+}

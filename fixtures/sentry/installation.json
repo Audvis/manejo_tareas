@@ -1,0 +1,25 @@
+{
+  "action": "created",
+  "installation": {
+    "uuid": "7a485448-a9e2-4c85-8a3c-4f44175783c9"
+  },
+  "data": {
+    "installation": {
+      "app": {
+        "uuid": "64bf2cf4-37ca-4365-8dd3-6b6e56d741b8",
+        "slug": "manejo-de-tareas"
+      },
+      "organization": {
+        "slug": "demo-co"
+      },
+      "uuid": "7a485448-a9e2-4c85-8a3c-4f44175783c9",
+      "status": "installed",
+      "code": "e8bc2e3f9a6f4b1d"
+    }
+  },
+  "actor": {
+    "type": "user",
+    "id": "2817361",
+    "name": "Ana Martínez"
+  }
+}

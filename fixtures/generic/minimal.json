@@ -1,0 +1,4 @@
+{
+  "eventId": "evt-minimal-0001",
+  "message": "No se pudo generar el PDF de la factura 81723: plantilla 'invoice-v2' no encontrada"
+}

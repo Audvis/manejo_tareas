@@ -1,0 +1,79 @@
+{
+  "messageType": "DATA_MESSAGE",
+  "owner": "123456789012",
+  "logGroup": "/aws/lambda/billing-api",
+  "logStream": "2026/10/30/[$LATEST]5d1f0c2b7a9e4f3c8b6a1d2e3f4a5b6c",
+  "subscriptionFilters": ["manejo-tareas-errors"],
+  "logEvents": [
+    {
+      "id": "38599283746501928374650192837465019283746501928374650000",
+      "timestamp": 1793355121000,
+      "message": "2026-10-30T10:12:01.000Z\t3f6a9c1e-2b4d-4e8f-a1c3-5d7e9f0a2b4c\tINFO\tGenerating invoice for order 81723\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650001",
+      "timestamp": 1793355121123,
+      "message": "2026-10-30T10:12:01.123Z\t3f6a9c1e-2b4d-4e8f-a1c3-5d7e9f0a2b4c\tERROR\tUnhandled TypeError: Cannot read properties of undefined (reading 'total') while billing order 81723\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650002",
+      "timestamp": 1793355121124,
+      "message": "    at computeInvoice (/var/task/src/billing/invoice.js:42:17)\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650003",
+      "timestamp": 1793355121124,
+      "message": "    at async handleOrder (/var/task/src/billing/handler.js:18:5)\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650004",
+      "timestamp": 1793355121125,
+      "message": "    at async Runtime.handler (file:///var/runtime/index.mjs:1173:29)\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650005",
+      "timestamp": 1793355121125,
+      "message": "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650006",
+      "timestamp": 1793355184410,
+      "message": "2026-10-30T10:13:04.410Z\t9b2e7d4a-1c3f-4a5b-8d6e-0f2a4c6e8a1b\tERROR\tUnhandled TypeError: Cannot read properties of undefined (reading 'total') while billing order 90211\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650007",
+      "timestamp": 1793355184411,
+      "message": "    at computeInvoice (/var/task/src/billing/invoice.js:42:17)\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650008",
+      "timestamp": 1793355184411,
+      "message": "    at async handleOrder (/var/task/src/billing/handler.js:18:5)\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650009",
+      "timestamp": 1793355184412,
+      "message": "    at async Runtime.handler (file:///var/runtime/index.mjs:1173:29)\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650010",
+      "timestamp": 1793355240002,
+      "message": "2026-10-30T10:14:00.002Z\t0d4f6a8c-2e4b-4c6d-9e0f-1a3b5c7d9e0f\tERROR\tError: connect ECONNREFUSED 10.0.4.21:5432\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650011",
+      "timestamp": 1793355240003,
+      "message": "    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16)\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650012",
+      "timestamp": 1793355240003,
+      "message": "    at Client._connect (/var/task/node_modules/pg/lib/client.js:132:11)\n"
+    },
+    {
+      "id": "38599283746501928374650192837465019283746501928374650013",
+      "timestamp": 1793355240004,
+      "message": "    at loadCustomer (/var/task/src/billing/customers.js:12:20)\n"
+    }
+  ]
+}

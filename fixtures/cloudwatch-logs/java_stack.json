@@ -1,0 +1,54 @@
+{
+  "messageType": "DATA_MESSAGE",
+  "owner": "123456789012",
+  "logGroup": "/ecs/payments-service",
+  "logStream": "payments/payments-service/8f3e2d1c0b9a48776655443322110000",
+  "subscriptionFilters": ["manejo-tareas-errors"],
+  "logEvents": [
+    {
+      "id": "38599400000000000000000000000000000000000000000000000001",
+      "timestamp": 1793361600000,
+      "message": "Exception in thread \"payment-worker-3\" com.demo.payments.PaymentProcessingException: Failed to capture payment 77120"
+    },
+    {
+      "id": "38599400000000000000000000000000000000000000000000000002",
+      "timestamp": 1793361600001,
+      "message": "\tat com.demo.payments.PaymentService.capture(PaymentService.java:118)"
+    },
+    {
+      "id": "38599400000000000000000000000000000000000000000000000003",
+      "timestamp": 1793361600001,
+      "message": "\tat com.demo.payments.PaymentWorker.run(PaymentWorker.java:54)"
+    },
+    {
+      "id": "38599400000000000000000000000000000000000000000000000004",
+      "timestamp": 1793361600001,
+      "message": "\tat java.base/java.lang.Thread.run(Thread.java:1583)"
+    },
+    {
+      "id": "38599400000000000000000000000000000000000000000000000005",
+      "timestamp": 1793361600002,
+      "message": "Caused by: java.sql.SQLTimeoutException: Query timed out after 30000 ms"
+    },
+    {
+      "id": "38599400000000000000000000000000000000000000000000000006",
+      "timestamp": 1793361600002,
+      "message": "\tat org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:497)"
+    },
+    {
+      "id": "38599400000000000000000000000000000000000000000000000007",
+      "timestamp": 1793361600002,
+      "message": "\tat com.demo.payments.LedgerRepository.insertEntry(LedgerRepository.java:73)"
+    },
+    {
+      "id": "38599400000000000000000000000000000000000000000000000008",
+      "timestamp": 1793361600003,
+      "message": "\tat com.demo.payments.PaymentService.capture(PaymentService.java:112)"
+    },
+    {
+      "id": "38599400000000000000000000000000000000000000000000000009",
+      "timestamp": 1793361600003,
+      "message": "\t... 2 more"
+    }
+  ]
+}

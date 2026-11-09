@@ -1,0 +1,37 @@
+{
+  "eventId": "evt-full-0001",
+  "title": "Fallo al sincronizar inventario con el ERP",
+  "message": "ERP sync failed for warehouse MAD-2: HTTP 502 from https://erp.demo.local/api/v3/stock?batch=8812",
+  "level": "fatal",
+  "environment": "production",
+  "release": "inventory-sync@1.8.3",
+  "service": "inventory-sync",
+  "timestamp": "2026-10-30T12:30:00.000Z",
+  "errorType": "ErpSyncError",
+  "stacktrace": "ErpSyncError: ERP sync failed for warehouse MAD-2: HTTP 502\n    at syncWarehouse (/srv/inventory/src/sync.js:77:15)\n    at async runBatch (/srv/inventory/src/batch.js:31:7)\n    at async /srv/inventory/node_modules/p-queue/dist/index.js:118:20",
+  "tags": {
+    "warehouse": "MAD-2",
+    "batch": "8812",
+    "team": "logistica"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://erp.demo.local/api/v3/stock?batch=8812&api_key=not-a-real-key",
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "Basic ZGVtbzpub3QtcmVhbA==",
+      "X-Api-Key": "not-a-real-key"
+    },
+    "query": { "batch": "8812", "api_key": "not-a-real-key" }
+  },
+  "user": {
+    "id": "svc-inventory",
+    "username": "inventory-bot"
+  },
+  "url": "https://grafana.demo.local/d/inventory-sync?from=now-1h",
+  "extra": {
+    "attempt": 3,
+    "upstreamStatus": 502,
+    "durationMs": 30012
+  }
+}

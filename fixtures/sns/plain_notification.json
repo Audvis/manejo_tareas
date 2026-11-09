@@ -1,0 +1,12 @@
+{
+  "Type": "Notification",
+  "MessageId": "4e6f8a0b-2c4d-5e6f-8a0b-2c4d6e8f0a1b",
+  "TopicArn": "arn:aws:sns:us-east-1:123456789012:demo-alarms",
+  "Subject": "Backup nocturno fallido",
+  "Message": "El job de backup nightly-db-backup terminó con código 2 a las 2026-10-30T03:00:14Z.\nDetalle: pg_dump: error: connection to server at 10.0.3.17 failed: timeout expired",
+  "Timestamp": "2026-10-30T03:00:15.004Z",
+  "SignatureVersion": "2",
+  "Signature": "UNSIGNED-FIXTURE",
+  "SigningCertURL": "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-7ff5318490ec183fbaddaa2a969abfda.pem",
+  "UnsubscribeURL": "https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:123456789012:demo-alarms:0b1c2d3e-4f5a-6b7c-8d9e-0f1a2b3c4d5e"
+}

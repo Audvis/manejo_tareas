@@ -1,0 +1,10 @@
+{
+  "eventId": "evt-fault-0001",
+  "title": "Evento para probar la inyección de fallos",
+  "message": "Este evento hace fallar el normalizador cuando INGEST_FAULT_INJECTION=1",
+  "level": "error",
+  "service": "fault-demo",
+  "tags": {
+    "fault": "inject"
+  }
+}

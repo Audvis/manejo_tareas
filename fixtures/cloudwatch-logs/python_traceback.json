@@ -1,0 +1,54 @@
+{
+  "messageType": "DATA_MESSAGE",
+  "owner": "123456789012",
+  "logGroup": "/aws/lambda/orders-worker",
+  "logStream": "2026/10/30/[$LATEST]a1b2c3d4e5f60718293a4b5c6d7e8f90",
+  "subscriptionFilters": ["manejo-tareas-errors"],
+  "logEvents": [
+    {
+      "id": "38599300000000000000000000000000000000000000000000000001",
+      "timestamp": 1793358000000,
+      "message": "Traceback (most recent call last):"
+    },
+    {
+      "id": "38599300000000000000000000000000000000000000000000000002",
+      "timestamp": 1793358000001,
+      "message": "  File \"/var/task/app/handler.py\", line 41, in lambda_handler"
+    },
+    {
+      "id": "38599300000000000000000000000000000000000000000000000003",
+      "timestamp": 1793358000001,
+      "message": "    result = process_order(record)"
+    },
+    {
+      "id": "38599300000000000000000000000000000000000000000000000004",
+      "timestamp": 1793358000001,
+      "message": "  File \"/var/task/app/orders.py\", line 88, in process_order"
+    },
+    {
+      "id": "38599300000000000000000000000000000000000000000000000005",
+      "timestamp": 1793358000002,
+      "message": "    total = compute_total(order[\"items\"])"
+    },
+    {
+      "id": "38599300000000000000000000000000000000000000000000000006",
+      "timestamp": 1793358000002,
+      "message": "  File \"/var/lang/lib/python3.12/site-packages/pricing/core.py\", line 12, in compute_total"
+    },
+    {
+      "id": "38599300000000000000000000000000000000000000000000000007",
+      "timestamp": 1793358000002,
+      "message": "    return sum(item[\"price\"] * item[\"qty\"] for item in items)"
+    },
+    {
+      "id": "38599300000000000000000000000000000000000000000000000008",
+      "timestamp": 1793358000003,
+      "message": "KeyError: 'price'"
+    },
+    {
+      "id": "38599300000000000000000000000000000000000000000000000009",
+      "timestamp": 1793358002500,
+      "message": "[INFO]\t2026-10-30T11:00:02.500Z\t5e7f9a1b-3c5d-4e7f-9a1b-3c5d7e9f1a3b\tRetrying record 81723"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "messageType": "DATA_MESSAGE",
+  "owner": "123456789012",
+  "logGroup": "/ecs/checkout-api",
+  "logStream": "checkout/checkout-api/1a2b3c4d5e6f40718293a4b5c6d7e8f9",
+  "subscriptionFilters": ["manejo-tareas-errors"],
+  "logEvents": [
+    {
+      "id": "38599500000000000000000000000000000000000000000000000001",
+      "timestamp": 1793365200000,
+      "message": "{\"level\":30,\"time\":1793365200000,\"pid\":1,\"hostname\":\"checkout-7c9d\",\"msg\":\"request completed\",\"requestId\":\"req-7780\",\"responseTime\":41}"
+    },
+    {
+      "id": "38599500000000000000000000000000000000000000000000000002",
+      "timestamp": 1793365201234,
+      "message": "{\"level\":50,\"time\":1793365201234,\"pid\":1,\"hostname\":\"checkout-7c9d\",\"environment\":\"production\",\"requestId\":\"req-7781\",\"userId\":\"usr_4821\",\"traceId\":\"1-6720f1a0-3b5c7d9e1f3a5b7c9d1e3f5a\",\"err\":{\"type\":\"TimeoutError\",\"message\":\"Payment provider timeout after 8000ms\",\"stack\":\"TimeoutError: Payment provider timeout after 8000ms\\n    at PaymentClient.charge (/app/src/payments/client.js:61:13)\\n    at async CheckoutService.pay (/app/src/checkout/service.js:122:9)\\n    at async /app/node_modules/fastify/lib/handleRequest.js:22:5\"},\"msg\":\"Payment provider timeout after 8000ms\"}"
+    },
+    {
+      "id": "38599500000000000000000000000000000000000000000000000003",
+      "timestamp": 1793365202000,
+      "message": "{\"level\":\"error\",\"message\":\"Failed to send confirmation email to maria.lopez@example.com\",\"service\":\"mailer\",\"timestamp\":\"2026-10-30T13:00:02.000Z\",\"stack\":\"Error: Failed to send confirmation email to maria.lopez@example.com\\n    at Mailer.send (/app/src/mail/mailer.js:30:11)\\n    at async notifyCustomer (/app/src/checkout/notify.js:14:3)\"}"
+    },
+    {
+      "id": "38599500000000000000000000000000000000000000000000000004",
+      "timestamp": 1793365203000,
+      "message": "{\"level\":\"warn\",\"msg\":\"slow query on carts (812 ms)\",\"requestId\":\"req-7783\"}"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "f0e1d2c3b4a5968778695a4b3c2d1e0f",
+  "eventID": "f0e1d2c3b4a5968778695a4b3c2d1e0f",
+  "event_id": "f0e1d2c3b4a5968778695a4b3c2d1e0f",
+  "groupID": "4630012345",
+  "issue_id": "4630012345",
+  "title": "RangeError: Invalid time value",
+  "message": "",
+  "platform": "javascript",
+  "dateCreated": "2026-10-30T09:15:42.120000Z",
+  "datetime": "2026-10-30T09:15:42.120000Z",
+  "release": "web@2.15.0",
+  "environment": "production",
+  "level": "error",
+  "server_name": null,
+  "exception": {
+    "values": [
+      {
+        "type": "RangeError",
+        "value": "Invalid time value",
+        "mechanism": { "type": "onerror", "handled": false },
+        "stacktrace": {
+          "frames": [
+            {
+              "filename": "app:///_next/static/chunks/framework-3f8a1b2c9d0e.js",
+              "abs_path": "app:///_next/static/chunks/framework-3f8a1b2c9d0e.js",
+              "function": "commitRoot",
+              "lineno": 1,
+              "colno": 52311,
+              "in_app": false
+            },
+            {
+              "filename": "src/components/checkout/DeliveryDate.tsx",
+              "abs_path": "app:///_next/static/chunks/app/checkout/page-9a8b7c6d5e4f.js",
+              "module": "components/checkout/DeliveryDate",
+              "function": "DeliveryDate",
+              "lineno": 18,
+              "colno": 11,
+              "in_app": true,
+              "pre_context": [
+                "export function DeliveryDate({ iso }: { iso: string }) {"
+              ],
+              "context_line": "  return <span>{formatDeliveryDate(iso)}</span>;",
+              "post_context": ["}"]
+            },
+            {
+              "filename": "src/lib/dates.ts",
+              "abs_path": "app:///_next/static/chunks/app/checkout/page-9a8b7c6d5e4f.js",
+              "module": "lib/dates",
+              "function": "formatDeliveryDate",
+              "lineno": 7,
+              "colno": 40,
+              "in_app": true,
+              "pre_context": [
+                "export function formatDeliveryDate(iso: string) {"
+              ],
+              "context_line": "  return new Intl.DateTimeFormat('es').format(new Date(iso));",
+              "post_context": ["}"]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "breadcrumbs": {
+    "values": [
+      {
+        "timestamp": "2026-10-30T09:15:40.003Z",
+        "type": "navigation",
+        "category": "navigation",
+        "level": "info",
+        "message": null,
+        "data": { "from": "/cart", "to": "/checkout" }
+      },
+      {
+        "timestamp": "2026-10-30T09:15:41.880Z",
+        "type": "http",
+        "category": "fetch",
+        "level": "info",
+        "message": null,
+        "data": {
+          "method": "GET",
+          "url": "/api/delivery-slots?zip=28001",
+          "status_code": 200
+        }
+      }
+    ]
+  },
+  "tags": [
+    { "key": "browser", "value": "Chrome 130.0" },
+    { "key": "os", "value": "Android 14" },
+    { "key": "environment", "value": "production" },
+    { "key": "release", "value": "web@2.15.0" },
+    { "key": "url", "value": "https://shop.demo.local/checkout" }
+  ],
+  "contexts": {
+    "browser": { "name": "Chrome", "version": "130.0.0", "type": "browser" },
+    "os": { "name": "Android", "version": "14", "type": "os" },
+    "device": { "family": "Pixel 8", "model": "Pixel 8", "type": "device" }
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://shop.demo.local/checkout",
+    "query_string": "step=delivery&session_token=abc123",
+    "headers": [
+      ["Referer", "https://shop.demo.local/cart"],
+      ["Cookie", "session=s%3Adelivery-demo-not-real"],
+      ["User-Agent", "Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/130.0"]
+    ]
+  },
+  "user": {
+    "id": "usr_5310",
+    "email": "jorge.ruiz@example.com",
+    "username": null,
+    "ip_address": "198.51.100.7"
+  },
+  "sdk": { "name": "sentry.javascript.nextjs", "version": "8.38.0" },
+  "extra": {}
+}

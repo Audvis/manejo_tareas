@@ -1,0 +1,55 @@
+{
+  "action": "created",
+  "installation": {
+    "uuid": "7a485448-a9e2-4c85-8a3c-4f44175783c9"
+  },
+  "data": {
+    "issue": {
+      "id": "4630012345",
+      "shortId": "WEB-3F",
+      "title": "RangeError: Invalid time value",
+      "culprit": "formatDeliveryDate(src/lib/dates.ts)",
+      "permalink": null,
+      "web_url": "https://demo-co.sentry.io/issues/4630012345/",
+      "project_url": "https://demo-co.sentry.io/issues/?project=4505469596663808",
+      "url": "https://sentry.io/api/0/organizations/demo-co/issues/4630012345/",
+      "logger": null,
+      "level": "error",
+      "status": "unresolved",
+      "statusDetails": {},
+      "isPublic": false,
+      "platform": "javascript",
+      "project": {
+        "id": "4505469596663808",
+        "name": "web",
+        "slug": "web",
+        "platform": "javascript-nextjs"
+      },
+      "type": "error",
+      "metadata": {
+        "type": "RangeError",
+        "value": "Invalid time value",
+        "filename": "src/lib/dates.ts",
+        "function": "formatDeliveryDate"
+      },
+      "numComments": 0,
+      "assignedTo": null,
+      "isBookmarked": false,
+      "isSubscribed": false,
+      "hasSeen": false,
+      "annotations": [],
+      "issueType": "error",
+      "issueCategory": "error",
+      "priority": "high",
+      "count": "1",
+      "userCount": 1,
+      "firstSeen": "2026-10-30T09:15:42.120000Z",
+      "lastSeen": "2026-10-30T09:15:42.120000Z"
+    }
+  },
+  "actor": {
+    "type": "application",
+    "id": "sentry",
+    "name": "Sentry"
+  }
+}

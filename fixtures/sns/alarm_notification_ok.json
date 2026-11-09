@@ -1,0 +1,12 @@
+{
+  "Type": "Notification",
+  "MessageId": "7d2e4a6b-8c0f-5e1d-a3b5-c7d9e1f3a5b7",
+  "TopicArn": "arn:aws:sns:us-east-1:123456789012:demo-alarms",
+  "Subject": "OK: \"orders-latency-p99\" in US East (N. Virginia)",
+  "Message": "{\"AlarmName\":\"orders-latency-p99\",\"AlarmDescription\":\"Latencia p99 del servicio de pedidos por encima de 1.5 s\",\"AWSAccountId\":\"123456789012\",\"AlarmConfigurationUpdatedTimestamp\":\"2026-09-15T08:00:00.000+0000\",\"NewStateValue\":\"OK\",\"NewStateReason\":\"Threshold Crossed: 3 datapoints [0.82 (30/10/26 10:20:00), 0.79 (30/10/26 10:19:00), 0.91 (30/10/26 10:18:00)] were not greater than the threshold (1.5).\",\"StateChangeTime\":\"2026-10-30T10:21:03.100+0000\",\"Region\":\"US East (N. Virginia)\",\"AlarmArn\":\"arn:aws:cloudwatch:us-east-1:123456789012:alarm:orders-latency-p99\",\"OldStateValue\":\"ALARM\",\"OKActions\":[\"arn:aws:sns:us-east-1:123456789012:demo-alarms\"],\"AlarmActions\":[\"arn:aws:sns:us-east-1:123456789012:demo-alarms\"],\"InsufficientDataActions\":[],\"Trigger\":{\"MetricName\":\"Duration\",\"Namespace\":\"AWS/Lambda\",\"StatisticType\":\"ExtendedStatistic\",\"ExtendedStatistic\":\"p99\",\"Unit\":\"Seconds\",\"Dimensions\":[{\"value\":\"orders-api\",\"name\":\"FunctionName\"}],\"Period\":60,\"EvaluationPeriods\":3,\"DatapointsToAlarm\":2,\"ComparisonOperator\":\"GreaterThanThreshold\",\"Threshold\":1.5,\"TreatMissingData\":\"notBreaching\",\"EvaluateLowSampleCountPercentile\":\"\"}}",
+  "Timestamp": "2026-10-30T10:21:03.240Z",
+  "SignatureVersion": "1",
+  "Signature": "UNSIGNED-FIXTURE",
+  "SigningCertURL": "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-7ff5318490ec183fbaddaa2a969abfda.pem",
+  "UnsubscribeURL": "https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:123456789012:demo-alarms:0b1c2d3e-4f5a-6b7c-8d9e-0f1a2b3c4d5e"
+}
