@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "feat",
   "description": "plan.md increments 5, 6 and 7: Kanban board with drag and drop (server-computed fractional ranks with rebalance), Supabase Realtime updates, list view with URL filters/search/pagination, ticket detail as page and sheet, the error context panel (rendered from seeded error data), comments, attachments in Storage, activity history, and org settings General + Members & Invitations. Depends on FEAT-003 (services, shell, i18n).",
-  "status": "pending",
+  "status": "done",
   "steps": [
     "Board (design §10): src/app/[locale]/[orgSlug]/projects/[projectKey]/board/page.tsx loads statuses + ticket_cards (done column: 50 most recently updated + 'show more'); src/components/board/{Board,Column,SortableCard,useBoardRealtime}.tsx with @dnd-kit pointer + keyboard sensors, a status Select in each card's menu, optimistic Map reorder, sort by (rank, created_at, id).",
     "moveTicket server action in src/server/actions/tickets.ts with the §12 input schema ({ticketId, statusKey, afterId, beforeId}); it calls resolveDropRank (FEAT-003 services/rank.ts) and the move_ticket RPC and returns {rank}; the client reverts and toasts t(error.messageKey) on failure (AC 17).",
@@ -37,5 +37,5 @@
     "npm run seed:bulk then time the board/list first render (Docker required)"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "41/42 browser checks pass on next dev. PERF-1 board misses 1.5 s under next dev (2.05 s) because of dev-mode overhead, and passes on next start (worst 641 ms board, 337 ms list). Realtime needed realtime.setAuth(session JWT) before subscribe so RLS sees the user. See verification.md FEAT-004."
 }

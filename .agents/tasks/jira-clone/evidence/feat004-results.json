@@ -1,0 +1,17 @@
+{
+  "results": [
+    {
+      "name": "PERF-1 LOAD board first render",
+      "ok": true,
+      "detail": "800 cards; runs ttfb 127/dcl 637/load 641 ms; ttfb 50/dcl 558/load 560 ms; ttfb 74/dcl 525/load 527 ms"
+    },
+    {
+      "name": "PERF-1 LOAD list first render",
+      "ok": true,
+      "detail": "50 rows; runs ttfb 59/dcl 336/load 337 ms; ttfb 43/dcl 312/load 313 ms; ttfb 53/dcl 322/load 323 ms"
+    }
+  ],
+  "consoleErrors": [
+    "owner@demo.local http://localhost:3000/es/login :: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

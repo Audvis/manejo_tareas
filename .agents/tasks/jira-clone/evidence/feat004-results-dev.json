@@ -1,0 +1,219 @@
+{
+  "results": [
+    {
+      "name": "AC15 drag OPS-3 todo→in_progress persists after reload",
+      "ok": true,
+      "detail": "DB updated in 194 ms; after reload OPS-3 is in \"En curso\""
+    },
+    {
+      "name": "AC16 second browser sees the move within ~2 s",
+      "ok": true,
+      "detail": "ana saw OPS-3 in in_progress (measured after owner's reload; realtime refetch)"
+    },
+    {
+      "name": "AC16 realtime move latency (status menu move by ana → owner)",
+      "ok": true,
+      "detail": "keyboard-accessible status menu moved OPS-5 to \"En revisión\"; owner saw it 1192 ms after the click"
+    },
+    {
+      "name": "AC16 newly created ticket appears in the other browser",
+      "ok": true,
+      "detail": "OPS-13 visible to ana 716 ms after submit (includes the server action)"
+    },
+    {
+      "name": "AC17 viewer drag reverts with a translated error toast",
+      "ok": true,
+      "detail": "toast \"No tienes permiso para realizar esta acción.\", OPS-9 back in \"Por hacer\", DB unchanged"
+    },
+    {
+      "name": "Board in English renders translated columns",
+      "ok": true,
+      "detail": "IN REVIEW"
+    },
+    {
+      "name": "VIEW-6 board ?selected opens the detail sheet (deep link) and closes",
+      "ok": true,
+      "detail": "sheet opens from URL and from a card click; Escape removes ?selected"
+    },
+    {
+      "name": "AC18 list ?status=todo",
+      "ok": true,
+      "detail": "3 rows: OPS-13, OPS-7, OPS-9"
+    },
+    {
+      "name": "AC18 list ?assignee=me",
+      "ok": true,
+      "detail": "5 rows: OPS-10, OPS-12, OPS-2, OPS-5, OPS-7"
+    },
+    {
+      "name": "AC18 list ?assignee=unassigned",
+      "ok": true,
+      "detail": "3 rows: OPS-13, OPS-3, OPS-9"
+    },
+    {
+      "name": "AC18 list ?assignee=me,unassigned",
+      "ok": true,
+      "detail": "8 rows: OPS-10, OPS-12, OPS-13, OPS-2, OPS-3, OPS-5, OPS-7, OPS-9"
+    },
+    {
+      "name": "AC18 list ?priority=high,highest",
+      "ok": true,
+      "detail": "5 rows: OPS-11, OPS-2, OPS-4, OPS-7, OPS-8"
+    },
+    {
+      "name": "AC18 list ?type=bug",
+      "ok": true,
+      "detail": "5 rows: OPS-11, OPS-2, OPS-5, OPS-7, OPS-8"
+    },
+    {
+      "name": "AC18 list ?label=backend",
+      "ok": true,
+      "detail": "2 rows: OPS-2, OPS-7"
+    },
+    {
+      "name": "AC18 list ?source=sentry,cloudwatch_alarm",
+      "ok": true,
+      "detail": "2 rows: OPS-7, OPS-8"
+    },
+    {
+      "name": "AC18 list ?q=typeerror",
+      "ok": true,
+      "detail": "1 rows: OPS-7"
+    },
+    {
+      "name": "AC18 list ?q=OPS-7",
+      "ok": true,
+      "detail": "1 rows: OPS-7"
+    },
+    {
+      "name": "AC18 list ?q=runbook incidentes",
+      "ok": true,
+      "detail": "1 rows: OPS-9"
+    },
+    {
+      "name": "AC18 list ?status=todo,in_progress&type=bug&assignee=me",
+      "ok": true,
+      "detail": "2 rows: OPS-2, OPS-7"
+    },
+    {
+      "name": "AC18 list ?status=todo,NOPE&priority=urgent&page=-3",
+      "ok": true,
+      "detail": "3 rows: OPS-13, OPS-7, OPS-9"
+    },
+    {
+      "name": "AC18 filters via the UI write the URL and the URL reproduces the view",
+      "ok": true,
+      "detail": "?type=bug&priority=high&q=worker → [] in both tabs"
+    },
+    {
+      "name": "AC18 cross-project issues page search",
+      "ok": true,
+      "detail": "3 rows across projects"
+    },
+    {
+      "name": "VIEW-6 list row opens the sheet, keeping filters",
+      "ok": true,
+      "detail": "/es/demo/projects/OPS/list?type=bug&selected=OPS-8"
+    },
+    {
+      "name": "AC19 OPS-7 full error context with masked headers and collapsed raw payload",
+      "ok": true,
+      "detail": "level/source/env/release, stack (in-app createOrder), breadcrumbs, tags, request with Authorization=[Filtered] Cookie=[Filtered], user, contexts; raw collapsed until clicked (7615 chars)"
+    },
+    {
+      "name": "AC19 OPS-8 CloudWatch alarm context",
+      "ok": true,
+      "detail": "source, title, reason, service, tags and aws context rendered"
+    },
+    {
+      "name": "Error panel in English (translated level/source labels)",
+      "ok": true,
+      "detail": "CloudWatch alarm · Occurrences · Error context"
+    },
+    {
+      "name": "AC20 add, edit and delete own comment",
+      "ok": true,
+      "detail": "created, edited (marker \"(editado)\"), deleted; DB count back to 0"
+    },
+    {
+      "name": "AC20 <script> renders inert; admin deletes another user's comment",
+      "ok": true,
+      "detail": "no <script> element, no alert dialog; owner deleted ana's comment (DB rows: 0)"
+    },
+    {
+      "name": "AC21 image attachment previews inline",
+      "ok": true,
+      "detail": "stored at ccdffbff-7ad3-4021-9a84-ddc2f897326e-captura_mw9le46b.png (sanitized), preview naturalWidth=8"
+    },
+    {
+      "name": "AC22 file over 25 MB rejected with a translated error",
+      "ok": true,
+      "detail": "toast \"El archivo supera el tamaño máximo permitido.\" (+ \"El máximo es 25 MB.\"), no object stored; .exe → file_type_blocked"
+    },
+    {
+      "name": "AC14 each field change adds one translated activity line",
+      "ok": true,
+      "detail": "title, priority, due_date, label and status each +1 row; translated sentences in the History tab"
+    },
+    {
+      "name": "AC14 activity feed in English",
+      "ok": true,
+      "detail": "Ana Martínez changed the priority from Low to High"
+    },
+    {
+      "name": "Viewer sees comments read-only (no composer, no upload)",
+      "ok": true,
+      "detail": "no composer, no upload button"
+    },
+    {
+      "name": "AC4 last owner cannot be demoted (translated error)",
+      "ok": true,
+      "detail": "toast \"La organización debe conservar al menos un propietario.\", role still owner"
+    },
+    {
+      "name": "AC4 last owner cannot leave/remove themself",
+      "ok": true,
+      "detail": "leave → last_owner toast, membership kept"
+    },
+    {
+      "name": "Admin cannot manage the owner or promote to owner",
+      "ok": true,
+      "detail": "owner row read-only; role options for ana: Lector, Miembro, Administrador"
+    },
+    {
+      "name": "ORG-5 invitation create, copy link, revoke",
+      "ok": true,
+      "detail": "created (role member), copied http://localhost:3000/es/invite/<token>, revoked (revoked_at set, link shows \"Esta invitación fue revocada.\")"
+    },
+    {
+      "name": "ORG-3 general: rename org and restore",
+      "ok": true,
+      "detail": "saved \"Demo mw9le46b\", slug warning shown, restored to \"Demo\""
+    },
+    {
+      "name": "ORG-3 delete org with typed-slug confirmation",
+      "ok": true,
+      "detail": "org borrar-mw9le46b deleted, redirected to /es"
+    },
+    {
+      "name": "VIEW-8 translated empty state and 404",
+      "ok": true,
+      "detail": "empty: \"No hay tickets que coincidan.\"; unknown project → localized \"Página no encontrada\""
+    },
+    {
+      "name": "PERF-1 LOAD board first render",
+      "ok": false,
+      "detail": "load 2050 ms"
+    },
+    {
+      "name": "PERF-1 LOAD list first render",
+      "ok": true,
+      "detail": "50 rows; runs ttfb 383/dcl 1419/load 1420 ms; ttfb 285/dcl 1414/load 1422 ms; ttfb 303/dcl 1362/load 1363 ms"
+    }
+  ],
+  "consoleErrors": [
+    "owner@demo.local http://localhost:3000/es/login :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "owner@demo.local http://localhost:3000/es/demo/browse/OPS-7 :: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <RedirectErrorBoundary router={{...}}>\n      <InnerLayoutRouter url=\"/es/demo/b...\" tree={[...]} params={{locale:\"es\", ...}} renderTree={{...}} ...>\n        <SegmentViewNode type=\"page\" pagePath=\"[locale]/[...\">\n          <SegmentTrieNode>\n          <BrowseTicketPage>\n            <TicketDetail>\n              <article className=\"mx-auto gr...\" data-testid=\"ticket-detail\">\n                <nav>\n                <div className=\"grid gap-6...\">\n                  <div>\n                  <aside className=\"grid conte...\">\n                    <Card>\n                      <div data-slot=\"card\" className=\"flex flex-...\">\n                        <div>\n                        ...\n                          <div className=\"grid gap-4\" data-testid=\"ticket-fields\">\n                            <FieldRow>\n                            <FieldRow>\n                            <FieldRow>\n                            <FieldRow>\n                            <FieldRow label=\"Fecha límite\" htmlFor=\"field-due\">\n                              <div className=\"grid gap-1.5\">\n                                <label>\n                                <Input id=\"field-due\" type=\"date\" value=\"\" disabled={false} onChange={function onChange} ...>\n                                  <input\n                                    type=\"date\"\n                                    data-slot=\"input\"\n                                    className=\"h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 p...\"\n                                    id=\"field-due\"\n                                    value=\"\"\n                                    disabled={false}\n                                    onChange={function onChange}\n                                    data-testid=\"field-due\"\n-                                   style={{caret-color:\"transparent\"}}\n                                  >\n                            ...\n                    ...\n        ...\n      ...\n",
+    "owner@demo.local http://localhost:3000/es/demo/browse/OPS-8 :: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <RedirectErrorBoundary router={{...}}>\n      <InnerLayoutRouter url=\"/es/demo/b...\" tree={[...]} params={{locale:\"es\", ...}} renderTree={{...}} ...>\n        <SegmentViewNode type=\"page\" pagePath=\"[locale]/[...\">\n          <SegmentTrieNode>\n          <BrowseTicketPage>\n            <TicketDetail>\n              <article className=\"mx-auto gr...\" data-testid=\"ticket-detail\">\n                <nav>\n                <div className=\"grid gap-6...\">\n                  ...\n                    <div dir=\"ltr\" data-orientation=\"horizontal\" data-slot=\"tabs\" className=\"group/tabs...\" ref={null}>\n                      <TabsList>\n                      <TabsContent value=\"write\">\n                        <TabsContent data-slot=\"tabs-content\" className=\"flex-1 out...\" value=\"write\">\n                          <Presence present={true}>\n                            <Primitive.div data-state=\"active\" data-orientation=\"horizontal\" role=\"tabpanel\" ...>\n                              <div data-state=\"active\" data-orientation=\"horizontal\" role=\"tabpanel\" ...>\n                                <Textarea id={undefined} rows={3} value=\"\" onChange={function onChange} ...>\n                                  <textarea\n                                    data-slot=\"textarea\"\n                                    className=\"flex field-sizing-content min-h-16 w-full rounded-md border border-inpu...\"\n                                    id={undefined}\n                                    rows={3}\n                                    value=\"\"\n                                    onChange={function onChange}\n                                    placeholder=\"Escribe un comentario…\"\n                                    maxLength={20000}\n                                    aria-label=\"Escribe un comentario…\"\n                                    data-testid=\"comment-input\"\n-                                   style={{caret-color:\"transparent\"}}\n                                  >\n                                ...\n                      ...\n                  <aside className=\"grid conte...\">\n                    <Card>\n                      <div data-slot=\"card\" className=\"flex flex-...\">\n                        <div>\n                        ...\n                          <div className=\"grid gap-4\" data-testid=\"ticket-fields\">\n                            <FieldRow>\n                            <FieldRow>\n                            <FieldRow>\n                            <FieldRow>\n                            <FieldRow label=\"Fecha límite\" htmlFor=\"field-due\">\n                              <div className=\"grid gap-1.5\">\n                                <label>\n                                <Input id=\"field-due\" type=\"date\" value=\"\" disabled={false} onChange={function onChange} ...>\n                                  <input\n                                    type=\"date\"\n                                    data-slot=\"input\"\n                                    className=\"h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 p...\"\n                                    id=\"field-due\"\n                                    value=\"\"\n                                    disabled={false}\n                                    onChange={function onChange}\n                                    data-testid=\"field-due\"\n-                                   style={{caret-color:\"transparent\"}}\n                                  >\n                            ...\n                    ...\n        ...\n      ...\n"
+  ]
+}
