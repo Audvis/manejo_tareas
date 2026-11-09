@@ -169,7 +169,8 @@
     "tabs": {
       "label": "Settings sections",
       "general": "General",
-      "members": "Members"
+      "members": "Members",
+      "tokens": "API tokens"
     },
     "general": {
       "title": "General",
@@ -630,7 +631,54 @@
     }
   },
   "tokens": {
-    "title": "API tokens"
+    "title": "API tokens",
+    "description": "Tokens let AI agents and other tools use this organization's MCP server. They act with member permissions.",
+    "adminOnly": "Only administrators can view and manage API tokens.",
+    "create": "New token",
+    "createTitle": "Create API token",
+    "createDescription": "Use a name that identifies the agent or tool that will use it.",
+    "name": "Name",
+    "namePlaceholder": "Support agent",
+    "expiry": "Expiration",
+    "expiryDays": "{days, plural, one {# day} other {# days}}",
+    "expiryNever": "No expiration",
+    "submit": "Create token",
+    "empty": "No tokens yet. Create one to connect an agent.",
+    "meta": "Created by {creator} on {created}",
+    "unknownCreator": "a deleted user",
+    "lastUsed": "used {when}",
+    "neverUsed": "not used yet",
+    "expires": "expires on {date}",
+    "noExpiry": "no expiration",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "rename": "Rename",
+    "renameTitle": "Rename token",
+    "renamed": "Token renamed",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke the token “{name}”?",
+    "revokeDescription": "Agents using it lose access on their next request. This cannot be undone.",
+    "revoked": "Token revoked",
+    "secret": {
+      "title": "Token “{name}” created",
+      "description": "Copy it and configure it in your MCP client.",
+      "warningTitle": "It will not be shown again",
+      "warning": "Store it somewhere safe now. We only keep its fingerprint; if you lose it, revoke it and create another.",
+      "copy": "Copy",
+      "copied": "Token copied",
+      "usage": "Endpoint and header for your MCP client:",
+      "done": "I saved it"
+    },
+    "mcp": {
+      "title": "Connect an agent (MCP)",
+      "description": "MCP server over Streamable HTTP. Send the token in the Authorization header of every request.",
+      "endpoint": "Endpoint",
+      "header": "Header",
+      "hint": "If your client opens an OAuth login, the Authorization header is not configured."
+    }
   },
   "ingestion": {
     "title": "Error ingestion"

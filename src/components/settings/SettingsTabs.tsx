@@ -5,10 +5,10 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * ORG-3 settings tabs. Tokens (FEAT-005) and Integrations (FEAT-006) add
- * their entries to TABS when those pages exist.
+ * ORG-3 settings tabs. Integrations (FEAT-006) adds its entry to TABS when
+ * that page exists.
  */
-const TABS = ["general", "members"] as const;
+const TABS = ["general", "members", "tokens"] as const;
 
 export function SettingsTabs({ orgSlug }: { orgSlug: string }) {
   const t = useTranslations("settings.tabs");

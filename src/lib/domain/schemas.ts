@@ -207,3 +207,22 @@ export const invitationRefSchema = z.object({
   orgId: uuid,
   invitationId: uuid,
 });
+
+/** TOK-1: preset lifetimes offered by the create dialog (null = no expiry). */
+export const TOKEN_EXPIRY_DAYS = [30, 90, 365] as const;
+
+const tokenName = z.string().trim().min(1).max(80);
+
+export const createTokenSchema = z.object({
+  orgId: uuid,
+  name: tokenName,
+  expiresInDays: z.number().int().min(1).max(3650).nullable(),
+});
+
+export const renameTokenSchema = z.object({
+  orgId: uuid,
+  tokenId: uuid,
+  name: tokenName,
+});
+
+export const tokenRefSchema = z.object({ orgId: uuid, tokenId: uuid });

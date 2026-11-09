@@ -169,7 +169,8 @@
     "tabs": {
       "label": "Secciones de configuración",
       "general": "General",
-      "members": "Miembros"
+      "members": "Miembros",
+      "tokens": "Tokens de API"
     },
     "general": {
       "title": "General",
@@ -630,7 +631,54 @@
     }
   },
   "tokens": {
-    "title": "Tokens de API"
+    "title": "Tokens de API",
+    "description": "Los tokens permiten que agentes de IA y otras herramientas usen el servidor MCP de esta organización. Actúan con permisos de miembro.",
+    "adminOnly": "Solo los administradores pueden ver y gestionar los tokens de API.",
+    "create": "Nuevo token",
+    "createTitle": "Crear token de API",
+    "createDescription": "Usa un nombre que identifique al agente o la herramienta que lo usará.",
+    "name": "Nombre",
+    "namePlaceholder": "Agente de soporte",
+    "expiry": "Caducidad",
+    "expiryDays": "{days, plural, one {# día} other {# días}}",
+    "expiryNever": "Sin caducidad",
+    "submit": "Crear token",
+    "empty": "Aún no hay tokens. Crea uno para conectar un agente.",
+    "meta": "Creado por {creator} el {created}",
+    "unknownCreator": "un usuario eliminado",
+    "lastUsed": "usado {when}",
+    "neverUsed": "sin uso todavía",
+    "expires": "caduca el {date}",
+    "noExpiry": "sin caducidad",
+    "status": {
+      "active": "Activo",
+      "expired": "Caducado",
+      "revoked": "Revocado"
+    },
+    "rename": "Renombrar",
+    "renameTitle": "Renombrar token",
+    "renamed": "Token renombrado",
+    "revoke": "Revocar",
+    "revokeTitle": "¿Revocar el token «{name}»?",
+    "revokeDescription": "Los agentes que lo usan perderán el acceso en su próxima petición. No se puede deshacer.",
+    "revoked": "Token revocado",
+    "secret": {
+      "title": "Token «{name}» creado",
+      "description": "Cópialo y configúralo en tu cliente MCP.",
+      "warningTitle": "No se volverá a mostrar",
+      "warning": "Guárdalo ahora en un lugar seguro. Solo almacenamos su huella; si lo pierdes, revócalo y crea otro.",
+      "copy": "Copiar",
+      "copied": "Token copiado",
+      "usage": "Endpoint y cabecera para tu cliente MCP:",
+      "done": "Ya lo guardé"
+    },
+    "mcp": {
+      "title": "Conectar un agente (MCP)",
+      "description": "Servidor MCP con transporte Streamable HTTP. Envía el token en la cabecera Authorization de cada petición.",
+      "endpoint": "Endpoint",
+      "header": "Cabecera",
+      "hint": "Si tu cliente abre un inicio de sesión OAuth, la cabecera Authorization no está configurada."
+    }
   },
   "ingestion": {
     "title": "Ingesta de errores"
