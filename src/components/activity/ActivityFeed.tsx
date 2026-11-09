@@ -82,6 +82,8 @@ export function ActivityFeed({ entries }: { entries: ActivityEntry[] }) {
                   timeStyle: "short",
                 })}
                 className="text-xs text-muted-foreground"
+                // Relative text depends on "now", which differs between SSR and hydration.
+                suppressHydrationWarning
               >
                 {format.relativeTime(date, now)}
               </time>

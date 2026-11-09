@@ -220,6 +220,7 @@ export function ErrorContextPanel({
                   dateStyle: "medium",
                   timeStyle: "short",
                 })}
+                suppressHydrationWarning
               >
                 {format.relativeTime(new Date(group.firstSeen), now)}
               </dd>
@@ -231,6 +232,7 @@ export function ErrorContextPanel({
                   dateStyle: "medium",
                   timeStyle: "short",
                 })}
+                suppressHydrationWarning
               >
                 {format.relativeTime(new Date(group.lastSeen), now)}
               </dd>

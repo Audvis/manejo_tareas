@@ -82,8 +82,16 @@ export function useBoardRealtime(
             ref.current.remove(id);
           }
         },
-      )
-      .subscribe((status) => {
+      );
+
+    // The browser client reads the session from cookies lazily; hand the
+    // user's JWT to Realtime before joining, or RLS sees an anonymous
+    // subscriber and filters out every event.
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (disposed) return;
+      if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      if (disposed) return;
+      channel.subscribe((status) => {
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           hadError = true;
           ref.current.resync();
@@ -92,6 +100,7 @@ export function useBoardRealtime(
           ref.current.resync();
         }
       });
+    });
 
     return () => {
       disposed = true;

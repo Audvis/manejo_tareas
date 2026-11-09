@@ -40,6 +40,8 @@ function RelativeTime({ iso }: { iso: string }) {
     <time
       dateTime={iso}
       title={format.dateTime(date, { dateStyle: "medium", timeStyle: "short" })}
+      // Relative text depends on "now", which differs between SSR and hydration.
+      suppressHydrationWarning
     >
       {format.relativeTime(date, now)}
     </time>
