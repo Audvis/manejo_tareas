@@ -2,7 +2,7 @@
   "id": "FEAT-005",
   "type": "feat",
   "description": "plan.md increment 8 (plus the API-tokens part of increment 7): org-scoped service-role access (scopedDb, adminBootstrap), API token creation/listing/revocation with secrets shown once and only hashes stored, and the MCP server at /api/mcp using @modelcontextprotocol/sdk 1.26.0 via mcp-handler 1.1.0 (Streamable HTTP, stateless) with per-org Bearer tokens and the tools of design §7.3, plus the mcp-smoke and check-no-admin-in-client scripts. Depends on FEAT-003 services and FEAT-004 settings layout.",
-  "status": "pending",
+  "status": "done",
   "steps": [
     "src/server/db/scoped.ts per design §2.3: scopedDb(orgId, opts?) memoizing the admin client; OrgScopedTable union + runtime allow-list (throw scoped_table_not_allowed); select/update/delete add .eq('organization_id', orgId) (organizations filters on id); insert/upsert force organization_id; tickets and ticket_cards builders expose only select (by type); rpc(name, args) injects p_org_id. Ensure it satisfies the Db type used by FEAT-003 services.",
     "src/server/db/bootstrap.ts: adminBootstrap.findApiTokenByHash, touchApiToken, getIntegrationForIngest, listDueWork, failStrandedDeliveries (the last three are used by FEAT-006; implement them now with the §2.3/§8.1 queries). Both modules are the only importers of src/lib/supabase/admin.ts (ESLint rule from FEAT-001).",

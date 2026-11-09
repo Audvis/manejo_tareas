@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "name": "TOK-1 settings tab and tokens page (es)",
+      "ok": true,
+      "detail": "http://localhost:3000/api/mcp"
+    },
+    {
+      "name": "TOK-1 create token shows the secret once with the warning",
+      "ok": true,
+      "detail": "prefix y9blf4oR, copied to clipboard"
+    },
+    {
+      "name": "AC 26 DB stores only token_hash (sha256) and prefix",
+      "ok": true,
+      "detail": "prefix=y9blf4oR, token_hash=32 bytes = sha256(token), secret in no column, principal api_token|Agent: mcp-smoke-mw9qewt5"
+    },
+    {
+      "name": "TOK-1 secret is gone after closing the dialog",
+      "ok": true,
+      "detail": "mcp-smoke-mw9qewt5Activomt_y9blf4oR_…Creado por Olga Owner el 9 nov 2026 · sin uso todavía · caduca el 7 feb 2027RenombrarRevocar"
+    },
+    {
+      "name": "TOK-3 revoke a second token through the UI",
+      "ok": true,
+      "detail": "revoked_at set for mcp-revoked-mw9qewt5"
+    },
+    {
+      "name": "TOK-4 rename a token",
+      "ok": true,
+      "detail": "principal display_name follows: Agent: mcp-smoke-mw9qewt5-r"
+    },
+    {
+      "name": "I18N tokens page in English",
+      "ok": true,
+      "detail": "API tokens / Revoked / Connect an agent (MCP)"
+    },
+    {
+      "name": "TOK-2 a member cannot see or create tokens",
+      "ok": true,
+      "detail": "admin-only message, no list, no create button"
+    }
+  ],
+  "consoleErrors": [
+    "owner@demo.local http://localhost:3000/es/login :: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}
