@@ -49,7 +49,18 @@ const schema = z.object({
     .enum(["0", "1"])
     .default("0")
     .transform((v) => v === "1"),
+  // Dev-only: accept SNS messages without checking the RSA signature (the
+  // envelope, cert host and topic checks still run). Ignored in production.
+  SNS_SIGNATURE_BYPASS: z
+    .enum(["0", "1"])
+    .default("0")
+    .transform((v) => v === "1"),
 });
+
+/** True only outside production: dev-only switches never apply in prod. */
+export function devFlag(value: boolean): boolean {
+  return value && process.env.NODE_ENV !== "production";
+}
 
 export type Env = z.infer<typeof schema>;
 

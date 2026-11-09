@@ -3,6 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { byteaHex } from "@/lib/crypto/tokens";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
+import {
+  MAX_AUTO_ATTEMPTS,
+  STRANDED_AFTER_MS,
+} from "@/server/ingestion/constants";
 
 // design §2.3: the few service-role operations that run before the org is
 // known (or across orgs). Each returns plain data, never a client or
@@ -16,9 +20,7 @@ function getAdminClient(): Client {
   return adminClient;
 }
 
-/** Pending deliveries older than this are stranded (§4.7, §8.1). */
-const STRANDED_AFTER_MS = 5 * 60_000;
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = MAX_AUTO_ATTEMPTS;
 const DUE_LIMIT = 50;
 const TRANSIENT_ERRORS = [
   "time_budget_exceeded",

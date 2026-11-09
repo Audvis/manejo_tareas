@@ -681,7 +681,27 @@
     }
   },
   "ingestion": {
-    "title": "Error ingestion"
+    "title": "Error ingestion",
+    "summary": "Ticket created automatically from {source} (integration “{integration}”).",
+    "none": "—",
+    "fields": {
+      "field": "Field",
+      "value": "Value",
+      "source": "Source",
+      "integration": "Integration",
+      "errorType": "Error type",
+      "level": "Level",
+      "environment": "Environment",
+      "release": "Release",
+      "service": "Service",
+      "firstSeen": "First seen",
+      "occurrences": "Occurrences"
+    },
+    "message": "Message",
+    "stack": "Stack trace ({count, plural, one {# frame} other {top # frames}})",
+    "details": "Details",
+    "openSource": "Open in source",
+    "footer": "New occurrences are added as comments, and the full context is in the error panel."
   },
   "emails": {
     "magicLinkSubject": "Your sign-in link"

@@ -681,7 +681,27 @@
     }
   },
   "ingestion": {
-    "title": "Ingesta de errores"
+    "title": "Ingesta de errores",
+    "summary": "Ticket creado automáticamente desde {source} (integración «{integration}»).",
+    "none": "—",
+    "fields": {
+      "field": "Campo",
+      "value": "Valor",
+      "source": "Origen",
+      "integration": "Integración",
+      "errorType": "Tipo de error",
+      "level": "Nivel",
+      "environment": "Entorno",
+      "release": "Versión",
+      "service": "Servicio",
+      "firstSeen": "Primera vez",
+      "occurrences": "Ocurrencias"
+    },
+    "message": "Mensaje",
+    "stack": "Traza ({count, plural, one {# marco} other {# marcos principales}})",
+    "details": "Detalles",
+    "openSource": "Abrir en el origen",
+    "footer": "Las nuevas ocurrencias se agregan como comentarios y el contexto completo está en el panel de error."
   },
   "emails": {
     "magicLinkSubject": "Tu enlace para iniciar sesión"
