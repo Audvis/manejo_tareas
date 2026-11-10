@@ -56,6 +56,8 @@ describe("normalizeSentry", () => {
     );
     expect(e.breadcrumbs).toHaveLength(3);
     expect(e.breadcrumbs[2]!.message).toBe("cart 8f1d without customer");
+    // Epoch seconds become ISO 8601, which the panel can format.
+    expect(e.breadcrumbs[0]!.timestamp).toBe("2026-10-28T14:03:10.102Z");
     expect(e.tags).toMatchObject({
       environment: "production",
       runtime: "node v22.11.0",

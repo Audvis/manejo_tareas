@@ -105,6 +105,17 @@ function str(v: unknown): string | null {
   if (typeof v === "number" || typeof v === "boolean") return String(v);
   return null;
 }
+/** ISO string or epoch seconds (Sentry breadcrumbs) → ISO; anything else → null. */
+function isoTimestamp(v: unknown): string | null {
+  const date =
+    typeof v === "number"
+      ? new Date(v * 1000)
+      : typeof v === "string"
+        ? new Date(v)
+        : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
+}
+
 function num(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
@@ -136,7 +147,7 @@ function frames(v: unknown): StackFrame[] {
 function breadcrumbs(v: unknown): Breadcrumb[] {
   if (!Array.isArray(v)) return [];
   return v.filter(isObj).map((b) => ({
-    timestamp: str(b.timestamp),
+    timestamp: isoTimestamp(b.timestamp),
     category: str(b.category),
     type: str(b.type),
     level: str(b.level),

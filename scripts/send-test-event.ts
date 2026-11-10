@@ -10,7 +10,7 @@
 // a non-AWS SigningCertURL, which is still rejected with 401.
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { basename, extname, resolve } from "node:path";
 import { chunkEvents } from "../aws/log-forwarder/src/chunk";
 import { groupLogEvents } from "../aws/log-forwarder/src/group";
 import { signRequest } from "../src/lib/crypto/hmac";
@@ -76,9 +76,11 @@ function hmacHeaders(secret: string, body: string): Record<string, string> {
   };
 }
 
+/** From the fixture name, or the file name when a path is given. */
 function sentryResource(fixture: string): string {
-  if (fixture.startsWith("issue")) return "issue";
-  if (fixture === "installation") return "installation";
+  const name = basename(fixture, extname(fixture));
+  if (name.startsWith("issue")) return "issue";
+  if (name === "installation") return "installation";
   return "event_alert";
 }
 

@@ -115,10 +115,8 @@ function breadcrumbsOf(v: unknown): Breadcrumb[] {
     .map(obj)
     .filter((b): b is Obj => b !== undefined)
     .map((b) => ({
-      timestamp:
-        typeof b.timestamp === "number" || typeof b.timestamp === "string"
-          ? b.timestamp
-          : null,
+      // Sentry sends RFC 3339 strings or epoch seconds; store ISO 8601.
+      timestamp: toDate(b.timestamp)?.toISOString() ?? null,
       category: str(b.category) ?? null,
       type: str(b.type) ?? null,
       level: str(b.level) ?? null,

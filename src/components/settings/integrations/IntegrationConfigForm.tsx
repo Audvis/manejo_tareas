@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useActionRunner } from "@/components/forms/use-action-runner";
 import { Button } from "@/components/ui/button";
@@ -51,16 +51,17 @@ function splitList(value: string): string[] {
     .filter(Boolean);
 }
 
-let ruleKey = 0;
+/** Keys start at `firstKey` so server and client render the same ids. */
 function toDrafts(
   rules: {
     levels?: ErrorLevel[];
     environments?: string[];
     priority: TicketPriority;
   }[],
+  firstKey: number,
 ): RuleDraft[] {
-  return rules.map((r) => ({
-    key: ++ruleKey,
+  return rules.map((r, i) => ({
+    key: firstKey + i,
     levels: r.levels ?? [],
     environments: (r.environments ?? []).join(", "),
     priority: r.priority,
@@ -98,7 +99,13 @@ export function IntegrationConfigForm({
   const [assignee, setAssignee] = useState(
     integration.defaultAssigneeId ?? UNASSIGNED,
   );
-  const [rules, setRules] = useState(() => toDrafts(config.priorityRules));
+  const [rules, setRules] = useState(() => toDrafts(config.priorityRules, 0));
+  const nextKey = useRef(config.priorityRules.length);
+  const takeKeys = (count: number) => {
+    const first = nextKey.current;
+    nextKey.current += count;
+    return first;
+  };
   const [windowMinutes, setWindowMinutes] = useState(
     String(config.occurrenceCommentWindowMinutes),
   );
@@ -262,7 +269,14 @@ export function IntegrationConfigForm({
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => setRules(toDrafts(DEFAULT_PRIORITY_RULES))}
+            onClick={() =>
+              setRules(
+                toDrafts(
+                  DEFAULT_PRIORITY_RULES,
+                  takeKeys(DEFAULT_PRIORITY_RULES.length),
+                ),
+              )
+            }
           >
             <RotateCcw className="size-4" />
             {t("config.resetRules")}
@@ -393,7 +407,7 @@ export function IntegrationConfigForm({
               setRules((list) => [
                 ...list,
                 {
-                  key: ++ruleKey,
+                  key: takeKeys(1),
                   levels: [],
                   environments: "",
                   priority: defaultPriority,
