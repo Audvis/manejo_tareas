@@ -1,0 +1,50 @@
+{
+  "results": [
+    {
+      "name": "Integraciones tab lists the seed integrations with ingestion URLs",
+      "ok": true,
+      "detail": "4 Demo integrations, URLs and setup hints rendered"
+    },
+    {
+      "name": "Create generic integration shows the signing secret once",
+      "ok": true,
+      "detail": "integration 797019b3-336e-4148-a1f8-d2a9262cc1d6; secret not in the detail page"
+    },
+    {
+      "name": "Detail page: config form with default priority rules, secrets, deliveries",
+      "ok": true,
+      "detail": "6 priority rules"
+    },
+    {
+      "name": "AC 36: Retry the fault delivery after the fix → processed + ticket",
+      "ok": true,
+      "detail": "delivery processed|2; ticket WEB-15"
+    },
+    {
+      "name": "Save config from the UI (comment window 120)",
+      "ok": true,
+      "detail": "stored 120, restored 60"
+    },
+    {
+      "name": "Error context panel of an ingested Sentry ticket (OPS-16)",
+      "ok": true,
+      "detail": "type, environment, release and in-app frame shown"
+    },
+    {
+      "name": "English detail page",
+      "ok": true,
+      "detail": "rendered"
+    },
+    {
+      "name": "Delete the UI-created integration (soft delete → 404 URL)",
+      "ok": true,
+      "detail": "deleted_at set; webhook URL → 404"
+    }
+  ],
+  "consoleErrors": [
+    "http://localhost:3000/es/login :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "http://localhost:3000/es/demo/settings/integrations/30000000-0000-4000-8000-000000000004 :: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML ta",
+    "http://localhost:3000/es/demo/browse/OPS-16 :: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML ta",
+    "http://localhost:3000/en/demo/settings/integrations/30000000-0000-4000-8000-000000000004 :: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML ta"
+  ]
+}

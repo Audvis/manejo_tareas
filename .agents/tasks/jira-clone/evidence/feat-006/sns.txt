@@ -1,0 +1,22 @@
+(dev server started with SNS_SIGNATURE_BYPASS=1; NODE_ENV=development)
+
+> send:test-event sns subscription_confirmation
+sns/subscription_confirmation -> 200 {"status":"failed","deliveryId":"88ecef70-937e-422a-a35a-5df2dc0ddf83","error":"subscribe_failed"} (x-request-id: a0450fed-be6d-4f08-b1b0-0a899440f6bb)
+
+> send:test-event sns subscription_confirmation
+sns/subscription_confirmation -> 200 {"status":"duplicate"} (x-request-id: 7dbd2c2d-395b-4dd5-9618-820deb5fe7d3)
+
+> send:test-event sns subscription_confirmation --new-event-id --bad-signature
+sns/subscription_confirmation -> 401 {"error":"invalid_signature"} (x-request-id: ceacbcc3-3506-41ef-a203-8488438f3114)
+
+> send:test-event sns alarm_notification_alarm
+sns/alarm_notification_alarm -> 200 {"status":"processed","deliveryId":"b4990c02-6f87-43a4-ab18-62403d9f0e58"} (x-request-id: fc935692-4dce-400e-a0a0-3c43397f3881)
+
+> send:test-event sns alarm_notification_alarm --new-event-id
+sns/alarm_notification_alarm -> 200 {"status":"processed","deliveryId":"ac3e4638-e763-48d7-9c20-abc5cf730f1f"} (x-request-id: fd61f06f-5059-4952-a944-cb867c357d7b)
+
+> send:test-event sns alarm_notification_ok --new-event-id
+sns/alarm_notification_ok -> 200 {"status":"processed","deliveryId":"ae458db7-4602-4580-8d94-c37e2102b2c0"} (x-request-id: 84a91b10-1878-4e31-aea8-2d5cf27cee14)
+
+> send:test-event sns plain_notification
+sns/plain_notification -> 200 {"status":"processed","deliveryId":"ca938954-4002-4841-bda2-cbf62d90fa90"} (x-request-id: 438732cc-709c-4627-b2bf-3b245d1204ee)

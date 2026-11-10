@@ -1,0 +1,20 @@
+> GET /api/cron/process-pending without Authorization
+
+HTTP/1.1 401 Unauthorized
+{"error":"unauthorized"}
+> GET with a wrong Bearer -> 401
+> npm run cron:process-pending (POST, Bearer CRON_SECRET from .env.local)
+200 {
+  "requestId": "07a6b2fb-18d4-4eb4-9897-cf9a3d82c502",
+  "stranded": 0,
+  "processed": [
+    {
+      "id": "88ecef70-937e-422a-a35a-5df2dc0ddf83",
+      "status": "failed"
+    }
+  ],
+  "enrichments": [],
+  "skipped": 0
+}
+
+

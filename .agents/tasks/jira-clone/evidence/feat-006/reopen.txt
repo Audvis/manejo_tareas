@@ -1,0 +1,35 @@
+(WEB-13 and OPS-7 moved to done via SQL as owner@demo.local)
+
+> send:test-event generic minimal --new-event-id
+generic/minimal -> 200 {"status":"processed","deliveryId":"8c5f6af9-7daa-4cec-a593-53b57cc95ec6"} (x-request-id: 9749b2ff-e527-4342-9a92-8b2bdafb96e7)
+
+> send:test-event sentry issue_unresolved
+sentry/issue_unresolved -> 200 {"status":"processed","deliveryId":"b79f56cb-3441-4007-aa45-541d943a8fa5"} (x-request-id: fcd73a90-b637-41c7-bf2d-836e73126d9b)
+  key   | status | status_category | occurrence_count | count_at_last_comment 
+--------+--------+-----------------+------------------+-----------------------
+ OPS-7  | todo   | todo            |                2 |                     2
+ WEB-13 | todo   | todo            |                5 |                     5
+(2 rows)
+
+  key   |     system_kind     |                                           body                                           
+--------+---------------------+------------------------------------------------------------------------------------------
+ OPS-7  | error_occurrences   | The error occurred 1 more time(s) (total 2).
+ OPS-7  | external_resolved   | The issue was marked as resolved in the source system.
+ OPS-7  | external_unresolved | The issue was marked as unresolved in the source system.
+ WEB-13 | error_occurrences   | The error occurred 1 more time(s) (total 2).
+ WEB-13 | error_regressed     | The error happened again after the ticket was closed (total 5). The ticket was reopened.
+(5 rows)
+
+  key   |      kind       | actor_kind  
+--------+-----------------+-------------
+ WEB-13 | ticket_created  | integration
+ WEB-13 | label_added     | integration
+ WEB-13 | label_added     | integration
+ WEB-13 | error_linked    | integration
+ WEB-13 | comment_added   | integration
+ WEB-13 | field_changed   | integration
+ WEB-13 | field_changed   | integration
+ WEB-13 | comment_added   | integration
+ WEB-13 | error_regressed | integration
+(9 rows)
+

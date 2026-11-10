@@ -1,0 +1,12 @@
+(dev server restarted WITHOUT INGEST_FAULT_INJECTION; Retry = server action retryIntegrationDeliveries as owner@demo.local)
+ACTION retryIntegrationDeliveries -> 200 1:D"$111"
+    delivery_key    |  status   | attempts | last_error 
+--------------------+-----------+----------+------------
+ gen:evt-fault-0001 | processed |        2 | 
+(1 row)
+
+  key   |                   title                   | priority 
+--------+-------------------------------------------+----------
+ WEB-15 | Evento para probar la inyección de fallos | high
+(1 row)
+

@@ -1,0 +1,26 @@
+                             delivery_key                              |  status   |     status_reason     | attempts 
+-----------------------------------------------------------------------+-----------+-----------------------+----------
+ event:a1b2c3d4e5f60718293a4b5c6d7e8f90                                | processed |                       |        1
+ event:ffffffff000000000000000000000000                                | processed |                       |        1
+ event:1c62055a3a6905fc27568c5122e8f70a                                | processed |                       |        1
+ issue:resolved:4621849263:dd9c97243d0d8413                            | processed |                       |        1
+ body:37fe27a0f8f3b6902623da9226f187ecffd57fbd064ee14e0520df0c1d4b5ae6 | ignored   | resource:installation |        1
+(5 rows)
+
+    fingerprint    |  key   | type | priority | source | status | occurrence_count | environment |  release   |                                      source_url                                      
+-------------------+--------+------+----------+--------+--------+------------------+-------------+------------+--------------------------------------------------------------------------------------
+ sentry:4621849263 | OPS-7  | bug  | high     | sentry | todo   |                2 | production  | web@2.14.0 | https://demo-co.sentry.io/issues/4621849263/
+ sentry:4699990001 | OPS-16 | bug  | high     | sentry | todo   |                1 | production  | web@2.14.0 | https://demo-co.sentry.io/issues/4699990001/events/ffffffff000000000000000000000000/
+(2 rows)
+
+  key   | error_type | level | environment |  release   | platform |     server_name     | frames | crumbs | tags | auth_hdr | cookie_hdr |       user_email        | has_raw_fragment | enrichment_status 
+--------+------------+-------+-------------+------------+----------+---------------------+--------+--------+------+----------+------------+-------------------------+------------------+-------------------
+ OPS-16 | TypeError  | error | production  | web@2.14.0 | node     | web-7d9f8c6b5-x2k4p |      4 |      3 |    7 | [masked] | [masked]   | maria.lopez@example.com | f                | not_needed
+(1 row)
+
+  key  |    system_kind    |                          body                          
+-------+-------------------+--------------------------------------------------------
+ OPS-7 | error_occurrences | The error occurred 1 more time(s) (total 2).
+ OPS-7 | external_resolved | The issue was marked as resolved in the source system.
+(2 rows)
+

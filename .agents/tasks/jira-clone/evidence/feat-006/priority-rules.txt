@@ -1,0 +1,18 @@
+> send:test-event generic <tmp>\generic_rules2.json  (level error, env staging, BEFORE the rule change)
+generic/<tmp>\generic_rules2.json -> 200 {"status":"processed","deliveryId":"10bf2071-b132-43ac-a398-f783ae07238c"} (x-request-id: ea473854-1fa8-45bc-b2e8-1b0f5e5ad712)
+(updateIntegration: prepend rule {environments:[staging], priority:lowest}; also an invalid config to check validation)
+ACTION updateIntegration -> 200 1:D"$111"
+ACTION updateIntegration -> 200 1:D"$111"
+> send:test-event generic <tmp>\generic_rules.json  (level error, env staging, AFTER the rule change)
+generic/<tmp>\generic_rules.json -> 200 {"status":"processed","deliveryId":"249e1134-dae2-4a2d-9b34-86aa43b1c864"} (x-request-id: 349503e9-cc32-4ab0-a0cc-d5dc5191cf36)
+  key   |                  title                  | priority | environment 
+--------+-----------------------------------------+----------+-------------
+ WEB-16 | Timeout al llamar al servicio de envios | high     | staging
+ WEB-17 | Timeout al llamar al servicio de pagos  | lowest   | staging
+(2 rows)
+
+ window_minutes | rules |                     second_rule                     
+----------------+-------+-----------------------------------------------------
+ 60             |     6 | {"priority": "lowest", "environments": ["staging"]}
+(1 row)
+

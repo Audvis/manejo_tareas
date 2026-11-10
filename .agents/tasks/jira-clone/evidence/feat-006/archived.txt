@@ -1,0 +1,52 @@
+(WEB archived via SQL)
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-000000000001
+(1 row)
+
+> send:test-event generic full --new-event-id
+generic/full -> 200 {"status":"ignored","deliveryId":"8419ec10-da30-4f67-b9d1-020ec2dc071a"} (x-request-id: e5fd2958-5906-48b2-ace8-1db9c995067e)
+ status  |  status_reason   
+---------+------------------
+ ignored | project_archived
+(1 row)
+
+GET /es/demo/settings/integrations/30000000-0000-4000-8000-000000000004 -> 200 (188055 bytes)
+  FOUND x3  El proyecto destino está archivado; los eventos se ignoran.
+  MISSING x0  data-testid=retry-8419ec10-da30-4f67-b9d1-020ec2dc071a
+  FOUND x5  Proyecto archivado
+(WEB unarchived via SQL)
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-000000000001
+(1 row)
+
+ACTION retryIntegrationDeliveries -> 200 1:D"$111"
+  status   | status_reason | attempts | occurrence_count |  key   
+-----------+---------------+----------+------------------+--------
+ processed |               |        1 |                2 | WEB-14
+(1 row)
+
+
+(second pass: WEB archived again)
+> send:test-event generic minimal --new-event-id
+generic/minimal -> 200 {"status":"ignored","deliveryId":"603d4fb1-fdde-4196-829a-5dd1bc6b687a"} (x-request-id: 167aaec0-bb74-4e6c-abce-0f2366fbe2a5)
+GET /es/demo/settings/integrations/30000000-0000-4000-8000-000000000004 -> 200 (189397 bytes)
+  FOUND x1  retry-603d4fb1-fdde-4196-829a-5dd1bc6b687a
+  FOUND x1  retry-all
+(WEB unarchived; Reintentar todos los reintentables = deliveryIds all_retryable)
+ACTION retryIntegrationDeliveries -> 200 1:D"$111"
+                   key                    |  status   | status_reason | attempts |                   err                    
+------------------------------------------+-----------+---------------+----------+------------------------------------------
+ gen:evt-minimal-0001                     | processed |               |        1 | 
+ gen:evt-minimal-0001-881cc9cb            | processed |               |        1 | 
+ gen:evt-minimal-0001-0e606103            | processed |               |        1 | 
+ gen:evt-minimal-0001-1001548b            | processed |               |        1 | 
+ gen:evt-full-0001                        | processed |               |        1 | 
+ body:1a012b3f67c211467ee3ab1ec890dfeda23 | failed    |               |        1 | invalid_json:Unexpected token 'e', "esto
+ gen:evt-fault-0001                       | processed |               |        2 | 
+ gen:evt-minimal-0001-0f9b105c            | processed |               |        1 | 
+ gen:evt-full-0001-73b3c53b               | processed |               |        1 | 
+ gen:evt-minimal-0001-cc635d27            | processed |               |        1 | 
+(10 rows)
+

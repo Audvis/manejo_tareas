@@ -1,0 +1,23 @@
+GET /es/demo/settings/integrations -> 200 (116446 bytes)
+  FOUND x7  Integraciones
+  FOUND x9  Configurar
+  FOUND x2  Nueva integración
+  FOUND x2  /api/webhooks/sentry/30000000-0000-4000-8000-000000000001
+  FOUND x2  /api/webhooks/aws-sns/30000000-0000-4000-8000-000000000002
+  FOUND x2  /api/webhooks/aws-logs/30000000-0000-4000-8000-000000000003
+  FOUND x2  /api/webhooks/generic/30000000-0000-4000-8000-000000000004
+  FOUND x5  Webhook genérico
+GET /es/demo/settings/integrations/30000000-0000-4000-8000-000000000004 -> 200 (185859 bytes)
+  FOUND x3  Entregas recientes
+  FOUND x2  Reglas de prioridad
+  FOUND x2  Reintentar todos los reintentables
+  FOUND x3  Fallida
+  FOUND x7  Procesada
+  FOUND x2  No se pudo normalizar el evento
+  FOUND x2  JSON no válido
+  FOUND x2  fault injection: tags.fault = inject
+  FOUND x2  Rotar secreto
+GET /en/demo/settings/integrations/30000000-0000-4000-8000-000000000004 -> 200 (183550 bytes)
+  FOUND x3  Recent deliveries
+  FOUND x2  Retry all retryable
+  FOUND x2  The event could not be normalized

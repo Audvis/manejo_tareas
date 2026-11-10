@@ -1,0 +1,22 @@
+                             fingerprint                              |  key   | priority | status | occurrence_count 
+----------------------------------------------------------------------+--------+----------+--------+------------------
+ gen:508856025482d9ea85e45bc33bd9730e9dc916cab25975550b1006b5b25eae6f | WEB-14 | highest  | todo   |                1
+ gen:6253522ab988fa99f5c8c9e17000a3c2423b0c992e782fa1765bce3292a72175 | WEB-13 | high     | todo   |                4
+(2 rows)
+
+  key   |    system_kind    |                                                                                                           metadata                                                                                                            
+--------+-------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WEB-13 | error_occurrences | {"total": 2, "groupId": "f4435d1a-1037-4fc2-b28d-3b5e4153452b", "release": null, "lastSeen": "2026-11-10T18:33:25.045+00:00", "deliveryId": "2806097d-a3aa-4579-8c71-9146a0263f52", "environment": null, "countSinceLast": 1}
+(1 row)
+
+                             delivery_key                              |  status   | status_reason |                      last_error                       | has_body | has_text 
+-----------------------------------------------------------------------+-----------+---------------+-------------------------------------------------------+----------+----------
+ gen:evt-minimal-0001                                                  | processed |               |                                                       | t        | f
+ gen:evt-minimal-0001-881cc9cb                                         | processed |               |                                                       | t        | f
+ gen:evt-minimal-0001-0e606103                                         | processed |               |                                                       | t        | f
+ gen:evt-minimal-0001-1001548b                                         | processed |               |                                                       | t        | f
+ gen:evt-full-0001                                                     | processed |               |                                                       | t        | f
+ body:1a012b3f67c211467ee3ab1ec890dfeda233a8edcaba3c143489244cccfbd63b | failed    |               | invalid_json:body is not valid JSON                   | f        | t
+ gen:evt-fault-0001                                                    | failed    |               | normalize_failed:fault injection: tags.fault = inject | t        | f
+(7 rows)
+

@@ -1,0 +1,21 @@
+
+> send:test-event sentry event_alert
+sentry/event_alert -> 200 {"status":"duplicate"} (x-request-id: 27426782-5004-4524-883a-624acb8e4ca1)
+
+> send:test-event sentry <tmp>\sentry_new_issue.json
+sentry/<tmp>\sentry_new_issue.json -> 200 {"status":"processed","deliveryId":"ef430728-68bc-4ffa-bc30-ee0c1bd6a0fc"} (x-request-id: d2c149e9-c757-4161-b836-ddd01dad0527)
+
+> send:test-event sentry <tmp>\sentry_new_issue.json
+sentry/<tmp>\sentry_new_issue.json -> 200 {"status":"duplicate"} (x-request-id: 0af0319a-d468-48ac-8f40-0043b5f76a76)
+
+> send:test-event sentry <tmp>\sentry_new_issue.json --bad-signature --new-event-id
+sentry/<tmp>\sentry_new_issue.json -> 401 {"error":"invalid_signature"} (x-request-id: 5c6a8378-d210-425a-b13d-26f40226d108)
+
+> send:test-event sentry event_alert --new-event-id
+sentry/event_alert -> 200 {"status":"processed","deliveryId":"924b5242-fbf9-4e10-bb73-bc25abf1dc59"} (x-request-id: bc736024-3bee-4e1f-9785-a2b029fae736)
+
+> send:test-event sentry issue_resolved
+sentry/issue_resolved -> 200 {"status":"processed","deliveryId":"0dedc0a4-3bb4-43d2-a3f8-82b70aeb7e3e"} (x-request-id: b275d157-6708-4600-9894-510c9a4e12a1)
+
+> send:test-event sentry installation
+sentry/installation -> 200 {"status":"ignored","deliveryId":"1c69546f-181e-4d52-be7d-cbbd67bc1743"} (x-request-id: ac6aeda4-d39a-4603-8fe7-33d4207044cb)

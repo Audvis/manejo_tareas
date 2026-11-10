@@ -1,0 +1,10 @@
+$body = '{"eventId":"curl-0001","message":"Fallo al conectar con Redis en 10.0.0.5:6379","level":"error","service":"api","environment":"production"}'
+$ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+$sig = node -e "...createHmac(sha256, secret).update(ts + . + body).digest(hex)"
+curl.exe -s -X POST http://localhost:3000/api/webhooks/generic/<id> -H "Content-Type: application/json" -H "X-Webhook-Timestamp: $ts" -H "X-Webhook-Signature: v1=$sig" --data-binary "@body.json"
+-> {"status":"processed","deliveryId":"c740d894-1b23-48a1-a2cf-c2aa81b0479b"}
+                             fingerprint                              |  key   |                    title                     | priority | source  
+----------------------------------------------------------------------+--------+----------------------------------------------+----------+---------
+ gen:46f3963267b694fb9b4597c5273db2d4f3c0f13b7ce7bdcf902f91eceb2f0e2b | WEB-18 | Fallo al conectar con Redis en 10.0.0.5:6379 | high     | webhook
+(1 row)
+

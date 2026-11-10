@@ -1,0 +1,27 @@
+               delivery_key               |  status   | status_reason |      last_error      | attempts 
+------------------------------------------+-----------+---------------+----------------------+----------
+ sns:8b3f2c1d-6e5a-5b4c-9d8e-7f6a5b4c3d2e | processed |               |                      |        1
+ sns:165545c9-2a5c-472c-8df2-7ff2be2b3b1b | failed    |               | subscribe_failed:400 |        1
+ sns:0c3b9f5e-41a2-5d7e-9f80-3c2b1a0d9e8f | processed |               |                      |        1
+ sns:b529b11f-393b-422d-8b16-556aacb88798 | processed |               |                      |        1
+ sns:c41a17c3-2e10-4b67-aff6-62e0214b55a9 | processed |               |                      |        1
+ sns:4e6f8a0b-2c4d-5e6f-8a0b-2c4d6e8f0a1b | processed |               |                      |        1
+(6 rows)
+
+                               fingerprint                                |  key   |                title                 | priority |      source      | occurrence_count |                                                 source_url                                                  
+--------------------------------------------------------------------------+--------+--------------------------------------+----------+------------------+------------------+-------------------------------------------------------------------------------------------------------------
+ alarm:arn:aws:cloudwatch:us-east-1:123456789012:alarm:api-5xx-high       | OPS-8  | ALARM: api-5xx-high                  | highest  | cloudwatch_alarm |                1 | https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#alarmsV2:alarm/api-5xx-high
+ sns:ac8021307c2b743532c39a7bc1b7bf320ba6d1b42fa6cb03daffc84a98ba9a2e     | OPS-27 | Backup nocturno fallido              | high     | cloudwatch_alarm |                1 | 
+ alarm:arn:aws:cloudwatch:us-east-1:123456789012:alarm:orders-latency-p99 | OPS-26 | CloudWatch alarm: orders-latency-p99 | high     | cloudwatch_alarm |                2 | https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#alarmsV2:alarm/orders-latency-p99
+(3 rows)
+
+ key | system_kind | body 
+-----+-------------+------
+(0 rows)
+
+  key   | status |    system_kind    |                     body                     
+--------+--------+-------------------+----------------------------------------------
+ OPS-26 | todo   | error_occurrences | The error occurred 1 more time(s) (total 2).
+ OPS-26 | todo   | alarm_ok          | The alarm returned to OK.
+(2 rows)
+

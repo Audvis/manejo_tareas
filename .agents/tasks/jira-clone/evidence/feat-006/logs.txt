@@ -1,0 +1,30 @@
+
+> send:test-event logs node_multiline
+logs/node_multiline -> 200 {"status":"processed","deliveryId":"68ad8db2-454c-409a-ac01-661bb380a025"} (x-request-id: 3cefecde-ac99-4a4d-ae1a-453ca4889018)
+
+> send:test-event logs node_multiline
+logs/node_multiline -> 200 {"status":"duplicate"} (x-request-id: 26101f59-5784-4f82-9617-efcd4248ec6c)
+
+> send:test-event logs node_multiline --new-event-id
+logs/node_multiline -> 200 {"status":"processed","deliveryId":"fc574b40-853a-4c74-8418-8b7e44cd13af"} (x-request-id: 4e9a0a18-5714-4d72-8c95-0dffca87d5fb)
+
+> send:test-event logs node_multiline --new-event-id --stale
+logs/node_multiline -> 401 {"error":"invalid_signature"} (x-request-id: 9df10248-0d14-44ee-b2fc-3f0a1df442ea)
+
+> send:test-event logs node_multiline --new-event-id --bad-signature
+logs/node_multiline -> 401 {"error":"invalid_signature"} (x-request-id: 1195ae61-027d-4852-9802-ed2f081721ca)
+
+> send:test-event logs python_traceback
+logs/python_traceback -> 200 {"status":"processed","deliveryId":"b349621f-1eab-4721-a886-8603b850c323"} (x-request-id: 07363ff0-b012-44ae-98f8-2729f751ab71)
+
+> send:test-event logs java_stack
+logs/java_stack -> 200 {"status":"processed","deliveryId":"1aa7b354-fd70-4d30-a59b-a18a2e01a1bc"} (x-request-id: f9d95c3b-b434-4361-9f32-1607e9531834)
+
+> send:test-event logs json_structured
+logs/json_structured -> 200 {"status":"processed","deliveryId":"3d8a3d82-cda3-422c-8b60-7c9b236c2e58"} (x-request-id: 42939581-7614-4adc-a694-0a1eed8df559)
+
+> send:test-event logs control_message
+CONTROL_MESSAGE: the Lambda drops it, nothing is sent.
+
+> send:test-event logs <tmp>\logs_nul.json
+logs/<tmp>\logs_nul.json -> 200 {"status":"processed","deliveryId":"83061c7b-2aef-40a7-ad97-5b4b791147d9"} (x-request-id: 4b358d5d-8bfe-4be7-b56d-809641bf62e3)

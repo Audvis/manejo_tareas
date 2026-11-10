@@ -1,0 +1,40 @@
+Resume session (after commit 7162c77, the hydration/breadcrumb fixes)
+
+Static checks, all exit 0:
+  npm run typecheck   (tsc --noEmit && tsc -p aws/log-forwarder --noEmit)
+  npm test            Test Files 16 passed (16), Tests 154 passed (154)
+  npm run lint
+  npm run format:check   "All matched files use Prettier code style!"
+  npm run check:i18n     "700 keys per locale, 139 required code/enum keys present in es, en."
+  npm run check:sam-yaml "template.yaml OK: 8 parameters, 7 resources, 2 outputs."
+  npm run build          all routes incl. /api/webhooks/{sentry,aws-sns,aws-logs,generic}/[integrationId], /api/cron/process-pending, settings/integrations[/integrationId]
+  cfn-lint 1.60.0 aws/log-forwarder/template.yaml  (temp venv outside the repo) -> exit 0, no findings
+  sam validate / sam deploy: NOT EXECUTED (AWS SAM CLI not installed)
+
+Hydration re-check (headless Edge via playwright-core, logged in as owner@demo.local):
+  /es/demo/settings/integrations/30000000-0000-4000-8000-000000000004 -> no hydration error
+  /en/demo/settings/integrations/30000000-0000-4000-8000-000000000004 -> no hydration error
+  /es/demo/browse/OPS-16                                             -> no hydration error
+  (before the fix, all three logged "A tree hydrated but some attributes ... didn't match")
+
+Fresh signed POSTs, dev server without flags:
+sentry/event_alert --new-event-id -> 200 {"status":"processed","deliveryId":"6b9b28cd-971c-4c34-8b84-560ba27ee820"}
+sentry/event_alert                -> 200 {"status":"duplicate"}
+sentry/event_alert --new-event-id --bad-signature -> 401 {"error":"invalid_signature"}
+logs/node_multiline --new-event-id -> 200 {"status":"processed","deliveryId":"11b1c9d1-8a1f-4e69-bbca-eae5c46d726a"}
+logs/node_multiline --new-event-id --stale -> 401 {"error":"invalid_signature"}
+generic/minimal --new-event-id -> 200 {"status":"processed","deliveryId":"036d777f-6660-45bc-8dee-94c89040c165"}
+generic/minimal --new-event-id --bad-signature -> 401 {"error":"invalid_signature"}
+
+Fresh SNS POSTs, dev server with SNS_SIGNATURE_BYPASS=1 (NODE_ENV=development):
+sns/subscription_confirmation --new-event-id -> 200 {"status":"failed","deliveryId":"ee5bdfe1-...","error":"subscribe_failed"}
+   (raw stored first; the confirm GET reached the fixture's sns.us-east-1.amazonaws.com SubscribeURL, which answers 400 for the fake token -> last_error subscribe_failed:400, retryable)
+sns/subscription_confirmation --new-event-id --bad-signature -> 401 {"error":"invalid_signature"}
+sns/alarm_notification_alarm --new-event-id (x2) -> 200 processed
+sns/alarm_notification_ok --new-event-id -> 200 processed
+error_groups alarm:...:orders-latency-p99 occurrence_count 2 -> 4 (dedup onto OPS-26)
+
+MCP (mcp-error-context.ts OPS-16 OPS-19 OPS-26 WEB-18): same output as mcp-error-context.txt for OPS-16/19/26;
+WEB-18 (README curl generic): service=api environment=production raw{5}, fingerprint gen:46f39632...
+
+Dev server stopped afterwards (port 3000 not listening).

@@ -1,0 +1,30 @@
+
+> send:test-event generic minimal
+generic/minimal -> 200 {"status":"processed","deliveryId":"bacfda29-69a9-4766-92fa-6973b6391c76"} (x-request-id: 789d2fd8-48ed-4a86-94a0-6a883197f901)
+
+> send:test-event generic minimal
+generic/minimal -> 200 {"status":"duplicate"} (x-request-id: 41b86977-47e8-4e42-bfb0-f019fecdf6a2)
+
+> send:test-event generic minimal --new-event-id
+generic/minimal -> 200 {"status":"processed","deliveryId":"2806097d-a3aa-4579-8c71-9146a0263f52"} (x-request-id: 6f14c9ba-d0b4-4f2a-9aed-ac130527e5a0)
+
+> send:test-event generic minimal --new-event-id
+generic/minimal -> 200 {"status":"processed","deliveryId":"32ad2600-45da-433d-8f9d-26840a55add1"} (x-request-id: b5072c50-3934-42ba-ae95-21813035104d)
+
+> send:test-event generic minimal --new-event-id
+generic/minimal -> 200 {"status":"processed","deliveryId":"4cd775eb-5edc-40e9-bfd4-7262bbff4bd9"} (x-request-id: 199ff169-221a-4d5e-bb06-103a6375aa75)
+
+> send:test-event generic minimal --new-event-id --bad-signature
+generic/minimal -> 401 {"error":"invalid_signature"} (x-request-id: c819fff9-0170-429e-9e12-c8b4d5567665)
+
+> send:test-event generic minimal --new-event-id --stale
+generic/minimal -> 401 {"error":"invalid_signature"} (x-request-id: b4da3ddb-95d6-42b6-9828-690e4b9db63e)
+
+> send:test-event generic full
+generic/full -> 200 {"status":"processed","deliveryId":"d3d64ab9-468a-42ab-a718-24a324ea7a33"} (x-request-id: 70381fea-b9ad-4942-ad1a-866fd4629f01)
+
+> send:test-event generic <tmp>\generic_notjson.txt
+generic/<tmp>\generic_notjson.txt -> 200 {"status":"failed","deliveryId":"8b1ec77e-b5d6-4349-9946-466dcbe164d9","error":"invalid_json"} (x-request-id: 20e5a880-9918-4cfd-9f32-594cd89bb0c7)
+
+> send:test-event generic fault
+generic/fault -> 200 {"status":"failed","deliveryId":"d4e5ccd1-9f35-4ea1-a570-a5e9ff323d60","error":"normalize_failed"} (x-request-id: 714277af-f699-4ef8-b058-48a577689f15)

@@ -1,0 +1,26 @@
+                              fingerprint                              |  key   |                                           title                                            | priority | level | occurrence_count |                                         source_url                                         
+-----------------------------------------------------------------------+--------+--------------------------------------------------------------------------------------------+----------+-------+------------------+--------------------------------------------------------------------------------------------
+ logs:5ca255fd99cf04d0402381290add8fe62e8be843f3a790723b0d5f493e22b9c1 | OPS-19 | TypeError: Cannot read properties of undefined (reading 'total') while billing order 90211 | high     | error |                4 | https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-group
+ logs:0e25526d94f983b1ff03d2becb6acb453f52108d914fa6ffba7972ff83eba3a0 | OPS-20 | Error: connect ECONNREFUSED 10.0.4.21:5432                                                 | high     | error |                2 | https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-group
+ logs:4e786282f9a7cfa945613848d53d1669296f373cb283f83810ee8b53e4bf0ee1 | OPS-21 | KeyError: 'price'                                                                          | high     | error |                1 | https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-group
+ logs:c7914468ee0ccdf14cb3345b2d74d3c9dfa4b13a66e78d078c69fd6dc8c39842 | OPS-22 | java.sql.SQLTimeoutException: Query timed out after 30000 ms                               | high     | error |                1 | https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-group
+ logs:88fc863264c14b1206f805a28903414f35ae0b0893a02f92a9f970077f82af52 | OPS-23 | TimeoutError: Payment provider timeout after 8000ms                                        | high     | error |                1 | https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-group
+ logs:43e4a2cfc9b842e1913829f0c0ac21828a687aea6d0677e54add8a33d8031a01 | OPS-24 | Error: Failed to send confirmation email to maria.lopez@example.com                        | high     | error |                1 | https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-group
+ logs:3284c8ac960e02baabb2a5755ace3e2b2cf348467df84a4ce60e37b6635fee3e | OPS-25 | ERROR Fallo al leer el archivo binario en /tmp/x                                           | high     | error |                1 | https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-group
+(7 rows)
+
+              key               |  status   | status_reason | err | has_body | has_text 
+--------------------------------+-----------+---------------+-----+----------+----------
+ logs:d988808f9fad92788f6c1c577 | processed |               |     | t        | f
+ logs:8239b0a6efae2a2cee106ad3e | processed |               |     | t        | f
+ logs:58628e7c52bcd42e6fb5efe3f | processed |               |     | t        | f
+ logs:d4a2e9f02f9deebe0daa7b1ed | processed |               |     | t        | f
+ logs:12d1cf0bc00e76994abf8c302 | processed |               |     | t        | f
+ logs:f728e56c75b8839219a5a5b81 | processed |               |     | f        | t
+(6 rows)
+
+ nul_rows 
+----------
+        0
+(1 row)
+

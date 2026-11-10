@@ -1,0 +1,7 @@
+> send:test-event sentry <tmp>\issue_created_enrich.json (issue_created copy, issue id 4630099999; sentryBaseUrl=http://localhost:9, sentryOrgSlug=demo-co, api_token set)
+sentry/<tmp>\issue_created_enrich.json -> 200 {"status":"processed","deliveryId":"b55a3ca7-a3ef-499a-87a1-7f665e20c16b"} (x-request-id: acb03821-b641-4ae1-b34f-4daa1ee1c1a8)
+  key   |            title             | priority | source | enrichment_status | enrichment_error 
+--------+------------------------------+----------+--------+-------------------+------------------
+ OPS-18 | RangeError: enrichment probe | high     | sentry | failed            | network
+(1 row)
+
