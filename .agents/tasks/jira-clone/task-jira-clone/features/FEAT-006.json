@@ -2,7 +2,7 @@
   "id": "FEAT-006",
   "type": "feat",
   "description": "plan.md increment 9 (plus the integrations part of increment 7): error ingestion per design §8 — pure fingerprint/normalizer/verification/priority/dedup modules with fixture-based Vitest tests, the shared pipeline (size limit, verify-before-process, raw storage before processing even on failure, idempotent delivery keys, inline processing with after() Sentry enrichment, dedup through apply_error_occurrence, signals, retry, cron safety net), webhook routes for Sentry, AWS SNS (CloudWatch Alarms, auto-confirm), CloudWatch Logs and the generic webhook, the integrations settings UI with delivery log and retry, and the AWS SAM log-forwarder Lambda in aws/log-forwarder/. Depends on FEAT-005 (scopedDb, adminBootstrap, read-body, timing-safe).",
-  "status": "pending",
+  "status": "done",
   "steps": [
     "Fixtures (DX-7): create every file under fixtures/ listed in design §2.4 (sentry: issue_created, issue_resolved, issue_unresolved, installation, event_latest — reuse the existing event_alert.json; sns: subscription_confirmation, alarm_notification_alarm, alarm_notification_ok, plain_notification (unsigned bodies; tests sign them at runtime); cloudwatch-logs: node_multiline, python_traceback, java_stack, json_structured, control_message (decoded batches; the Lambda test gzips/base64s them); generic: minimal, full, fault with tags.fault = 'inject').",
     "Pure modules + tests (the only Vitest tests in this FEAT, all on fixtures): src/lib/errors/normalized.ts (NormalizedError zod + title derivation), sanitize.ts (stripNul), mask.ts (maskHeaders/maskQuery §8.11), fingerprint.ts + fingerprint.test.ts (normalizeMessage rules 1–11, normalizeFrame, computeFingerprint; AC 46), stack-parse.ts + stack-parse.test.ts (Node/Python/Java/JSON/Lambda prefix, innermost-first frames, level detection), priority.ts + priority.test.ts (§8.5), dedup.ts + dedup.test.ts (§8.4 rules incl. AC 34 sequence).",
@@ -33,5 +33,5 @@
     "npm run send:test-event -- <source> <fixture> --integration <id> for the design §15 step 9 matrix (Docker + npm run dev required)"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All verification passed (see verification.md FEAT-006). sam validate/deploy not executed (SAM CLI absent; cfn-lint 1.60.0 and check:sam-yaml pass). Live SNS runs used SNS_SIGNATURE_BYPASS=1; RSA verification covered by unit tests. Live verification found and fixed two hydration mismatches (rule keys, breadcrumb timestamps) in 7162c77."
 }

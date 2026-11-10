@@ -38,3 +38,7 @@ MCP (mcp-error-context.ts OPS-16 OPS-19 OPS-26 WEB-18): same output as mcp-error
 WEB-18 (README curl generic): service=api environment=production raw{5}, fingerprint gen:46f39632...
 
 Dev server stopped afterwards (port 3000 not listening).
+
+Default assignee (Demo Generic default_assignee_id set to ana via SQL, reverted afterwards):
+generic/generic_assignee.json -> 200 {"status":"processed","deliveryId":"95d75111-7562-4d63-a152-b7714d4a9599"}
+  WEB-19 | high | ana@demo.local
