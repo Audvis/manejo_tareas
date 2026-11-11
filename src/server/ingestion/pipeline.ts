@@ -460,7 +460,9 @@ export async function handleWebhook(
   const body = await readBodyLimited(req, adapter.maxBodyBytes());
   if (!body.ok) {
     log.warn("ingest.body_too_large", { ...fields, bytes: body.bytes });
-    return respond(requestId, 413, { error: "payload_too_large" });
+    const res = respond(requestId, 413, { error: "payload_too_large" });
+    res.headers.set("connection", "close");
+    return res;
   }
   const raw = body.body;
 

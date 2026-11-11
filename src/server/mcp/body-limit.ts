@@ -23,7 +23,10 @@ export function withBodyLimit(handler: Handler, maxBytes: number): Handler {
         requestId: randomUUID(),
         bytes: result.bytes,
       });
-      return Response.json(TOO_LARGE, { status: 413 });
+      return Response.json(TOO_LARGE, {
+        status: 413,
+        headers: { connection: "close" },
+      });
     }
     return handler(
       new Request(req.url, {
