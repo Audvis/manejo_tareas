@@ -12,8 +12,10 @@ const MESSAGES = { es, en } as const;
 type Locale = keyof typeof MESSAGES;
 const MAX_FRAMES = 10;
 
+// Payload values in table cells are escaped so they cannot form images,
+// links, emphasis, HTML or extra columns (review fix #9).
 function cell(value: string): string {
-  return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  return value.replace(/[\\`*_[\]<>!|~]/g, "\\$&").replace(/\r?\n/g, " ");
 }
 
 function fence(text: string): string {
