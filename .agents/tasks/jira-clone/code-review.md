@@ -222,3 +222,48 @@ This is (a), a server defect. The 413 status and body are correct, but the serve
    - Reproduction (warm-up, 8 × 256 KiB chunked POST, 4 small POSTs on one pool): before the fix 3/10 runs had an `ECONNRESET`; after it 10/10 passed on `/api/mcp` and 6/6 on `/api/webhooks/generic/<uuid>`. The unmodified `npm run mcp:smoke` passed 54/54 three times in a row.
 2. **[NIT] Bare URLs in description cells: fixed in `2d3e73b` (test type fix in `892e058`).** Environment, release and service now go in an inline code span sized to the value's longest backtick run, with `|` escaped. Labels, the integration name and the placeholder keep the round 1 escaping. `describe.test.ts` renders through the app's `Markdown` component and checks that a URL, a `www.` host and an email produce no `<a>`.
 3. **[NIT] Attachments after the `storage.info()` change: re-verified live, no code change.** AC 21 (upload, inline preview, stored size equal to `size_bytes`, signed-URL download with identical bytes) and AC 22 (26 MB rejected in the UI with nothing stored, and a direct 26 MB Storage upload rejected by the bucket) passed 4/4. Evidence is in `verification.md` "Review fixes round 2".
+
+## Round 3
+
+Confirmation review of the round 2 fixes, `git diff 423257a..HEAD` (`2d3e73b`, `e2f6b55`, `892e058`, `b761a24`, `62845c1`). The chunked 413 MEDIUM is fixed on `/api/mcp` and all four webhook routes. The inline-code cells make plain URLs inert, and the attachment re-verification is in the evidence. A targeted render check found two remaining gaps in the description fix. A backslash right before a `|` still breaks out of the code span, and `errorType` was left on the old escaping, so a URL there still autolinks. Both are NITs because the sender needs the integration's signing secret. No regressions were found, and the working tree has no content changes.
+
+Watch for: payload values with `\|` escape the inline code span and autolink again (**confirmed**, rendered). `errorType` URLs still autolink (**confirmed**, rendered).
+
+**Verdict**: APPROVED (0 HIGH, 0 MEDIUM, 2 NIT)
+
+### High-level view
+
+The keep-alive fix covers all five routes with one change per file. `withBodyLimit` wraps every `/api/mcp` export. `handleWebhook` is the single entry point for the generic, Sentry, SNS and AWS-logs routes, and it has one overflow return. `readBodyLimited` still cancels at the limit, so the SEC-9 memory bound holds. The `Content-Length` 413 now closes the connection too, which costs the client one reconnect. Only the generic webhook was exercised live (6/6 runs). The other three webhook routes are covered by the shared code path, not by a run.
+
+Backtick escaping in `codeCell` holds. The fence is one backtick longer than the longest run in the value, and the value is padded when it starts or ends with a backtick. The gap is backslashes. A `\` placed before the escaped `\|` turns the pipe back into a cell separator.
+
+`git status` lists `next.config.ts` and `src/server/mcp/body-limit.ts` as modified, but `git diff HEAD` is empty and both files hash to the `HEAD` blobs (`c085342`, `e169db6`). The `M` is a stale index stat under `core.autocrlf=true`, and `git update-index --refresh` clears it. `next.config.ts` did not change in `423257a..HEAD`. Its last commit is `4164878`, the round 1 security headers.
+
+<details>
+<summary>Issues (2)</summary>
+
+1. **[NIT] `\|` in a payload value escapes the inline code span**: `src/server/ingestion/describe.ts:25`. A backslash before `|` becomes `\\|`. The GFM table parser reads that as an escaped backslash followed by a real cell separator, so the code span loses its closing fence, the text before the pipe renders as Markdown with autolinks, and the rest of the value is dropped. Neutralize backslashes that precede `|` (for example, replace `|` with a lookalike, or break the `\` run before `\|`), and add a `describe.test.ts` case such as `https://evil.example/a\|x`.
+2. **[NIT] `errorType` still autolinks**: `src/server/ingestion/describe.ts:73-74`. `errorType` comes from the signed payload, just like environment/release/service, but it stays on `cell()`, which does not escape `:` or `www.`. A value of `https://evil.example/login` renders as a clickable link. Route it through `payload()` too.
+
+</details>
+
+<details>
+<summary>Details</summary>
+
+#### Backslash-pipe breakout in `codeCell`
+
+`codeCell` escapes `|` as `\|` but leaves backslashes alone, because backslashes are literal inside a code span. The GFM table tokenizer runs before inline parsing, and there `\\` is an escape pair. So when the value has a backslash right before a pipe, the pipe becomes a real separator. A throwaway render through the app's `Markdown` component (deleted after the run) showed this:
+
+```
+environment = "https://evil.example/a\|x"
+markdown:  | Environment | `https://evil.example/a\\|x` |
+html:      <td>`<a href="https://evil.example/a%5C%5C" ...>https://evil.example/a\\</a></td>
+```
+
+The extra cell is dropped because the header has two columns. That limits the breakout: an `![img](…)` placed after the pipe did not render in the same check. What survives is the text before the pipe, which renders as Markdown with autolinks. That is the behavior round 2 NIT #2 asked to remove (**confirmed**). The `describe.test.ts` pipe case uses `a|b` without a backslash, so it does not cover this.
+
+#### `errorType` left on the round 1 escaping
+
+The round 2 finding named environment, release and service, and the fix covers exactly those three. `errorType` is the fourth payload value in the table (round 1 listed it). It still goes through `cell()`, and a URL in it rendered as `<a href="https://evil.example/login" …>` in the same probe (**confirmed**). `rehype-sanitize` and `rel="noopener noreferrer nofollow"` limit this to a phishing link.
+
+</details>

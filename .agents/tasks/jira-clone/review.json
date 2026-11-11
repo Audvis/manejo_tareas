@@ -1,8 +1,8 @@
 {
-  "verdict": "CHANGES_REQUESTED",
+  "verdict": "APPROVED",
   "high": 0,
-  "medium": 1,
+  "medium": 0,
   "nit": 2,
   "reviewDoc": "code-review.md",
-  "round": 2
+  "round": 3
 }
