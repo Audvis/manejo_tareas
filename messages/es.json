@@ -406,6 +406,7 @@
   "board": {
     "title": "Tablero",
     "empty": "No hay tickets en esta columna.",
+    "moveFailed": "No se pudo mover el ticket. Revisa tu conexión y vuelve a intentarlo.",
     "moreLabels": "+{count}",
     "errorCount": "{count, plural, one {# ocurrencia de error} other {# ocurrencias de error}}",
     "draggable": "tarjeta arrastrable",

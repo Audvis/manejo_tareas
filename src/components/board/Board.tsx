@@ -178,37 +178,45 @@ export function Board({
     setPending((prev) =>
       new Map(prev).set(card.id, { statusId: status.id, afterId, beforeId }),
     );
-    const result = await moveTicket({
-      orgId,
-      ticketId: card.id,
-      statusKey: status.key,
-      afterId,
-      beforeId,
-    });
-    if (result.ok) {
-      setCards((prev) => {
-        const current = prev.get(card.id) ?? card;
-        const next = new Map(prev);
-        next.set(card.id, {
-          ...current,
-          statusId: status.id,
-          statusKey: status.key,
-          statusCategory: status.category,
-          rank: result.data.rank,
-          updatedAt: new Date().toISOString(),
+    try {
+      const result = await moveTicket({
+        orgId,
+        ticketId: card.id,
+        statusKey: status.key,
+        afterId,
+        beforeId,
+      });
+      if (result.ok) {
+        setCards((prev) => {
+          const current = prev.get(card.id) ?? card;
+          const next = new Map(prev);
+          next.set(card.id, {
+            ...current,
+            statusId: status.id,
+            statusKey: status.key,
+            statusCategory: status.category,
+            rank: result.data.rank,
+            updatedAt: new Date().toISOString(),
+          });
+          return next;
         });
+      } else {
+        const key = result.error.messageKey;
+        toast.error(tAll.has(key) ? tAll(key) : tAll("errors.internal_error"));
+      }
+    } catch {
+      // Network drop or a stale action after a deploy: dropping the overlay
+      // (finally) reverts the card; resync repairs events ignored meanwhile.
+      toast.error(t("moveFailed"));
+      resync();
+    } finally {
+      pendingIds.current.delete(card.id);
+      setPending((prev) => {
+        const next = new Map(prev);
+        next.delete(card.id);
         return next;
       });
-    } else {
-      const key = result.error.messageKey;
-      toast.error(tAll.has(key) ? tAll(key) : tAll("errors.internal_error"));
     }
-    pendingIds.current.delete(card.id);
-    setPending((prev) => {
-      const next = new Map(prev);
-      next.delete(card.id);
-      return next;
-    });
   }
 
   function moveToBottom(card: TicketCardData, statusKey: string) {

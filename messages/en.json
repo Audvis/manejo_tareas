@@ -406,6 +406,7 @@
   "board": {
     "title": "Board",
     "empty": "No tickets in this column.",
+    "moveFailed": "Couldn't move the ticket. Check your connection and try again.",
     "moreLabels": "+{count}",
     "errorCount": "{count, plural, one {# error occurrence} other {# error occurrences}}",
     "draggable": "draggable card",
