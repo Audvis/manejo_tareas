@@ -222,3 +222,23 @@ Deviations and residuals:
 - DNS rebinding: the private-IP check resolves the host before `fetch`, and `fetch` resolves it again. Pinning the address would need a custom undici dispatcher. The host allow-list is the main control.
 - The 5,000-row cap of `set_column_ranks` and full-column rebalances in large done columns were not changed (finding #3, second part).
 - Local DB side effects were cleared by the final `db reset`.
+
+## Review fixes round 2
+
+Scope: the 1 MEDIUM and 2 NIT findings in `code-review.md` "Round 2". Environment: Windows, PowerShell, Node 22.23.4, Next 16.4.5 (`next dev`), Docker 28.3.2, Supabase local stack up (imgproxy, edge_runtime and pooler stopped). Evidence files are in `evidence/review-round2/`.
+
+Commits: `e2f6b55` `Connection: close` on the body-limit 413 of `/api/mcp` and the webhook routes, `2d3e73b` payload values in description cells as inline code with `describe.test.ts`, `892e058` test type fix.
+
+Static checks (all exit 0, at `892e058`): `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` (19 files, 215 tests), `npm run build`.
+
+- Finding #1, chunked 413 (`chunked-repro.mjs`, outputs `chunked-repro-*.txt`). The driver sends a warm-up POST, an 8 × 256 KiB chunked POST, then 4 small POSTs on the same `fetch` (undici) pool. Before the fix, 3 of 10 runs failed one follow-up request with `ECONNRESET`, and the 413 carried `connection: keep-alive`. After the fix, the 413 carries `connection: close` (Next 16 passes the header through), and 10 of 10 runs passed against `/api/mcp`. Against `/api/webhooks/generic/<uuid>` (1 MiB limit) 6 of 6 runs passed with the same `connection: close` 413 and four `404` follow-ups. Draining was not needed, so it was not added.
+- Finding #1, full smoke (`mcp-smoke.txt`, tokens inserted by SQL and redacted; the active token was revoked afterwards). The unmodified `npm run mcp:smoke` passed 54/54 checks three times in a row, including "2 MiB chunked body (no Content-Length) → 413" followed by the SDK `connect`. `scripts/mcp-smoke.ts` is unchanged.
+- Finding #2: `src/server/ingestion/describe.test.ts` renders the description through the app's `Markdown` component. `https://…`, `www.…` and an email in environment/release/service produce `<code>` and no `<a>`. Pipes and backticks stay inside one cell, and a missing value shows the plain `—` placeholder.
+- Finding #3, attachments after the `storage.info()` change (`round2-attachments.mjs`, headless Edge through `playwright-core`, screenshots and `results.json` in `attachments/`): 4/4 passed as ana@demo.local on OPS-5.
+  - AC 21: an 8×8 PNG uploads and previews inline (naturalWidth 8). `attachments.size_bytes` is 75, equal to the storage object size and the file size (01).
+  - AC 21 download: the download button opens a signed `/storage/v1/object/sign/attachments/…` URL, which returns 200 with the identical 75 bytes.
+  - AC 22: a 26 MB file shows "El archivo supera el tamaño máximo permitido." / "El máximo es 25 MB.", and the object and row counts are unchanged (02).
+  - AC 22, bypassing the UI: a 26 MB direct Storage upload with ana's JWT is rejected (`413 Payload too large`), and no object is stored.
+  - Console: only the known 404 resource. The dev log has no errors.
+
+Local DB side effects (not reset): two API tokens named `round2 smoke` / `round2 revoked` (both revoked), the smoke's tickets and comments, and one PNG attachment on OPS-5. `npm run db:reset` restores the seed. The dev server was stopped.

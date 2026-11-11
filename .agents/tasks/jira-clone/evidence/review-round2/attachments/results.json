@@ -1,0 +1,27 @@
+{
+  "results": [
+    {
+      "name": "AC21 valid PNG upload registers with the stored size and previews inline",
+      "ok": true,
+      "detail": "stored at 2103bea1-50b7-4f64-a5df-53b07286fbef-captura_1794430687072.png, size_bytes=75 = storage object size 75, preview naturalWidth=8"
+    },
+    {
+      "name": "AC21 download opens a signed URL that serves the same bytes",
+      "ok": true,
+      "detail": "signed URL 2103bea1-50b7-4f64-a5df-53b07286fbef-captura_1794430687072.png -> 200, 75 bytes identical"
+    },
+    {
+      "name": "AC22 26 MB file rejected in the UI, nothing stored",
+      "ok": true,
+      "detail": "toast \"El archivo supera el tamaño máximo permitido.\nEl máximo es 25 MB.\", objects 1->1, rows 1->1"
+    },
+    {
+      "name": "AC22 26 MB direct Storage upload (bypassing the UI) rejected by the bucket",
+      "ok": true,
+      "detail": "HTTP 400 {\"statusCode\":\"413\",\"error\":\"Payload too large\",\"message\":\"The object exceeded the maximum allowed s; object stored: 0"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}
