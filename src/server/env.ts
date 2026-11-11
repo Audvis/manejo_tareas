@@ -39,6 +39,9 @@ const schema = z.object({
   WEBHOOK_MAX_BODY_BYTES_GENERIC: bodyBytes(MIB),
   MCP_MAX_BODY_BYTES: bodyBytes(MIB),
   SENTRY_FETCH_TIMEOUT_MS: int(100, 60_000, 8000),
+  // Extra hosts (host or host:port, comma separated) accepted as Sentry base
+  // URL besides sentry.io and *.sentry.io, for self-hosted Sentry.
+  SENTRY_ALLOWED_HOSTS: z.string().default(""),
   DEFAULT_TIME_ZONE: z
     .string()
     .default("UTC")

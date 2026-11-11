@@ -553,7 +553,8 @@
       "timeout": "Timed out while querying Sentry.",
       "invalid_json": "Sentry returned an invalid response.",
       "too_large": "The Sentry response is too large.",
-      "network": "Network error while querying Sentry."
+      "network": "Network error while querying Sentry.",
+      "url_not_allowed": "The Sentry base URL is not allowed on this server."
     },
     "enrichmentStatus": {
       "not_needed": "No enrichment",

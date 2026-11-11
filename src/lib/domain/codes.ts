@@ -105,6 +105,7 @@ export const ENRICHMENT_ERROR_CODES = [
   "invalid_json",
   "too_large",
   "network",
+  "url_not_allowed",
 ] as const;
 export type EnrichmentErrorCode = (typeof ENRICHMENT_ERROR_CODES)[number];
 

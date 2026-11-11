@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOrgRole } from "@/server/auth/require";
 import { AppError, toAppError } from "@/server/db/errors";
 import { retryDeliveries, type RetryResult } from "@/server/ingestion/retry";
+import { checkConfiguredSentryUrl } from "@/server/ingestion/sentry-url-policy";
 import { withAction } from "./_with-action";
 
 // design §4.5, §8.2, §4.8 (ING-1, ING-7, ING-12): integrations are managed by
@@ -97,6 +98,20 @@ export const updateIntegration = withAction(
             {
               key: "integrations.form.invalidConfig",
               values: { field: issue?.path.join(".") || "config" },
+            },
+          ],
+        },
+      });
+    }
+    // SSRF guard: the enrichment fetch goes to this origin with the API token.
+    const baseUrl = (parsed.data as { sentryBaseUrl?: string }).sentryBaseUrl;
+    if (baseUrl !== undefined && !checkConfiguredSentryUrl(baseUrl).ok) {
+      throw new AppError("validation_failed", {
+        fieldErrors: {
+          "config.sentryBaseUrl": [
+            {
+              key: "integrations.form.invalidConfig",
+              values: { field: "sentryBaseUrl" },
             },
           ],
         },

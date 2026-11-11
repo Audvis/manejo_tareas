@@ -553,7 +553,8 @@
       "timeout": "Se agotó el tiempo de espera al consultar Sentry.",
       "invalid_json": "Sentry devolvió una respuesta no válida.",
       "too_large": "La respuesta de Sentry es demasiado grande.",
-      "network": "Error de red al consultar Sentry."
+      "network": "Error de red al consultar Sentry.",
+      "url_not_allowed": "La URL base de Sentry no está permitida en este servidor."
     },
     "enrichmentStatus": {
       "not_needed": "Sin enriquecimiento",

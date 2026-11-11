@@ -1,11 +1,14 @@
 import "server-only";
+import { lookup } from "node:dns/promises";
 import { readIntegrationConfig } from "@/lib/errors/integration-config";
+import { isPublicAddress } from "@/lib/net/public-address";
 import { stripNul } from "@/lib/errors/sanitize";
 import { normalizeSentryEvent } from "@/lib/errors/sentry/normalize";
 import type { ScopedDb } from "@/server/db/scoped";
 import { env } from "@/server/env";
 import { log } from "@/server/log";
 import type { IngestIntegration } from "./adapters/types";
+import { checkConfiguredSentryUrl } from "./sentry-url-policy";
 
 // design §8.7 (SEN-6, AC 39): fetch the full latest event of a Sentry issue
 // after the response was sent. Failures are recorded on the event and never
@@ -14,6 +17,26 @@ import type { IngestIntegration } from "./adapters/types";
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 
 class EnrichmentError extends Error {}
+
+type LookupAll = (hostname: string) => Promise<string[]>;
+
+const dnsLookupAll: LookupAll = async (hostname) =>
+  (await lookup(hostname, { all: true, verbatim: true })).map((a) => a.address);
+
+/** null when every resolved address is public, else the failure code. */
+async function publicHostError(
+  hostname: string,
+  lookupAll: LookupAll,
+): Promise<"network" | "url_not_allowed" | null> {
+  let addresses: string[];
+  try {
+    addresses = await lookupAll(hostname);
+  } catch {
+    return "network";
+  }
+  if (addresses.length === 0) return "network";
+  return addresses.every(isPublicAddress) ? null : "url_not_allowed";
+}
 
 async function readCapped(res: Response): Promise<string> {
   const reader = res.body?.getReader();
@@ -83,7 +106,9 @@ export async function enrichSentryEvent(
   db: ScopedDb,
   eventId: string,
   integration: IngestIntegration,
-  deps: { fetch: typeof fetch } = { fetch: (...a) => fetch(...a) },
+  deps: { fetch: typeof fetch; lookup?: LookupAll } = {
+    fetch: (...a) => fetch(...a),
+  },
 ): Promise<"done" | "failed" | "skipped"> {
   const { data: event, error } = await db
     .from("error_events")
@@ -116,8 +141,19 @@ export async function enrichSentryEvent(
     return fail("http_401");
   }
 
-  const base = config.sentryBaseUrl.replace(/\/+$/, "");
-  const url = `${base}/api/0/organizations/${encodeURIComponent(config.sentryOrgSlug)}/issues/${encodeURIComponent(issueId)}/events/latest/`;
+  // SSRF guards: re-check the stored URL against the current policy, then
+  // refuse hosts that resolve to loopback/private/link-local addresses.
+  const allowed = checkConfiguredSentryUrl(config.sentryBaseUrl);
+  if (!allowed.ok) return fail("url_not_allowed");
+  if (!allowed.local) {
+    const hostname = new URL(allowed.origin).hostname.replace(/^\[|\]$/g, "");
+    const hostError = await publicHostError(
+      hostname,
+      deps.lookup ?? dnsLookupAll,
+    );
+    if (hostError) return fail(hostError);
+  }
+  const url = `${allowed.origin}/api/0/organizations/${encodeURIComponent(config.sentryOrgSlug)}/issues/${encodeURIComponent(issueId)}/events/latest/`;
   let raw: Record<string, unknown>;
   try {
     raw = await fetchLatestEvent(url, integration.api_token, deps.fetch);
