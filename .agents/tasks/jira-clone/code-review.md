@@ -162,3 +162,63 @@ Review fixes round 1. Evidence is in `verification.md` under "Review fixes round
     - A grouped open-ticket count needs a new RPC or view with grants. Today the counts run in parallel.
     - Capping raw payloads in MCP `get_error_event` changes the tool's output contract.
     - Both are left for a performance pass.
+
+## Round 2
+
+Confirmation review of the fix commits `25b67df..423257a` (`git diff 25b67df^..423257a`). All four round 1 MEDIUMs are fixed, and the fixes introduce no regression in the code paths they touch. The open MCP smoke failure comes from the server, not from the script: an oversized chunked body gets a 413 that advertises `Connection: keep-alive`, and then the server resets the socket. The next request that reuses that socket fails. A targeted run against `next dev` reproduced this every time. The code dates from before this round, but the brief asked for it to be judged and raised as a MEDIUM if it is a server bug, so it is raised here.
+
+Watch for: the chunked 413 connection reset in `readBodyLimited`, which affects `/api/mcp` and all four webhook routes (**confirmed**, reproduced).
+
+**Verdict**: CHANGES_REQUESTED (0 HIGH, 1 MEDIUM, 2 NIT)
+
+### High-level view
+
+The SSRF fix layers several checks. The schema accepts only a bare origin. The update action and every enrichment fetch check the host against `sentry.io`, `*.sentry.io` (default port) and the operator's `SENTRY_ALLOWED_HOSTS`. Localhost passes only under `devFlag`, so never in production. Before the fetch, DNS resolution must return only public addresses. Redirects, the 2 MiB cap and the timeout are unchanged. DNS rebinding between the check and the fetch is a known residual, and the allow-list limits it: a tenant cannot choose a host whose DNS they control. The fetch-time re-check also refuses a URL written straight into `integrations.config` through PostgREST. One operator-facing limit, documented in `.env.example`: a self-hosted Sentry on a private network cannot be used even when it is listed in `SENTRY_ALLOWED_HOSTS`.
+
+The org creation flag now lives in the database and is closed by default. `create_organization` reads `private.app_settings`. Only the service role can write it, through `sync_app_settings`, which the app calls at startup and before each org creation. A direct RPC with the flag off was refused live.
+
+The rank-only rebalance keeps `updated_at` and `last_actor_id`. A transaction-local GUC marks the update, and the trigger compares every column except rank. Rebalanced rows still emit realtime UPDATEs, which is inherent because the board needs the new ranks. The 5,000-row cap is deferred, which is acceptable.
+
+The board move now always clears the pending state in `finally`. A rejected promise shows a toast and resyncs.
+
+Of the deferred NITs, #8 (a trade-off the design accepted), #11 (needs a dedup design decision), #13 (a broad refactor) and #14 (a new RPC, and a change to the MCP output contract) all have acceptable reasons. The partial deferrals in #3, #6 and #10 are acceptable too.
+
+<details>
+<summary>Issues (3)</summary>
+
+1. **[MEDIUM] Chunked 413 resets a keep-alive connection**: `src/server/http/read-body.ts:28-30`, used by `src/server/mcp/body-limit.ts:26` and `src/server/ingestion/pipeline.ts:461-464`. When a chunked body crosses the limit, the server cancels the body stream, sends 413 with `Connection: keep-alive`, and then resets the socket. The client's next request on that pooled socket fails with `ECONNRESET`. Fix: mark the response `Connection: close` on the overflow path, or drain the rest of the body up to a fixed cap before responding. Then confirm that the full `npm run mcp:smoke` passes unchanged.
+2. **[NIT] Bare URLs in description cells still autolink**: `src/server/ingestion/describe.ts:17-19`. The escaping blocks images and `[]()` links, but GFM autolink literals such as `https://…` or `www.…` in `environment`/`release`/`service` still render as clickable links. Escape `:` (or wrap the cell values in inline code) if links from payloads should be inert.
+3. **[NIT] Attachment registration not re-verified after the `storage.info()` change**: `src/server/actions/attachments.ts:58-75`. Every upload now depends on `storage.info()` succeeding. No live upload ran in round 1 (the verification log covers DB, SSRF, board, MCP and ingest only). Re-run the AC 21/22 upload checks once.
+
+</details>
+
+<details>
+<summary>Details</summary>
+
+#### Chunked 413: the server resets the socket after advertising keep-alive
+
+The full smoke passes the chunked check itself. The failure is the next request: the SDK's `notifications/initialized` POST inside `client.connect` fails with `write ECONNRESET`, after `initialize` has succeeded on another pooled socket. To separate a server bug from a client artifact, the following ran against `next dev` (Next 16.4.5): a warm-up POST, an 8 × 256 KiB chunked POST, then four small POSTs on the same `fetch` pool.
+
+```
+warm-up: 401 keep-alive
+chunked: 413 connection: keep-alive   (client pushed all 8 chunks)
+next #0: 401
+next #1: FAIL ECONNRESET              ← reused the 413 socket
+next #2: 401
+next #3: 401
+```
+
+The result was identical in three runs. The same sequence with a 2 MiB body that has a `Content-Length` header never fails, because that path returns 413 without touching the stream, and Node discards the unread body and keeps the connection usable. The chunked path calls `reader.cancel()` (`read-body.ts:28`) on Next's request body stream (`next/dist/server/body-streams.js`, `requestToBodyStream`). The cancel ends Next's `for await` over the `IncomingMessage` early, and that most likely destroys the request and its socket after the 413 has gone out with `Connection: keep-alive` (**likely**: the reset is reproduced, but this step inside Next was traced from its source, not instrumented). A plain Node `http` server with the same cancel pattern did not reproduce the reset, which points to Next's adapter combined with the cancel.
+
+This is (a), a server defect. The 413 status and body are correct, but the server advertises a reusable connection and then kills it. RFC 9112 §9.6 expects a server that stops reading a request to signal `Connection: close` and close gracefully, so that the client neither reuses the socket nor gets a reset. Any pooled client (the MCP SDK, agents, webhook senders that chunk) loses the request that follows an oversized one. The scope is per-connection and needs an oversized body first, so it is not a cross-tenant DoS. It does make the SEC-9 path fail in a way callers cannot interpret, and it makes the smoke suite unreliable. The same helper backs the webhook routes.
+
+</details>
+
+## Round 2 responses
+
+1. **[MEDIUM] Chunked 413 resets a keep-alive connection: fixed in `e2f6b55`.**
+   - `withBodyLimit` (`src/server/mcp/body-limit.ts`) and `handleWebhook` (`src/server/ingestion/pipeline.ts`) now send `Connection: close` on the 413. `readBodyLimited` is unchanged and still cancels the stream at the limit, so the server never buffers more than `maxBytes`.
+   - Next 16 passes the header through under `next dev`, and undici then opens a new socket for the next request. Draining was not needed, so it was not added.
+   - Reproduction (warm-up, 8 × 256 KiB chunked POST, 4 small POSTs on one pool): before the fix 3/10 runs had an `ECONNRESET`; after it 10/10 passed on `/api/mcp` and 6/6 on `/api/webhooks/generic/<uuid>`. The unmodified `npm run mcp:smoke` passed 54/54 three times in a row.
+2. **[NIT] Bare URLs in description cells: fixed in `2d3e73b` (test type fix in `892e058`).** Environment, release and service now go in an inline code span sized to the value's longest backtick run, with `|` escaped. Labels, the integration name and the placeholder keep the round 1 escaping. `describe.test.ts` renders through the app's `Markdown` component and checks that a URL, a `www.` host and an email produce no `<a>`.
+3. **[NIT] Attachments after the `storage.info()` change: re-verified live, no code change.** AC 21 (upload, inline preview, stored size equal to `size_bytes`, signed-URL download with identical bytes) and AC 22 (26 MB rejected in the UI with nothing stored, and a direct 26 MB Storage upload rejected by the bucket) passed 4/4. Evidence is in `verification.md` "Review fixes round 2".
