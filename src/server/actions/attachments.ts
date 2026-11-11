@@ -55,6 +55,16 @@ export const registerAttachment = withAction(
       if (isBlockedFile(input.fileName, input.mimeType)) {
         throw new AppError("file_type_blocked");
       }
+      // The declared size comes from the browser; check the stored object.
+      const { data: info, error: infoError } = await supabase.storage
+        .from(BUCKET)
+        .info(input.path);
+      if (infoError || !info || typeof info.size !== "number") {
+        throw new AppError("upload_failed");
+      }
+      if (info.size > env.NEXT_PUBLIC_ATTACHMENT_MAX_MB * MIB) {
+        throw new AppError("file_too_large");
+      }
       // uploaded_by is forced to auth.uid() by the prepare_attachment trigger.
       const row = {
         organization_id: input.orgId,
@@ -62,7 +72,7 @@ export const registerAttachment = withAction(
         storage_path: input.path,
         file_name: input.fileName,
         mime_type: input.mimeType || "application/octet-stream",
-        size_bytes: input.size,
+        size_bytes: info.size,
       } as TablesInsert<"attachments">;
       const { data, error } = await supabase
         .from("attachments")
