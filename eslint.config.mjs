@@ -22,20 +22,21 @@ const adminClientRestriction = {
   ],
 };
 
-// design §2.2: adminBootstrap is only for MCP auth, the ingestion pipeline, and cron.
+// design §2.2: adminBootstrap is only for MCP auth, the ingestion pipeline, cron,
+// and the env → DB settings sync (review fix #2).
 const bootstrapRestriction = {
   paths: [
     {
       name: "@/server/db/bootstrap",
       message:
-        "adminBootstrap is limited to src/server/mcp/auth.ts and src/server/ingestion/{pipeline,cron}.ts.",
+        "adminBootstrap is limited to src/server/mcp/auth.ts, src/server/ingestion/{pipeline,cron}.ts and src/server/app-settings.ts.",
     },
   ],
   patterns: [
     {
       group: ["**/server/db/bootstrap", "**/db/bootstrap"],
       message:
-        "adminBootstrap is limited to src/server/mcp/auth.ts and src/server/ingestion/{pipeline,cron}.ts.",
+        "adminBootstrap is limited to src/server/mcp/auth.ts, src/server/ingestion/{pipeline,cron}.ts and src/server/app-settings.ts.",
     },
   ],
 };
@@ -93,6 +94,7 @@ export default defineConfig([
       "src/server/mcp/auth.ts",
       "src/server/ingestion/pipeline.ts",
       "src/server/ingestion/cron.ts",
+      "src/server/app-settings.ts",
     ],
     rules: {
       "no-restricted-imports": ["error", merge(adminClientRestriction)],

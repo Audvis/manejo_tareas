@@ -120,7 +120,9 @@ file_size_limit = "50MiB"
 
 [storage.buckets.attachments]
 public = false
-file_size_limit = "50MiB"
+# Matches the NEXT_PUBLIC_ATTACHMENT_MAX_MB default (25). The app re-syncs the
+# bucket limit from that variable at startup (public.sync_app_settings).
+file_size_limit = "25MiB"
 
 # Uncomment to configure local storage buckets
 # [storage.buckets.images]

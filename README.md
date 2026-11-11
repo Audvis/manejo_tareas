@@ -222,6 +222,8 @@ Rellena las claves con la salida de `npx supabase status`:
 
 `npx supabase status -o env` muestra las claves como `CLAVE=valor`. Cada variable de `.env.example` está comentada; los valores por defecto sirven para desarrollo.
 
+**Ajustes que también aplica la base de datos.** `ORG_CREATION_ENABLED` y `NEXT_PUBLIC_ATTACHMENT_MAX_MB` no son solo opciones de la interfaz. La función `create_organization` consulta la tabla `private.app_settings` y está **cerrada por defecto**: rechaza la creación de organizaciones (`org_creation_disabled`) aunque se llame directamente por la API REST. El límite del bucket `attachments` arranca en 25 MB. Al arrancar, el servidor (`src/instrumentation.ts`) llama a `public.sync_app_settings` con la clave service role y copia ambos valores a la base de datos. También se sincroniza antes de cada creación de organización, para cubrir un `db reset` con el servidor ya en marcha. Si cambias cualquiera de las dos variables, reinicia el servidor (en Vercel basta con un nuevo despliegue). Si el arranque registra `app_settings.sync_failed`, la base de datos conserva el último valor sincronizado. Para comprobarlo: `select * from private.app_settings;` en Supabase Studio.
+
 Arranca la app:
 
 ```bash
@@ -423,7 +425,7 @@ En la integración de la app, sección **Secretos**:
 
 - **Client Secret**: verifica la firma `sentry-hook-signature` (HMAC-SHA256 del cuerpo). Una firma inválida devuelve `401` y no se guarda nada.
 - **Token de API de Sentry** (opcional): un token de la misma Internal Integration. Junto con el **slug de la organización en Sentry** (en Reglas y opciones), permite pedir el evento completo (`/issues/<id>/events/latest/`) cuando el webhook `issue.created` no trae traza. El enriquecimiento corre después de responder a Sentry y, si falla, el ticket ya existe y el panel muestra el motivo.
-- **URL base de Sentry**: `https://sentry.io` por defecto. Para la región de la UE usa `https://de.sentry.io`; para Sentry self-hosted, la URL de tu instancia.
+- **URL base de Sentry**: `https://sentry.io` por defecto. Para la región de la UE usa `https://de.sentry.io`; para Sentry self-hosted, la URL de tu instancia. Debe ser un origen sin ruta, query ni fragmento (`https://host[:puerto]`). Solo se aceptan `sentry.io`, `*.sentry.io` y los hosts que el operador liste en `SENTRY_ALLOWED_HOSTS` (separados por comas, con el puerto si no es 443). `http://localhost` solo funciona fuera de producción. Antes de cada consulta, el servidor resuelve el host y rechaza IPs privadas, de loopback o link-local (`url_not_allowed`), así que una instancia self-hosted debe tener una IP pública. Las redirecciones se rechazan, la respuesta tiene un tope de 2 MB y un timeout de `SENTRY_FETCH_TIMEOUT_MS`.
 
 ### Qué crea cada recurso
 
@@ -721,3 +723,5 @@ Mejoras técnicas previstas: secretos cifrados con Supabase Vault, reglas de enr
 **Manejo de Tareas** is a multi-tenant, Jira-style issue tracker built with Next.js 16, Supabase and shadcn/ui. It has three parts: a task manager (organizations, projects, Kanban board, list view, comments, attachments, activity history, Spanish and English UI), an **MCP server** at `/api/mcp` with 11 tools so AI agents (Kiro, Claude Desktop, Cursor) can work on tickets using per-organization API tokens, and an **error ingestion pipeline** that turns Sentry, CloudWatch Alarms (SNS), CloudWatch Logs (through the included SAM Lambda) and a generic HMAC-signed webhook into deduplicated bug tickets with full debugging context.
 
 Quick start: Docker Desktop and Node 22, then `npm ci`, `npm run db:start`, `npm run db:reset`, copy `.env.example` to `.env.local` with the keys from `npx supabase status`, and `npm run dev`. Sign in at http://localhost:3000 as `owner@demo.local` / `Demo1234!` (local only). The sections above cover MCP client setup, the integration guides, the webhook spec and deployment.
+
+The database enforces `ORG_CREATION_ENABLED` on its own: `create_organization` is closed by default, and the server copies the flag (and the attachment size limit) into `private.app_settings` at startup through the service-role-only `public.sync_app_settings` RPC. Restart or redeploy after changing either variable. The Sentry base URL accepts only `sentry.io`, `*.sentry.io` and hosts listed in `SENTRY_ALLOWED_HOSTS`, and hosts that resolve to private addresses are refused.

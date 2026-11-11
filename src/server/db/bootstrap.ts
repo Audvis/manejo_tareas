@@ -154,7 +154,24 @@ async function failStrandedDeliveries(now: Date): Promise<StrandedDelivery[]> {
   }));
 }
 
+/**
+ * Mirrors ORG_CREATION_ENABLED and NEXT_PUBLIC_ATTACHMENT_MAX_MB into the DB
+ * (review fix #2/#6): create_organization is closed until this runs with
+ * `true`, and the attachments bucket limit follows the app limit.
+ */
+async function syncAppSettings(settings: {
+  orgCreationEnabled: boolean;
+  attachmentMaxBytes: number;
+}): Promise<void> {
+  const { error } = await getAdminClient().rpc("sync_app_settings", {
+    p_org_creation_enabled: settings.orgCreationEnabled,
+    p_attachment_max_bytes: settings.attachmentMaxBytes,
+  });
+  if (error) fail("syncAppSettings", error);
+}
+
 export const adminBootstrap = {
+  syncAppSettings,
   findApiTokenByHash,
   touchApiToken,
   getIntegrationForIngest,

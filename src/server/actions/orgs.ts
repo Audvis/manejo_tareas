@@ -8,6 +8,7 @@ import {
   updateOrgSchema,
 } from "@/lib/domain/schemas";
 import { createClient } from "@/lib/supabase/server";
+import { syncAppSettings } from "@/server/app-settings";
 import { requireActionUser, requireOrgRole } from "@/server/auth/require";
 import { AppError, toAppError } from "@/server/db/errors";
 import { env } from "@/server/env";
@@ -115,6 +116,9 @@ export const createOrganization = withAction(
   async (input) => {
     if (!env.ORG_CREATION_ENABLED) throw new AppError("org_creation_disabled");
     await requireActionUser();
+    // The RPC is closed unless the DB flag says otherwise; keep it in sync
+    // (covers a `db reset` after startup).
+    await syncAppSettings();
     const supabase = await createClient();
     const { data, error } = await supabase.rpc("create_organization", {
       p_name: input.name,

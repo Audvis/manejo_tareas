@@ -768,6 +768,9 @@ isOneToOne: false
 "set_ticket_labels":
 { Args: { "p_actor_id"?: string,"p_label_names": (string)[],"p_org_id": string,"p_ticket_id": string }; Returns: undefined
                            },
+"sync_app_settings":
+{ Args: { "p_attachment_max_bytes": number,"p_org_creation_enabled": boolean }; Returns: undefined
+                           },
 "touch_api_token":
 { Args: { "p_token_id": string }; Returns: undefined
                            },
