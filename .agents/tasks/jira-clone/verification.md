@@ -184,3 +184,41 @@ Deviations:
 - Claude Desktop is configured through `mcp-remote` (its config file launches stdio servers); Kiro and Cursor use `url` + `headers` directly. These client config formats come from each client's documentation and were not exercised live in this step; the endpoint itself was verified with the SDK client and the MCP Inspector in FEAT-005.
 - `sam` commands were not run (SAM CLI not installed), as in FEAT-006.
 - Local DB side effects (not reset): WEB-20 and WEB-21 created by the README examples.
+
+## Review fixes round 1
+
+Scope: the 4 MEDIUM and 10 NIT findings in `code-review.md` (verdict CHANGES_REQUESTED). Environment: Windows, PowerShell, Node 22.23.4, Docker 28.3.2, Supabase local stack up (`npx supabase status`). Evidence files are in `evidence/review-round1/`.
+
+Commits: `25b67df` board move failure path, `cf824a4` Sentry URL allow-list and private-target guard, `5e040ea` migration `20261030001100_review_fixes.sql` (org creation flag, rank-only rebalance, last-owner lock, final token revocation, bucket limit) with the app-side sync and README, `0ab2705` attachment stored size, `10a6710` Markdown escaping in ingestion descriptions, `4164878` security headers, `de20b5e` `scoped.test.ts`.
+
+Database: `npx supabase db reset` applies the 11 migrations, including `20261030001100_review_fixes.sql`, and the seed. `npx supabase test db` passes 5 files and 153 tests (`db-reset-pgtap.txt`). The new `005_review_fixes.test.sql` has 17 assertions:
+- `create_organization` raises `org_creation_disabled` while `private.app_settings` is empty.
+- `anon` and `authenticated` cannot execute `sync_app_settings` (a user's call fails with 42501).
+- After the service role syncs `true`, `create_organization` works. Syncing `false` closes it again.
+- The bucket limit follows the synced value, and out-of-range values are rejected.
+- `set_column_ranks` rewrites every rank in the OPS todo column but leaves `updated_at` and `last_actor_id` unchanged on every row and writes no activity.
+- A rank change outside a rebalance still bumps `updated_at`.
+- A revoked token cannot be un-revoked.
+
+A first run failed the `updated_at` assertion because `search_vector` is a generated column and is NULL in `NEW` inside a BEFORE trigger. The trigger now leaves it out of the comparison. `npm run db:types` added `sync_app_settings` to `database.types.ts`.
+
+Static checks (all exit 0, at `de20b5e`): `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` (18 files, 212 tests), `npm run check:i18n` (702 keys per locale, 140 required code/enum keys), `npm run build`, `npm run check:no-admin-in-client` (60 files, no hits). New unit tests:
+- `src/lib/errors/sentry-url.test.ts` (51 tests). The allow-list accepts sentry.io, *.sentry.io and operator hosts with an optional port. It rejects other hosts, look-alike hosts, IP literals, http outside localhost, paths, `?`, `#`, backslashes and userinfo. Localhost is accepted only in development. The form schema rejects the same shapes. `isPublicAddress` blocks loopback, RFC 1918, link-local/metadata, CGNAT, multicast, ULA and IPv4-mapped IPv6.
+- `src/server/db/scoped.test.ts` (7 tests). It covers the forced org filter (`organization_id`, or `id` for organizations), forced `organization_id` on insert and upsert, no writes to organizations, the table allow-list, select-only `tickets`/`ticket_cards`, and `p_org_id` overriding the caller's value.
+
+Runtime checks: the dev server (`next dev`) ran in the background on http://localhost:3000 and was stopped at the end. Its startup log shows `app_settings.synced` (`src/instrumentation.ts`).
+- Org creation flag (`org-creation-flag-live.txt`): the server was restarted with `ORG_CREATION_ENABLED=false`, and `private.app_settings` changed to `false`. As ana, with the anon key and her JWT, `POST /rest/v1/rpc/create_organization` returned HTTP 400 `{"code":"P0001","message":"org_creation_disabled"}`. `POST /rest/v1/rpc/sync_app_settings` returned HTTP 403 (`permission denied for function sync_app_settings`). No org was created. A normal restart synced the flag back to `true`.
+- Sentry SSRF (`sentry-ssrf-live.txt`): the base URL was written directly into `integrations.config` to bypass the form, with a fake API token. Each signed `issue_created` POST returned `processed` and created a ticket. Enrichment results:
+  - `https://169.254.169.254`: `url_not_allowed`.
+  - `https://evil.example`: `url_not_allowed`.
+  - `https://sentry.io`: the fetch reached Sentry and got `http_401`.
+  - `http://localhost:9` (development): allowed, failed with `network`.
+  - Server restarted with `SENTRY_ALLOWED_HOSTS=localtest.me` (resolves to 127.0.0.1), base URL `https://localtest.me`: the DNS check returned `url_not_allowed`.
+- Signed ingestion (`generic-ingest.txt`): `npm run send:test-event -- generic minimal --new-event-id` returned 200 `processed`. WEB-13 `occurrence_count` went to 2 (priority high).
+- Board move failure (`board-move-failure/`, headless Edge through `playwright-core`, driver copied as `review-board.mjs`): 4/4 passed. Every Next-Action POST was aborted after 1 s. OPS-5 first showed as a pending (pulsing) card in "En revisión". Then the Spanish toast "No se pudo mover el ticket. Revisa tu conexión y vuelve a intentarlo." appeared, the card returned to "Por hacer" without the pending style, and the DB stayed `todo` (screenshots 01–02). With the route removed, the same card moved normally and the DB updated in 226 ms (03). It was then moved back. Console: the known 404 resource and the aborted request (`net::ERR_FAILED`).
+- MCP (`mcp-smoke.txt`; tokens inserted by SQL and redacted in the output). The full `npm run mcp:smoke` passes the 7 auth and body-limit checks, including the chunked 413. After that, the SDK `connect` fails on the client side with `write ECONNRESET`, twice in a row and also with the pre-fix `next.config.ts`. No change in this round touches `/api/mcp`. A temp copy of the script without only the chunked-body check (deleted afterwards) passed 53/53 checks: tools, reads, ticket and error context, writes with token attribution, cross-org `not_found`, and error results. The ECONNRESET is not explained; it is recorded here as an open item.
+
+Deviations and residuals:
+- DNS rebinding: the private-IP check resolves the host before `fetch`, and `fetch` resolves it again. Pinning the address would need a custom undici dispatcher. The host allow-list is the main control.
+- The 5,000-row cap of `set_column_ranks` and full-column rebalances in large done columns were not changed (finding #3, second part).
+- Local DB side effects were cleared by the final `db reset`.

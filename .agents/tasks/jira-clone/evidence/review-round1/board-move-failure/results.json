@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "name": "rejected move: OPS-5 todo -> in_review shows the optimistic pending card first",
+      "ok": true,
+      "detail": "pending card visible in in_review after 35 ms"
+    },
+    {
+      "name": "rejected move: error toast in Spanish, card back in its column, pending cleared",
+      "ok": true,
+      "detail": "toast \"No se pudo mover el ticket. Revisa tu conexión y vuelve a intentarlo.\"; OPS-5 back in todo; DB still todo; aborted actions: 1"
+    },
+    {
+      "name": "after the failure the same card moves normally (not stuck)",
+      "ok": true,
+      "detail": "DB in_review after 226 ms; card settled in in_review"
+    },
+    {
+      "name": "restore: move the card back",
+      "ok": true,
+      "detail": "DB back to todo"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: net::ERR_FAILED"
+  ]
+}

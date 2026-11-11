@@ -1,0 +1,41 @@
+﻿# Sentry enrichment SSRF guard, live (npm run dev, NODE_ENV=development, SENTRY_ALLOWED_HOSTS unset). Demo Sentry integration 30..01, fake api_token set; the base URL is written straight into integrations.config to bypass the form validation.
+
+> sentryBaseUrl=https://169.254.169.254 ; send:test-event sentry issue_ssrf_metadata-ip.json
+sentry/<tmp>\issue_ssrf_metadata-ip.json -> 200 {"status":"processed","deliveryId":"54747932-b902-49bc-aabc-b43c5de75360"} (x-request-id: e6a4c8ed-41ba-44c9-813e-3397b6d38243)
+  key   |               title                | enrichment_status | enrichment_error 
+--------+------------------------------------+-------------------+------------------
+ OPS-14 | RangeError: ssrf probe metadata-ip | failed            | url_not_allowed
+(1 row)
+
+
+> sentryBaseUrl=https://sentry.io ; send:test-event sentry issue_ssrf_sentry-io.json
+sentry/<tmp>\issue_ssrf_sentry-io.json -> 200 {"status":"processed","deliveryId":"30a4b6d1-5274-4df6-8b71-8176c9c616e2"} (x-request-id: baa92b04-5af5-4cc2-8297-3761e5826496)
+  key   |              title               | enrichment_status | enrichment_error 
+--------+----------------------------------+-------------------+------------------
+ OPS-15 | RangeError: ssrf probe sentry-io | failed            | http_401
+(1 row)
+
+
+> sentryBaseUrl=http://localhost:9 ; send:test-event sentry issue_ssrf_localhost-dev.json
+sentry/<tmp>\issue_ssrf_localhost-dev.json -> 200 {"status":"processed","deliveryId":"a371e8e3-eb53-4d09-b045-bdddefcf76f0"} (x-request-id: 198995f3-f2a5-48fe-8d3a-ef53da52002f)
+  key   |                title                 | enrichment_status | enrichment_error 
+--------+--------------------------------------+-------------------+------------------
+ OPS-16 | RangeError: ssrf probe localhost-dev | failed            | network
+(1 row)
+
+
+> sentryBaseUrl=https://evil.example ; send:test-event sentry issue_ssrf_other-host.json
+sentry/<tmp>\issue_ssrf_other-host.json -> 200 {"status":"processed","deliveryId":"b140f02a-dcf4-40a2-9b11-47aea56d1157"} (x-request-id: 02091e64-7d06-4049-b577-42f4a5173c20)
+  key   |               title               | enrichment_status | enrichment_error 
+--------+-----------------------------------+-------------------+------------------
+ OPS-17 | RangeError: ssrf probe other-host | failed            | url_not_allowed
+(1 row)
+
+
+> Server restarted with SENTRY_ALLOWED_HOSTS=localtest.me (an allow-listed host whose A record is 127.0.0.1); sentryBaseUrl=https://localtest.me ; send:test-event sentry issue_ssrf_private.json
+sentry/<tmp>\issue_ssrf_private.json -> 200 {"status":"processed","deliveryId":"5871dc7f-82ed-4914-9a54-274a76a839b0"} (x-request-id: 84771f21-de32-4945-94c9-922941aa49a0)
+  key   |                     title                      | enrichment_status | enrichment_error 
+--------+------------------------------------------------+-------------------+------------------
+ OPS-18 | RangeError: ssrf probe allowed-host-private-ip | failed            | url_not_allowed
+(1 row)
+

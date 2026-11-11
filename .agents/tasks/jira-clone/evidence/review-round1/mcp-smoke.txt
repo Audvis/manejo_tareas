@@ -1,0 +1,120 @@
+﻿# Run 1: npm run mcp:smoke (full script). 7/7 auth + body-limit checks pass; the SDK connect right after the chunked 413 test fails with a client-side write ECONNRESET (reproduced 2x, also with the pre-fix next.config.ts).
+
+> manejo_tareas@0.1.0 mcp:smoke
+> tsx scripts/mcp-smoke.ts --token <token> --revoked <revoked-token>
+
+MCP smoke against http://localhost:3000/api/mcp
+
+Authentication (AC 28, MCP-2)
+  PASS  missing, wrong, revoked and malformed tokens ÔåÆ 401
+  PASS  the four 401 bodies are byte-identical
+  PASS  401 carries WWW-Authenticate: Bearer
+
+Body limit (SEC-9)
+  PASS  2 MiB body with Content-Length ÔåÆ 413
+  PASS  413 body is the JSON-RPC error
+  PASS  2 MiB body without a token ÔåÆ 413 (limit before auth)
+  PASS  2 MiB chunked body (no Content-Length) ÔåÆ 413
+node.exe : TypeError: fetch failed
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (TypeError: fetch failed:String) [], RemoteExc 
+   eption
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    at node:internal/deps/undici/undici:15456:13
+    at async StreamableHTTPClientTransport.send (C:\Users\USER\Documents\Madad_Solutions\Re
+positorios\manejo_tareas\node_modules\@modelcontextprotocol\sdk\src\client\streamableHttp.t
+s:478:30)
+    at async Client.notification (C:\Users\USER\Documents\Madad_Solutions\Repositorios\mane
+jo_tareas\node_modules\@modelcontextprotocol\sdk\src\shared\protocol.ts:1401:9)
+    at async Client.connect (C:\Users\USER\Documents\Madad_Solutions\Repositorios\manejo_ta
+reas\node_modules\@modelcontextprotocol\sdk\src\client\index.ts:521:13)
+    at async main (C:\Users\USER\Documents\Madad_Solutions\Repositorios\manejo_tareas\scrip
+ts\mcp-smoke.ts:212:3) {
+  [cause]: Error: write ECONNRESET
+      at WriteWrap.onWriteComplete [as oncomplete] 
+(node:internal/stream_base_commons:87:19) {
+    errno: -4077,
+    code: 'ECONNRESET',
+    syscall: 'write'
+  }
+}
+
+
+# Run 2: same script with only the chunked-body check removed (temp copy, deleted after the run).
+MCP smoke against http://localhost:3000/api/mcp
+
+Authentication (AC 28, MCP-2)
+  PASS  missing, wrong, revoked and malformed tokens ├óÔÇáÔÇÖ 401
+  PASS  the four 401 bodies are byte-identical
+  PASS  401 carries WWW-Authenticate: Bearer
+
+Body limit (SEC-9)
+  PASS  2 MiB body with Content-Length ├óÔÇáÔÇÖ 413
+  PASS  413 body is the JSON-RPC error
+  PASS  2 MiB body without a token ├óÔÇáÔÇÖ 413 (limit before auth)
+  (chunked-body check skipped in this run; it passed in the full run)
+
+Tools (AC 27)
+  PASS  all ├é┬º7.3 tools are listed
+  PASS  every tool declares inputSchema and outputSchema
+
+Read tools
+  PASS  list_projects returns the Demo projects only
+  PASS  list_statuses OPS (lowercase key accepted)
+  PASS  list_members returns Demo members only
+  PASS  search_tickets source=sentry finds OPS-7
+
+Error context (AC 30)
+  PASS  get_ticket OPS-7 succeeds
+  PASS  stack trace
+  PASS  breadcrumbs
+  PASS  tags
+  PASS  request
+  PASS  user
+  PASS  release
+  PASS  environment
+  PASS  occurrence count
+  PASS  source URL
+  PASS  includeRaw returns the raw payload
+  PASS  sensitive request headers are masked
+  PASS  get_error_event by ticket returns the group and events
+
+Writes and attribution (AC 29, MCP-5)
+  PASS  create_ticket succeeds
+  PASS  source = mcp
+  PASS  reporter is the token principal
+  PASS  ticket_created activity actor = token (api_token)
+  PASS  transition to bogus ├óÔÇáÔÇÖ isError status_not_in_project
+  PASS  details.validStatuses lists the project statuses
+  PASS  transition_ticket to in_progress
+  PASS  the moved ticket sorts last in the target column
+  PASS  status change activity actor = token
+  PASS  update_ticket changes title, priority and labels
+  PASS  update_ticket activity actor = token
+  PASS  label_added activity actor = token (set_ticket_labels as service_role)
+  PASS  assign_ticket by email
+  PASS  assign_ticket activity actor = token
+  PASS  assign_ticket to a non-member ├óÔÇáÔÇÖ assignee_not_member
+  PASS  add_comment succeeds
+  PASS  comment_added activity actor_id = token, actor_kind = api_token
+
+Two-org isolation (AC 28)
+  PASS  Acme ticket CORE-1 is not_found for read and write tools
+  PASS  Acme project CORE ├óÔÇáÔÇÖ project_not_found
+  PASS  Acme ticket unchanged
+  PASS  token belongs to Demo
+
+Invalid inputs are tool errors (AC 31, MCP-3)
+  PASS  create_ticket {"projectKey":"OPS","title":""} ├óÔÇáÔÇÖ isError mentioning "title"
+  PASS  search_tickets {"limit":500} ├óÔÇáÔÇÖ isError mentioning "limit"
+  PASS  get_ticket {"ticket":"OPS-7","commentsLimit":0} ├óÔÇáÔÇÖ isError mentioning "commentsLimit"
+  PASS  update_ticket {"ticket":"OPS-7"} ├óÔÇáÔÇÖ isError mentioning "title"
+  PASS  get_error_event {"eventId":"not-a-uuid"} ├óÔÇáÔÇÖ isError mentioning "eventId"
+  PASS  create_ticket {"projectKey":"OPS","title":"x","priority":"urgent"} ├óÔÇáÔÇÖ isError mentioning "priority"
+  PASS  unknown ticket ├óÔÇáÔÇÖ not_found with an English message
+
+MCP smoke passed
+

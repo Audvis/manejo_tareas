@@ -1,0 +1,7 @@
+﻿# ORG_CREATION_ENABLED=false: dev server restarted with the env var set; startup log: app_settings.synced; private.app_settings -> org_creation_enabled|false
+> POST /rest/v1/rpc/create_organization as ana@demo.local (anon key + user JWT), body {p_name: 'Bypass', p_slug: 'bypass-org'}
+{"code":"P0001","details":null,"hint":null,"message":"org_creation_disabled"} [HTTP 400]
+> POST /rest/v1/rpc/sync_app_settings as ana (try to reopen it)
+{"code":"42501","details":null,"hint":null,"message":"permission denied for function sync_app_settings"} [HTTP 403]
+orgs with slug bypass-org: 0
+app_settings: org_creation_enabled=false
