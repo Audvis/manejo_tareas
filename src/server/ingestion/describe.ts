@@ -18,6 +18,20 @@ function cell(value: string): string {
   return value.replace(/[\\`*_[\]<>!|~]/g, "\\$&").replace(/\r?\n/g, " ");
 }
 
+// Raw payload values (environment, release, service) go in an inline code
+// span, so GFM autolink literals (https://…, www.…, a@b.c) stay inert text.
+// `|` is still escaped because GFM splits table cells before code spans.
+function codeCell(value: string): string {
+  const text = value.replace(/\r?\n/g, " ").replace(/\|/g, "\\|");
+  const longest = Math.max(
+    0,
+    ...Array.from(text.matchAll(/`+/g), (m) => m[0].length),
+  );
+  const ticks = "`".repeat(longest + 1);
+  const pad = /^`|`$/.test(text) ? " " : "";
+  return `${ticks}${pad}${text}${pad}${ticks}`;
+}
+
 function fence(text: string): string {
   const longest = Math.max(
     2,
@@ -43,25 +57,28 @@ export function describeTicket(
   const sourceName = tAll(`tickets.source.${event.source}`);
   const none = t("none");
   const firstSeen = event.firstSeenCandidate ?? event.occurredAt;
+  const payload = (value: string | undefined) =>
+    value ? codeCell(value) : cell(none);
+  // Values are already rendered as Markdown cell content.
   const rows: [string, string][] = [
-    [t("fields.source"), sourceName],
-    [t("fields.integration"), integration.name],
-    [t("fields.level"), tAll(`errorsPanel.level.${event.level}`)],
-    [t("fields.environment"), event.environment ?? none],
-    [t("fields.release"), event.release ?? none],
-    [t("fields.service"), event.service ?? none],
-    [t("fields.firstSeen"), firstSeen.toISOString()],
-    [t("fields.occurrences"), String(count)],
+    [t("fields.source"), cell(sourceName)],
+    [t("fields.integration"), cell(integration.name)],
+    [t("fields.level"), cell(tAll(`errorsPanel.level.${event.level}`))],
+    [t("fields.environment"), payload(event.environment)],
+    [t("fields.release"), payload(event.release)],
+    [t("fields.service"), payload(event.service)],
+    [t("fields.firstSeen"), cell(firstSeen.toISOString())],
+    [t("fields.occurrences"), cell(String(count))],
   ];
   if (event.errorType)
-    rows.splice(1, 0, [t("fields.errorType"), event.errorType]);
+    rows.splice(1, 0, [t("fields.errorType"), cell(event.errorType)]);
 
   const parts = [
     t("summary", { source: sourceName, integration: integration.name }),
     "",
     `| ${t("fields.field")} | ${t("fields.value")} |`,
     "|---|---|",
-    ...rows.map(([k, v]) => `| ${cell(k)} | ${cell(v)} |`),
+    ...rows.map(([k, v]) => `| ${cell(k)} | ${v} |`),
     "",
     `### ${t("message")}`,
     "",
