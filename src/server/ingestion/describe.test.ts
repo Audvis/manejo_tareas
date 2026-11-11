@@ -25,7 +25,7 @@ function event(overrides: Partial<NormalizedError>): NormalizedError {
   };
 }
 
-const integration = { name: "Webhook", type: "generic" } as const;
+const integration = { name: "Webhook", type: "generic_webhook" } as const;
 
 function render(e: NormalizedError): string {
   const md = describeTicket(e, integration, "en", 1);
