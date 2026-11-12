@@ -1,0 +1,114 @@
+
+=== npm run format:check ===
+
+> manejo_tareas@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+exit 0
+=== npm run lint ===
+
+> manejo_tareas@0.1.0 lint
+> eslint .
+
+
+exit 0
+=== npm run typecheck ===
+
+> manejo_tareas@0.1.0 typecheck
+> tsc --noEmit && tsc -p aws/log-forwarder --noEmit
+
+
+exit 0
+=== npm run test ===
+
+> manejo_tareas@0.1.0 test
+> vitest run --passWithNoTests
+
+node.exe : [33m(!) Your Vite config uses features that are unsupported by `configLoader: 
+'native'`, which is planned to become the default in a future major version of Vite:
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m(!) Your V...ersion of Vite::String) [], 
+    RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension 
+or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.0 C:/Users/USER/Documents/Madad_Solutions/Repositorios/manejo_tareas
+
+
+ Test Files  19 passed (19)
+      Tests  215 passed (215)
+   Start at  15:24:04
+   Duration  1.37s (import 55%, transform 29%, tests 12%, worker 4%)
+
+
+exit 0
+=== npm run build ===
+
+> manejo_tareas@0.1.0 build
+> next build
+
+Ôû¦ Next.js 16.4.5 (Turbopack)
+- Environments: .env.local
+Ô£ô Running next.config.ts took 359ms
+
+  Creating an optimized production build ...
+Ô£ô Compiled successfully in 3.7s
+  Running TypeScript ...
+  Finished TypeScript in 2.6s ...
+  Collecting page data using 19 workers ...
+  Generating static pages using 19 workers (0/4) ...
+  Generating static pages using 19 workers (1/4) 
+  Generating static pages using 19 workers (2/4) 
+  Generating static pages using 19 workers (3/4) 
+Ô£ô Generating static pages using 19 workers (4/4) in 450ms
+  Finalizing page optimization ...
+
+Route (app)
+Ôöî Ôùï /_not-found
+Ôö£ ãÆ /[locale]
+Ôö£ ãÆ /[locale]/[...rest]
+Ôö£ ãÆ /[locale]/[orgSlug]
+Ôö£ ãÆ /[locale]/[orgSlug]/browse/[ticketKey]
+Ôö£ ãÆ /[locale]/[orgSlug]/issues
+Ôö£ ãÆ /[locale]/[orgSlug]/projects
+Ôö£ ãÆ /[locale]/[orgSlug]/projects/[projectKey]/board
+Ôö£ ãÆ /[locale]/[orgSlug]/projects/[projectKey]/list
+Ôö£ ãÆ /[locale]/[orgSlug]/projects/[projectKey]/settings
+Ôö£ ãÆ /[locale]/[orgSlug]/settings
+Ôö£ ãÆ /[locale]/[orgSlug]/settings/general
+Ôö£ ãÆ /[locale]/[orgSlug]/settings/integrations
+Ôö£ ãÆ /[locale]/[orgSlug]/settings/integrations/[integrationId]
+Ôö£ ãÆ /[locale]/[orgSlug]/settings/members
+Ôö£ ãÆ /[locale]/[orgSlug]/settings/tokens
+Ôö£ ãÆ /[locale]/account
+Ôö£ ãÆ /[locale]/forgot-password
+Ôö£ ãÆ /[locale]/invite/[token]
+Ôö£ ãÆ /[locale]/login
+Ôö£ ãÆ /[locale]/onboarding
+Ôö£ ãÆ /[locale]/reset-password
+Ôö£ ãÆ /[locale]/signup
+Ôö£ ãÆ /api/cron/process-pending
+Ôö£ ãÆ /api/mcp
+Ôö£ ãÆ /api/webhooks/aws-logs/[integrationId]
+Ôö£ ãÆ /api/webhooks/aws-sns/[integrationId]
+Ôö£ ãÆ /api/webhooks/generic/[integrationId]
+Ôö£ ãÆ /api/webhooks/sentry/[integrationId]
+Ôö£ ãÆ /auth/callback
+Ôöö ãÆ /auth/confirm
+
+
+ãÆ Proxy (Middleware)
+
+Ôùï  (Static)   prerendered as static content
+ãÆ  (Dynamic)  server-rendered on demand
+
+
+exit 0
