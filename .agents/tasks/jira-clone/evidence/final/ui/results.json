@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "name": "first visit renders Spanish login",
+      "ok": true,
+      "detail": "http://localhost:3000/es/login"
+    },
+    {
+      "name": "protected URL redirects to login and returns after sign-in (owner@demo.local)",
+      "ok": true,
+      "detail": "http://localhost:3000/es/demo/projects/OPS/board"
+    },
+    {
+      "name": "board renders the four status columns and seed cards (ES)",
+      "ok": true,
+      "detail": "12 OPS card keys visible"
+    },
+    {
+      "name": "list with filters from URL matches SQL (type=bug&priority=high,highest)",
+      "ok": true,
+      "detail": "rows OPS-11,OPS-2,OPS-7,OPS-8"
+    },
+    {
+      "name": "ticket detail OPS-7 shows fields and error context (ES)",
+      "ok": true,
+      "detail": "error context panel visible, Authorization/Cookie masked"
+    },
+    {
+      "name": "settings/general renders (ES)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings/members renders (ES)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings/tokens renders (ES)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings/integrations renders (ES)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ES→EN switcher on the board keeps the path and translates the UI",
+      "ok": true,
+      "detail": "http://localhost:3000/en/demo/projects/OPS/board"
+    },
+    {
+      "name": "EN persists across reload and on / (cookie + profile)",
+      "ok": true,
+      "detail": "profile locale=en"
+    },
+    {
+      "name": "list, detail and settings render in English",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "EN→ES switch back",
+      "ok": true,
+      "detail": "profile locale=es"
+    }
+  ],
+  "consoleErrors": [
+    "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh",
+    "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh",
+    "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template).",
+    "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh",
+    "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh",
+    "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template)."
+  ]
+}
