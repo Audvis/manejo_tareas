@@ -1,0 +1,12 @@
+[
+  {
+    "name": "webhook (CloudWatch Logs python_traceback): OPS-21 appears on the open board without reload",
+    "ok": true,
+    "detail": "2623 ms after the trigger started (includes the CLI run); logs/python_traceback -> 200 {\"status\":\"processed\",\"deliveryId\":\"bdf33133-d337-42c8-a4e1-c1e448821354\"} (x-request-id: 7dd764a1-7e38-4c12-bfbf-4806cc5d556a)"
+  },
+  {
+    "name": "MCP create_ticket: OPS-22 appears on the open board without reload",
+    "ok": true,
+    "detail": "2719 ms after the trigger started (includes the CLI run); add_comment OPS-22: isError=false {\"comment\":{\"id\":\"67540262-d915-4e0b-9b60-fea5731cf481\",\"createdAt\":\"2026-11-12T18:29:17.180158+00:00\"}}"
+  }
+]
