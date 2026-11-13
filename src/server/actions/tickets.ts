@@ -188,9 +188,44 @@ export const getRawPayload = withAction(
 
 const ATTACHMENTS_BUCKET = "attachments";
 
+/** Removes the storage prefix <org>/<ticket>/; failures are only logged. */
+async function removeTicketFiles(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  orgId: string,
+  ticketId: string,
+): Promise<void> {
+  const prefix = `${orgId}/${ticketId}`;
+  const { data: files, error: listError } = await supabase.storage
+    .from(ATTACHMENTS_BUCKET)
+    .list(prefix, { limit: 1000 });
+  if (listError) {
+    log.warn("tickets.delete.storage_list_failed", {
+      orgId,
+      prefix,
+      outcome: listError.name,
+    });
+    return;
+  }
+  if (!files || files.length === 0) return;
+  const { error: removeError } = await supabase.storage
+    .from(ATTACHMENTS_BUCKET)
+    .remove(files.map((f) => `${prefix}/${f.name}`));
+  if (removeError) {
+    log.warn("tickets.delete.storage_remove_failed", {
+      orgId,
+      prefix,
+      outcome: removeError.name,
+    });
+  }
+}
+
 /**
- * Admin only (TKT-10): removes the storage prefix <org>/<ticket>/ first, and
- * those of its subtasks, which the DB deletes with it (delete_subtasks).
+ * Admin only (TKT-10): deletes the ticket (the DB deletes its subtasks with
+ * it, delete_subtasks), then removes the storage prefixes <org>/<ticket>/ of
+ * the ticket and those subtasks in parallel. A failed delete leaves the files
+ * alone. Orphan window: a subtask created between the subtask lookup and the
+ * delete is deleted by the trigger, but its files (if any were uploaded in
+ * that window) stay in storage; cleanup failures are logged, not retried.
  */
 export const deleteTicket = withAction(
   "deleteTicket",
@@ -207,35 +242,6 @@ export const deleteTicket = withAction(
       .eq("type", "subtask");
     if (subtasksError) throw toAppError(subtasksError);
 
-    for (const ticketId of [
-      input.ticketId,
-      ...(subtasks ?? []).map((s) => s.id),
-    ]) {
-      const prefix = `${input.orgId}/${ticketId}`;
-      const { data: files, error: listError } = await supabase.storage
-        .from(ATTACHMENTS_BUCKET)
-        .list(prefix, { limit: 1000 });
-      if (listError) {
-        log.warn("tickets.delete.storage_list_failed", {
-          orgId: input.orgId,
-          prefix,
-          outcome: listError.name,
-        });
-      } else if (files && files.length > 0) {
-        const paths = files.map((f) => `${prefix}/${f.name}`);
-        const { error: removeError } = await supabase.storage
-          .from(ATTACHMENTS_BUCKET)
-          .remove(paths);
-        if (removeError) {
-          log.warn("tickets.delete.storage_remove_failed", {
-            orgId: input.orgId,
-            prefix,
-            outcome: removeError.name,
-          });
-        }
-      }
-    }
-
     const { data, error } = await supabase
       .from("tickets")
       .delete()
@@ -244,6 +250,12 @@ export const deleteTicket = withAction(
       .select("id");
     if (error) throw toAppError(error);
     if (!data || data.length === 0) throw new AppError("forbidden");
+
+    await Promise.all(
+      [input.ticketId, ...(subtasks ?? []).map((s) => s.id)].map((ticketId) =>
+        removeTicketFiles(supabase, input.orgId, ticketId),
+      ),
+    );
     return { deleted: true };
   },
 );
