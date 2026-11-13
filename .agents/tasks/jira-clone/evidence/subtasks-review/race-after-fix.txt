@@ -1,0 +1,7 @@
+PASS subtask insert, then parent story -> epic: session 2 wait=Lock, result=has_subtasks (expected has_subtasks), invalid rows=0
+PASS parent story -> epic, then subtask insert: session 2 wait=Lock, result=invalid_subtask_parent (expected invalid_subtask_parent), invalid rows=0
+PASS subtask re-parent, then new parent task -> epic: session 2 wait=Lock, result=has_subtasks (expected has_subtasks), invalid rows=0
+PASS parent task -> epic, then subtask re-parent: session 2 wait=Lock, result=invalid_subtask_parent (expected invalid_subtask_parent), invalid rows=0
+PASS story insert under epic, then epic -> task: session 2 wait=Lock, result=epic_has_children (expected epic_has_children), invalid rows=0
+PASS epic -> task, then story insert under it: session 2 wait=Lock, result=invalid_parent (expected invalid_parent), invalid rows=0
+PASS: 6/6 scenarios

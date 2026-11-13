@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(32);
 
 create function pg_temp.as_user(p_user uuid, p_email text) returns void
 language plpgsql as $$
@@ -188,8 +188,23 @@ select is(
   (select parent_id from public.tickets where id = '50000000-0000-4000-8000-000000000014'),
   null, 'epic children are kept with no parent');
 
--- Org cascade with subtasks (Acme: CORE 20..04, CORE-1 task 50..25).
+-- Project cascade with subtasks (review fix #9): OPS still has 'Sub de una
+-- tarea' under OPS-9, plus one more inserted here.
 select pg_temp.as_postgres();
+insert into public.tickets (organization_id, project_id, type, title, parent_id, rank, reporter_id, last_actor_id)
+values ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'subtask',
+        'OPS cascade subtask', '50000000-0000-4000-8000-000000000009', 'zz',
+        '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001');
+-- Integrations block a project delete (FK without cascade); drop OPS's first.
+delete from public.integrations where project_id = '20000000-0000-4000-8000-000000000001';
+select lives_ok($$
+  delete from public.projects where id = '20000000-0000-4000-8000-000000000001'
+$$, 'deleting a project with subtasks cascades cleanly');
+select is(
+  (select count(*)::int from public.tickets where project_id = '20000000-0000-4000-8000-000000000001'),
+  0, 'the project cascade removed its tickets and subtasks');
+
+-- Org cascade with subtasks (Acme: CORE 20..04, CORE-1 task 50..25).
 insert into public.tickets (organization_id, project_id, type, title, parent_id, rank, reporter_id, last_actor_id)
 values ('10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000004', 'subtask',
         'Acme subtask', '50000000-0000-4000-8000-000000000025', 'zz',

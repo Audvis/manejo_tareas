@@ -1,0 +1,8 @@
+FAIL subtask insert, then parent story -> epic: session 2 wait=Client, result=committed (expected has_subtasks), invalid rows=1
+FAIL parent story -> epic, then subtask insert: session 2 wait=Client, result=committed (expected invalid_subtask_parent), invalid rows=1
+FAIL subtask re-parent, then new parent task -> epic: session 2 wait=Client, result=committed (expected has_subtasks), invalid rows=1
+FAIL parent task -> epic, then subtask re-parent: session 2 wait=Client, result=committed (expected invalid_subtask_parent), invalid rows=1
+FAIL story insert under epic, then epic -> task: session 2 wait=Client, result=committed (expected epic_has_children), invalid rows=1
+FAIL epic -> task, then story insert under it: session 2 wait=Client, result=committed (expected invalid_parent), invalid rows=1
+node.exe : FAIL: 6/6 scenarios
+    + CategoryInfo          : NotSpecified: (FAIL: 6/6 scenarios:String) [], RemoteExcepti 
