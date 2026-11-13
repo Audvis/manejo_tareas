@@ -235,11 +235,6 @@ export const listParentOptions = cache(
   },
 );
 
-/** Escapes a value for a PostgREST `or()` filter. */
-function quote(value: string): string {
-  return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
-}
-
 /**
  * Server-side search for the subtask parent picker: bug/task/story tickets
  * of the project whose key or text matches `q` (any age), newest first.
@@ -256,27 +251,32 @@ export async function searchSubtaskParents(input: {
   const key = TICKET_KEY_REGEX.test(upper) ? upper : null;
   if (!tsquery && !key) return [];
   const supabase = await createClient();
-  let query = supabase
-    .from("tickets")
-    .select("id, key, title, type")
-    .eq("organization_id", input.orgId)
-    .eq("project_id", input.projectId)
-    .in("type", [...SUBTASK_PARENT_TYPES]);
-  if (input.exceptId) query = query.neq("id", input.exceptId);
-  if (tsquery && key) {
-    query = query.or(
-      `key.eq.${key},search_vector.fts(simple).${quote(tsquery)}`,
-    );
-  } else if (tsquery) {
-    query = query.textSearch("search_vector", tsquery, { config: "simple" });
-  } else if (key) {
-    query = query.eq("key", key);
-  }
-  const { data, error } = await query
-    .order("number", { ascending: false })
-    .limit(input.limit ?? 20);
-  if (error) throw toAppError(error);
-  return data ?? [];
+  const limit = input.limit ?? 20;
+  const base = () => {
+    let q = supabase
+      .from("tickets")
+      .select("id, key, title, type")
+      .eq("organization_id", input.orgId)
+      .eq("project_id", input.projectId)
+      .in("type", [...SUBTASK_PARENT_TYPES]);
+    if (input.exceptId) q = q.neq("id", input.exceptId);
+    return q;
+  };
+  // An exact key goes first: "OPS-3" also prefix-matches OPS-30, OPS-300…
+  const [exact, text] = await Promise.all([
+    key ? base().eq("key", key).maybeSingle() : Promise.resolve(null),
+    tsquery
+      ? base()
+          .textSearch("search_vector", tsquery, { config: "simple" })
+          .order("number", { ascending: false })
+          .limit(limit)
+      : Promise.resolve(null),
+  ]);
+  if (exact?.error) throw toAppError(exact.error);
+  if (text?.error) throw toAppError(text.error);
+  const first = exact?.data ? [exact.data] : [];
+  const rest = (text?.data ?? []).filter((t) => t.id !== exact?.data?.id);
+  return [...first, ...rest].slice(0, limit);
 }
 
 /** Org labels for the label picker. */
