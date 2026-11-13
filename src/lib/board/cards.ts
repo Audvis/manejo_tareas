@@ -113,6 +113,21 @@ export function compareCards(a: TicketCardData, b: TicketCardData): number {
   return 0;
 }
 
+/**
+ * Board state after a realtime INSERT/UPDATE: a subtask is ignored while
+ * subtasks are hidden (`includeSubtasks` false), so it never leaks in.
+ */
+export function upsertCard(
+  prev: Map<string, TicketCardData>,
+  card: TicketCardData,
+  includeSubtasks: boolean,
+): Map<string, TicketCardData> {
+  if (card.type === "subtask" && !includeSubtasks) return prev;
+  const next = new Map(prev);
+  next.set(card.id, card);
+  return next;
+}
+
 export type BoardStatus = {
   id: string;
   key: string;

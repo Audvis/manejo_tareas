@@ -27,6 +27,7 @@ import {
   type BoardColumnData,
   type BoardStatus,
   type TicketCardData,
+  upsertCard,
 } from "@/lib/board/cards";
 import { createClient } from "@/lib/supabase/client";
 import { moveTicket } from "@/server/actions/tickets";
@@ -162,12 +163,7 @@ export function Board({
     has: (id) => cardsRef.current.has(id),
     isPending: (id) => pendingIds.current.has(id),
     upsert: (card) =>
-      setCards((prev) => {
-        if (card.type === "subtask" && !includeSubtasks) return prev;
-        const next = new Map(prev);
-        next.set(card.id, card);
-        return next;
-      }),
+      setCards((prev) => upsertCard(prev, card, includeSubtasks)),
     remove: (id) =>
       setCards((prev) => {
         if (!prev.has(id)) return prev;
