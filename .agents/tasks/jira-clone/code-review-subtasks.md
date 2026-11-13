@@ -115,3 +115,78 @@ All 9 findings are fixed. Evidence: `verification.md`, section "Feature: subtask
 7. **NIT, list toggle vs type filter: fixed** (`8961483`). The toggle derives `checked` from `showSubtasks()` and is disabled when the type filter includes subtask.
 8. **NIT, projects page open count: fixed** (`d31a04c`). `countOpenTickets` excludes subtasks, matching the default board.
 9. **NIT, coverage gaps: closed** (`4815318`, `2be8be4`, `566a1e8`, `08aaf71`). The new tests are a pgTAP project-delete cascade with subtasks, unit tests for the extracted realtime `upsertCard` (a hidden subtask's insert/update leaves the board unchanged), domain tests for done -> done, and the concurrency script. The UI script checks the reorder within Done.
+
+## Round 2: confirmation of the review fixes
+
+Review of `08aaf71^..145b328` (11 fix commits plus the docs commit), 2026-11-13. Evidence judged from `verification.md` ("Feature: subtasks - review fixes") and `evidence/subtasks-review/`; suites not re-run.
+
+All 3 MEDIUM and all 6 NIT findings from round 1 are fixed. The hierarchy race is closed by a new migration that adds `for share` to the parent lookup in `validate_ticket`. The race script fails 6/6 without it and passes 6/6 with it, and session 2 is shown waiting on a lock. The close warning now depends on the previous status category on all three paths. The subtask parent picker searches the server, scoped to the org, the project and bug/task/story, and the detail always offers the current parent. One new NIT: a failed parent search shows "No results" instead of an error.
+
+Watch for: a failed `searchParentOptions` call looks the same as an empty result in the picker (confirmed, minor).
+
+Findings: 0 HIGH, 0 MEDIUM, 1 NIT (JSON verdict APPROVED).
+
+**Verdict**: APPROVED
+
+### High-level view (round 2)
+
+`20261030001400_hierarchy_locks.sql` is a new file. No applied migration was edited (the diff's only migration entry is an `A`). Its `validate_ticket` body matches 20261030001300 except for two changes. The parent lookup takes `for share`. The `epic_has_children` and `has_subtasks` checks are merged into one children query that is equivalent to the old pair, because `subtask_type_change` already rejects any type change to or from subtask. The type-change path needs no lock of its own, since Postgres locks the updated row before the BEFORE trigger runs. `for share` conflicts with that `NO KEY UPDATE` lock, so each ordering of the race now serializes. The trigger statements run under READ COMMITTED, so each one sees the other session's commit.
+
+The race test is meaningful. It uses two real psql sessions, and it requires `wait_event_type = 'Lock'` for session 2 plus the expected error code and zero invalid rows. Before the fix, all 6 scenarios report `wait=Client`, `committed` and one invalid row. After it, all 6 report `wait=Lock` and the expected rule. That covers insert, re-parent and epic/child, each in both orders.
+
+The lock adds no deadlock cycle in the app's write paths. A child write holds only the shared lock on its parent and its own row, and nothing in `create_ticket`, `update_ticket` or the activity triggers then updates the parent in the same transaction. Two child inserts under the same parent share the lock without blocking each other. A delete of the parent waits on the child and then removes it through `delete_subtasks`. A delete that commits first makes the child's lookup fail with `invalid_subtask_parent`. Ingestion creates parentless bugs, so it never takes the shared lock. The remaining cost is that a parent's own update (title, move, rank rebalance) briefly waits behind an in-flight child insert.
+
+`closesTicket(previous, next)` is used by `closeWarning`. The board drag and the detail Status field get `previous` from `resolveMoveTarget` (which now selects `status_category`), and MCP gets it from `resolveTicket`'s new `status_category` column. The UI evidence shows one toast on a close, none on a reorder within Hecho, none on reopen, and one on re-close. The MCP evidence shows the same for todo->done, done->done, done->in_progress and in_progress->done. The count failure now logs `tickets.close_warning.count_failed` and returns 0, so a committed move is never reported as failed.
+
+`searchSubtaskParents` filters on `organization_id`, `project_id` and `type in (bug, task, story)`, and RLS scopes the read for the calling user. Input is limited to 1-100 characters by `searchParentsSchema`. It reaches the DB only as an exact `eq("key", …)` after `TICKET_KEY_REGEX`, or as a tsquery from `toPrefixTsQuery`, which keeps only `[a-z0-9]` words. That path has no `ilike` and no hand-built filter string, so neither wildcards nor PostgREST filter injection apply. An exact key ranks first, then up to 20 full-text matches, newest first. `listParentOptions` adds the current parent when it falls outside the newest 200/300, and the UI evidence confirms this with 324 newer tickets.
+
+The NITs are fixed as described in the Responses: the separate delete text, storage cleanup after the delete in parallel (the storage delete and select policies depend only on the path's org, so cleanup after the row is gone still works), the toggle derived from `showSubtasks()` and locked under `type=subtask`, the open count excluding subtasks, and the new pgTAP, unit, script and UI coverage.
+
+<details>
+<summary>Issues (1)</summary>
+
+1. **NIT: Parent search failure shown as "No results"** (`src/components/tickets/ParentPicker.tsx`, `useParentSearch`: `result.ok ? result.data : []`). A server error during the search renders "Sin resultados / No results", which reads as "no such parent". Show an error string (or a toast) when `result.ok` is false.
+
+</details>
+
+<details>
+<summary>Details (round 2)</summary>
+
+#### Lock placement in `validate_ticket`
+
+```
+child write (INSERT / parent_id change)      parent type change (UPDATE P)
+  select … from tickets where id = P           row lock P (NO KEY UPDATE) taken
+    for share   <── conflicts ──>              before the BEFORE trigger runs
+  check P.type                                 exists(children of P)?  fresh snapshot
+```
+
+If the child goes first, the parent UPDATE waits, and its `exists` query sees the committed child: `has_subtasks` / `epic_has_children`. If the type change goes first, the child's `for share` waits and returns the committed epic (or task) version: `invalid_subtask_parent` / `invalid_parent`. The lookup only runs when `parent_id` is set or changed, so ordinary updates of a child do not lock its parent. The guarantee relies on READ COMMITTED, as the migration states. A REPEATABLE READ caller would get a serialization error instead of the rule's error code. No app path uses REPEATABLE READ.
+
+#### Close warning inputs
+
+`previousCategory` is read in a separate statement before `move_ticket`. Two concurrent moves of the same open ticket into Done could therefore both warn. The window is tiny, and the cost is a duplicate toast, so it is not counted as a finding.
+
+#### Test coverage (round 2)
+
+The round 1 gaps are covered by the race script, the pgTAP project cascade, `cards.test.ts` for the realtime gate, the done->done domain tests, and the UI reorder-within-Done check. Not tested: a failing parent search (the NIT above), and a REPEATABLE READ caller of the hierarchy checks (no such caller exists).
+
+</details>
+
+<details>
+<summary>File map (round 2)</summary>
+
+- `supabase/migrations/20261030001400_hierarchy_locks.sql`: new `validate_ticket` with `for share` on the parent lookup and the merged children check.
+- `scripts/hierarchy-race-check.ts`, `package.json`: two-session race script (`check:hierarchy-race`).
+- `supabase/tests/006_subtasks.test.sql`: project-delete cascade with subtasks.
+- `src/lib/domain/subtasks.ts` (+ test), `src/server/services/tickets.ts`, `src/server/actions/tickets.ts`, `src/server/mcp/refs.ts`, `src/server/mcp/tools/transition_ticket.ts`: `closesTicket`, previous category, count failure logged, `searchParentOptions`, storage cleanup after the delete.
+- `src/server/queries/tickets.ts`, `src/server/queries/ticket-detail.ts`, `src/lib/domain/schemas.ts`: `searchSubtaskParents`, current parent always offered, search schema.
+- `src/components/tickets/{ParentPicker,TicketFields,TicketDetail,CreateTicketDialog,ShowSubtasksToggle}.tsx`: server search, delete text by type, toggle state.
+- `src/lib/board/cards.ts` (+ test), `src/components/board/Board.tsx`: extracted `upsertCard`.
+- `src/server/queries/projects.ts`: open count without subtasks.
+- `messages/{en,es}.json`: `tickets.delete.descriptionWithSubtasks`.
+- `.agents/tasks/jira-clone/verification.md`, `evidence/subtasks-review/*`: evidence.
+
+Full diff: `git -C c:\Users\USER\Documents\Madad_Solutions\Repositorios\manejo_tareas diff 08aaf71^..145b328`
+
+</details>
