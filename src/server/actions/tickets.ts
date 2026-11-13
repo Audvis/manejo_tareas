@@ -75,7 +75,7 @@ export const moveTicket = withAction(
     await requireActionUser();
     const supabase = await createClient();
     const ctx = userCtx(input.orgId);
-    const { projectId, statusId } = await resolveMoveTarget(
+    const { projectId, statusId, previousCategory } = await resolveMoveTarget(
       supabase,
       ctx,
       input.ticketId,
@@ -95,8 +95,14 @@ export const moveTicket = withAction(
       input.statusKey,
       rank,
     );
-    // Closing a parent with open subtasks is allowed; the UI warns.
-    const openSubtasks = await closeWarning(supabase, ctx, ticket);
+    // Closing a parent with open subtasks is allowed; the UI warns, but only
+    // when this move closed it (not on a reorder within Done).
+    const openSubtasks = await closeWarning(
+      supabase,
+      ctx,
+      ticket,
+      previousCategory,
+    );
     return { rank: ticket.rank, openSubtasks };
   },
 );

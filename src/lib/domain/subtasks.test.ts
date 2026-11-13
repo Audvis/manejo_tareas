@@ -3,6 +3,7 @@ import { createTicketSchema } from "./schemas";
 import {
   canHaveSubtasks,
   childProgress,
+  closesTicket,
   openSubtasksWarning,
   showSubtasks,
   typeChangeAllowed,
@@ -57,10 +58,17 @@ describe("childProgress", () => {
 });
 
 describe("openSubtasksWarning", () => {
-  it("warns only when the ticket lands in a done status with open subtasks", () => {
-    expect(openSubtasksWarning("done", 2)).toBe(2);
-    expect(openSubtasksWarning("done", 0)).toBe(0);
-    expect(openSubtasksWarning("in_progress", 3)).toBe(0);
+  it("warns only when the move closes a ticket with open subtasks", () => {
+    expect(openSubtasksWarning("todo", "done", 2)).toBe(2);
+    expect(openSubtasksWarning("in_progress", "done", 1)).toBe(1);
+    expect(openSubtasksWarning("todo", "done", 0)).toBe(0);
+    expect(openSubtasksWarning("todo", "in_progress", 3)).toBe(0);
+  });
+  it("does not warn on a move within Done or between done statuses", () => {
+    expect(openSubtasksWarning("done", "done", 2)).toBe(0);
+    expect(closesTicket("done", "done")).toBe(false);
+    expect(closesTicket("done", "todo")).toBe(false);
+    expect(closesTicket("todo", "done")).toBe(true);
   });
 });
 

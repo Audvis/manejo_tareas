@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import type { StatusCategory } from "@/lib/domain/enums";
 import { TICKET_KEY_REGEX } from "@/lib/domain/ticket-key";
 import { toAppError } from "@/server/db/errors";
 import { getProjectByKey, type ProjectRow } from "@/server/services/projects";
@@ -34,6 +35,7 @@ export type ResolvedTicket = {
   key: string;
   projectId: string;
   statusKey: string;
+  statusCategory: StatusCategory;
 };
 
 export async function resolveTicket(
@@ -44,7 +46,7 @@ export async function resolveTicket(
   const key = value.toUpperCase();
   let query = ctx.db
     .from("ticket_cards")
-    .select("id, key, project_id, status_key");
+    .select("id, key, project_id, status_key, status_category");
   if (isUuid(value)) query = query.eq("id", value.toLowerCase());
   else if (TICKET_KEY_REGEX.test(key)) query = query.eq("key", key);
   else throw new ToolError("not_found", { ticket: ref });
@@ -56,6 +58,7 @@ export async function resolveTicket(
     key: data.key!,
     projectId: data.project_id!,
     statusKey: data.status_key!,
+    statusCategory: data.status_category!,
   };
 }
 

@@ -28,7 +28,7 @@ export function registerTransitionTicket(server: McpServer): void {
         openSubtasks: z
           .number()
           .describe(
-            "Subtasks still open after moving the ticket to a done status (0 otherwise).",
+            "Subtasks still open when this transition closed the ticket (moved it from a not-done to a done status); 0 otherwise.",
           ),
         warning: z.string().optional(),
       },
@@ -43,7 +43,13 @@ export function registerTransitionTicket(server: McpServer): void {
       }
       // Null rank: bottom of the target column (§4.8).
       const row = await moveTicket(ctx.db, ctx, ref.id, args.status, null);
-      const openSubtasks = await closeWarning(ctx.db, ctx, row);
+      // Warn only when this transition closed the ticket (not done -> done).
+      const openSubtasks = await closeWarning(
+        ctx.db,
+        ctx,
+        row,
+        ref.statusCategory,
+      );
       return {
         ticket: await getSummary(ctx, ref.id),
         from: ref.statusKey,

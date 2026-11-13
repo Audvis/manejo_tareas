@@ -1,13 +1,19 @@
 import "server-only";
 import type {
+  StatusCategory,
   TicketPriority,
   TicketSource,
   TicketType,
 } from "@/lib/domain/enums";
 import type { TicketPatch } from "@/lib/domain/schemas";
-import { canHaveSubtasks, openSubtasksWarning } from "@/lib/domain/subtasks";
+import {
+  canHaveSubtasks,
+  closesTicket,
+  openSubtasksWarning,
+} from "@/lib/domain/subtasks";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { AppError, toAppError } from "@/server/db/errors";
+import { log } from "@/server/log";
 import { nextRank } from "./rank";
 import type { Db, ServiceCtx } from "./types";
 
@@ -208,40 +214,68 @@ export async function countOpenSubtasks(
 }
 
 /**
- * Open subtasks to warn about after a status change (0 unless the ticket is
- * now in a done-category status). Closing a parent is never blocked.
+ * Open subtasks to warn about after a status change: 0 unless the move closed
+ * the ticket (`previousCategory` not done, new category done). Closing a
+ * parent is never blocked. The move has already committed, so a failed count
+ * is logged and reported as 0 instead of failing the move.
  */
 export async function closeWarning(
   db: Db,
   ctx: ServiceCtx,
   ticket: Pick<TicketRow, "id" | "type" | "status_category">,
+  previousCategory: StatusCategory,
 ): Promise<number> {
-  if (ticket.status_category !== "done" || !canHaveSubtasks(ticket.type)) {
+  if (
+    !closesTicket(previousCategory, ticket.status_category) ||
+    !canHaveSubtasks(ticket.type)
+  ) {
     return 0;
   }
-  return openSubtasksWarning(
-    ticket.status_category,
-    await countOpenSubtasks(db, ctx, ticket.id),
-  );
+  try {
+    return openSubtasksWarning(
+      previousCategory,
+      ticket.status_category,
+      await countOpenSubtasks(db, ctx, ticket.id),
+    );
+  } catch (err) {
+    log.error("tickets.close_warning.count_failed", {
+      orgId: ctx.orgId,
+      ticketId: ticket.id,
+      outcome: err instanceof AppError ? err.code : "internal_error",
+      error: err,
+    });
+    return 0;
+  }
 }
 
-/** Drop target of a board move: the ticket's project and the status id. */
+/**
+ * Drop target of a board move: the ticket's project, the status id and the
+ * ticket's current status category (for the close warning).
+ */
 export async function resolveMoveTarget(
   db: Db,
   ctx: ServiceCtx,
   ticketId: string,
   statusKey: string,
-): Promise<{ projectId: string; statusId: string }> {
+): Promise<{
+  projectId: string;
+  statusId: string;
+  previousCategory: StatusCategory;
+}> {
   const { data: ticket, error } = await db
     .from("tickets")
-    .select("project_id")
+    .select("project_id, status_category")
     .eq("organization_id", ctx.orgId)
     .eq("id", ticketId)
     .maybeSingle();
   if (error) throw toAppError(error);
   if (!ticket) throw new AppError("not_found");
   const statusId = await statusIdByKey(db, ticket.project_id, statusKey);
-  return { projectId: ticket.project_id, statusId };
+  return {
+    projectId: ticket.project_id,
+    statusId,
+    previousCategory: ticket.status_category,
+  };
 }
 
 export async function setTicketLabels(

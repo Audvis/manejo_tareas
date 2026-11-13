@@ -42,14 +42,26 @@ export function childProgress(
 }
 
 /**
- * Open subtasks to warn about after a status change: only when the ticket
- * landed in a done-category status. Closing is never blocked.
+ * Whether a status change closes the ticket: it enters a done-category status
+ * from one that is not. Reordering within Done or done -> done does not.
+ */
+export function closesTicket(
+  previous: StatusCategory,
+  next: StatusCategory,
+): boolean {
+  return previous !== "done" && next === "done";
+}
+
+/**
+ * Open subtasks to warn about after a status change: only when the change
+ * closed the ticket. Closing is never blocked.
  */
 export function openSubtasksWarning(
-  category: StatusCategory,
+  previous: StatusCategory,
+  next: StatusCategory,
   openSubtasks: number,
 ): number {
-  return category === "done" && openSubtasks > 0 ? openSubtasks : 0;
+  return closesTicket(previous, next) && openSubtasks > 0 ? openSubtasks : 0;
 }
 
 /** Board and list show subtasks only when asked (`subtasks=1`) or filtered by type. */
