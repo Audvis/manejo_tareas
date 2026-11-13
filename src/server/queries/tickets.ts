@@ -7,10 +7,7 @@ import type {
   TicketSource,
   TicketType,
 } from "@/lib/domain/enums";
-import {
-  canHaveSubtasks,
-  SUBTASK_PARENT_TYPES,
-} from "@/lib/domain/subtasks";
+import { canHaveSubtasks, SUBTASK_PARENT_TYPES } from "@/lib/domain/subtasks";
 import { createClient } from "@/lib/supabase/server";
 
 export type LabelRef = { id: string; name: string; color: string | null };

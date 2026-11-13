@@ -90,22 +90,22 @@ export default async function BoardPage({
               <ShowSubtasksToggle />
             </Suspense>
             {canWrite ? (
-            <CreateTicketDialog
-              orgId={ctx.org.id}
-              orgSlug={ctx.org.slug}
-              projects={[
-                { id: project.id, key: project.key, name: project.name },
-              ]}
-              defaultProjectId={project.id}
-              people={members.map((m) => ({
-                id: m.id,
-                displayName: m.displayName,
-                avatarUrl: m.avatarUrl,
-              }))}
-              labels={labels}
-              parentsByProject={{ [project.id]: parents }}
-              openCreated={false}
-            />
+              <CreateTicketDialog
+                orgId={ctx.org.id}
+                orgSlug={ctx.org.slug}
+                projects={[
+                  { id: project.id, key: project.key, name: project.name },
+                ]}
+                defaultProjectId={project.id}
+                people={members.map((m) => ({
+                  id: m.id,
+                  displayName: m.displayName,
+                  avatarUrl: m.avatarUrl,
+                }))}
+                labels={labels}
+                parentsByProject={{ [project.id]: parents }}
+                openCreated={false}
+              />
             ) : null}
           </>
         }

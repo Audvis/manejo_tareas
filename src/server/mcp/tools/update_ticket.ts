@@ -37,13 +37,20 @@ const inputSchema = z
       .optional()
       .describe("Markdown description; null clears it."),
     priority: z.enum(TICKET_PRIORITIES).optional(),
-    type: z.enum(TICKET_TYPES).optional(),
+    type: z
+      .enum(TICKET_TYPES)
+      .optional()
+      .describe(
+        "A subtask cannot change type and no ticket can become a subtask (subtask_type_change); a ticket with subtasks cannot become an epic (has_subtasks).",
+      ),
     labels: ticketLabels
       .optional()
       .describe("Replaces the whole label set; [] removes all labels."),
     parent: TicketRef.nullable()
       .optional()
-      .describe("Parent epic (key or id); null clears it."),
+      .describe(
+        "Parent key or id: an epic for bug/task/story (null clears it), or a bug/task/story of the same project for a subtask (required, cannot be cleared).",
+      ),
     dueDate: dueDate
       .nullable()
       .optional()

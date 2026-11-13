@@ -114,14 +114,30 @@ export async function TicketDetail({
         >
           {ticket.project.name}
         </Link>
+        {ticket.parentEpic ? (
+          <>
+            <span aria-hidden>/</span>
+            <Link
+              href={`/${orgSlug}/browse/${ticket.parentEpic.key}`}
+              className="flex items-center gap-1 hover:text-foreground"
+              data-testid="breadcrumb-epic"
+            >
+              <TicketTypeIcon type="epic" className="size-4" />
+              <span className="sr-only">{t("type.epic")}</span>
+              {ticket.parentEpic.key}
+            </Link>
+          </>
+        ) : null}
         {ticket.parent ? (
           <>
             <span aria-hidden>/</span>
             <Link
               href={`/${orgSlug}/browse/${ticket.parent.key}`}
               className="flex items-center gap-1 hover:text-foreground"
+              data-testid="breadcrumb-parent"
             >
-              <TicketTypeIcon type="epic" className="size-4" />
+              <TicketTypeIcon type={ticket.parent.type} className="size-4" />
+              <span className="sr-only">{t(`type.${ticket.parent.type}`)}</span>
               {ticket.parent.key}
             </Link>
           </>

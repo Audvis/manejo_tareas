@@ -27,10 +27,13 @@ export function registerCreateTicket(server: McpServer): void {
     {
       title: "Create ticket",
       description:
-        "Create a ticket in a project. It is recorded as created by this API token (source mcp) and placed at the bottom of its board column. Without `status` it starts in the project's initial status. Labels that do not exist yet are created.",
+        "Create a ticket in a project. It is recorded as created by this API token (source mcp) and placed at the bottom of its board column. Without `status` it starts in the project's initial status. Labels that do not exist yet are created. Hierarchy: epic -> bug/task/story -> subtask. A subtask (type subtask) is a full ticket and requires `parent`: a bug, task or story of the same project (subtask_requires_parent, invalid_subtask_parent).",
       inputSchema: {
         projectKey: projectKeySchema.describe("Project key, for example OPS."),
-        type: z.enum(TICKET_TYPES).default("task"),
+        type: z
+          .enum(TICKET_TYPES)
+          .default("task")
+          .describe("bug, task, story, epic or subtask (needs `parent`)."),
         title: ticketTitle,
         description: ticketDescription
           .optional()
@@ -39,7 +42,7 @@ export function registerCreateTicket(server: McpServer): void {
         assignee: MemberRef.optional(),
         labels: ticketLabels.optional().describe("Label names (max 20)."),
         parent: TicketRef.optional().describe(
-          "Parent epic (key or id). Epics cannot have a parent.",
+          "Parent ticket key or id. For bug/task/story: an epic of the same project (optional). For subtask: a bug, task or story of the same project (required). Epics cannot have a parent.",
         ),
         dueDate: dueDate.optional().describe("Due date as YYYY-MM-DD."),
         status: z

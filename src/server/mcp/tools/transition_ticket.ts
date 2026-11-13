@@ -1,7 +1,7 @@
 import "server-only";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { moveTicket } from "@/server/services/tickets";
+import { closeWarning, moveTicket } from "@/server/services/tickets";
 import { getSummary, ticketSummarySchema } from "../dto";
 import { ToolError, withToolErrors } from "../errors";
 import { projectStatuses, resolveTicket, TicketRef } from "../refs";
@@ -12,7 +12,7 @@ export function registerTransitionTicket(server: McpServer): void {
     {
       title: "Transition ticket",
       description:
-        "Move a ticket to another status of its project (for example in_progress or done). The ticket goes to the bottom of the target board column. An unknown status returns status_not_in_project with details.validStatuses; a workflow that forbids the move returns transition_not_allowed.",
+        "Move a ticket to another status of its project (for example in_progress or done). The ticket goes to the bottom of the target board column. An unknown status returns status_not_in_project with details.validStatuses; a workflow that forbids the move returns transition_not_allowed. Closing a bug/task/story that still has open subtasks succeeds; the result then has openSubtasks > 0 and a warning.",
       inputSchema: {
         ticket: TicketRef,
         status: z
@@ -25,6 +25,12 @@ export function registerTransitionTicket(server: McpServer): void {
         ticket: ticketSummarySchema,
         from: z.string(),
         to: z.string(),
+        openSubtasks: z
+          .number()
+          .describe(
+            "Subtasks still open after moving the ticket to a done status (0 otherwise).",
+          ),
+        warning: z.string().optional(),
       },
     },
     withToolErrors("transition_ticket", async (args, ctx) => {
@@ -36,11 +42,18 @@ export function registerTransitionTicket(server: McpServer): void {
         });
       }
       // Null rank: bottom of the target column (§4.8).
-      await moveTicket(ctx.db, ctx, ref.id, args.status, null);
+      const row = await moveTicket(ctx.db, ctx, ref.id, args.status, null);
+      const openSubtasks = await closeWarning(ctx.db, ctx, row);
       return {
         ticket: await getSummary(ctx, ref.id),
         from: ref.statusKey,
         to: args.status,
+        openSubtasks,
+        ...(openSubtasks > 0
+          ? {
+              warning: `Closed with ${openSubtasks} open subtask${openSubtasks === 1 ? "" : "s"}.`,
+            }
+          : {}),
       };
     }),
   );

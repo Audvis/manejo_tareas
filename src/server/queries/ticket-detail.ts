@@ -60,17 +60,16 @@ export async function loadTicketDetail(
     attachments,
     activity,
     errors,
-  ] =
-    await Promise.all([
-      listMembers(ctx.org.id),
-      listParentOptions(ticket.project.id, ticket.id),
-      listStatuses(ticket.project.id),
-      listLabels(ctx.org.id),
-      listComments(supabase, orgCtx, ticket.id),
-      listAttachments(ctx.org.id, ticket.id),
-      listActivity(ctx.org.id, ticket.id),
-      getTicketErrors(ctx.org.id, ticket.id),
-    ]);
+  ] = await Promise.all([
+    listMembers(ctx.org.id),
+    listParentOptions(ticket.project.id, ticket.id),
+    listStatuses(ticket.project.id),
+    listLabels(ctx.org.id),
+    listComments(supabase, orgCtx, ticket.id),
+    listAttachments(ctx.org.id, ticket.id),
+    listActivity(ctx.org.id, ticket.id),
+    getTicketErrors(ctx.org.id, ticket.id),
+  ]);
   return {
     ticket,
     members,

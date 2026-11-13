@@ -41,7 +41,7 @@ export function registerSearchTickets(server: McpServer): void {
     {
       title: "Search tickets",
       description:
-        "Search tickets of the organization with optional filters, combined with AND. `text` matches words in the key, title and description (prefix match) or an exact ticket key. Results are paginated: pass `nextOffset` back as `offset` to get the next page.",
+        "Search tickets of the organization with optional filters, combined with AND. `text` matches words in the key, title and description (prefix match) or an exact ticket key. Results are paginated: pass `nextOffset` back as `offset` to get the next page. Subtasks are included unless `type` filters them out.",
       inputSchema: {
         projectKey: projectKeySchema
           .optional()
@@ -55,7 +55,12 @@ export function registerSearchTickets(server: McpServer): void {
           'Member UUID or email, or "unassigned".',
         ),
         priority: z.array(z.enum(TICKET_PRIORITIES)).optional(),
-        type: z.array(z.enum(TICKET_TYPES)).optional(),
+        type: z
+          .array(z.enum(TICKET_TYPES))
+          .optional()
+          .describe(
+            'Ticket types, any of them; ["subtask"] returns only subtasks (each with its parentKey).',
+          ),
         label: z
           .array(z.string().min(1).max(50))
           .max(10)

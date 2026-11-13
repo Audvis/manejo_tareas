@@ -26,7 +26,7 @@ export function registerGetTicket(server: McpServer): void {
     {
       title: "Get ticket",
       description:
-        "Get one ticket with everything needed to work on it: all fields, description, labels, parent and children, the most recent comments, attachment metadata, and for tickets created from errors (Sentry, CloudWatch, webhooks) each linked error group with its latest normalized event: stack trace, breadcrumbs, tags, request, user, release, environment, occurrence count and source URL. Set includeRaw to also get the raw provider payload (capped at 256 KB).",
+        "Get one ticket with everything needed to work on it: all fields, description, labels, the parent ticket, children (tickets of an epic), subtasks (of a bug, task or story) with done/total progress, the most recent comments, attachment metadata, and for tickets created from errors (Sentry, CloudWatch, webhooks) each linked error group with its latest normalized event: stack trace, breadcrumbs, tags, request, user, release, environment, occurrence count and source URL. Set includeRaw to also get the raw provider payload (capped at 256 KB).",
       inputSchema: {
         ticket: TicketRef,
         includeRaw: z
@@ -45,7 +45,18 @@ export function registerGetTicket(server: McpServer): void {
         ticket: ticketSummarySchema.extend({
           description: z.string().nullable(),
         }),
-        children: z.array(ticketSummarySchema),
+        parent: ticketSummarySchema
+          .nullable()
+          .describe(
+            "The parent: an epic, or for a subtask its bug/task/story.",
+          ),
+        children: z
+          .array(ticketSummarySchema)
+          .describe("Tickets of an epic (empty for other types)."),
+        subtasks: z
+          .array(ticketSummarySchema)
+          .describe("Subtasks of a bug, task or story."),
+        subtaskProgress: z.object({ done: z.number(), total: z.number() }),
         comments: z.array(
           z.object({
             id: z.string(),
@@ -77,7 +88,7 @@ export function registerGetTicket(server: McpServer): void {
           getSummary(ctx, ref.id),
           ctx.db
             .from("tickets")
-            .select("description")
+            .select("description, parent_id")
             .eq("id", ref.id)
             .single(),
           ctx.db
@@ -120,12 +131,21 @@ export function registerGetTicket(server: McpServer): void {
         }),
       );
 
+      const parentId = details.data?.parent_id ?? null;
+      const [parent, childSummaries] = await Promise.all([
+        parentId ? getSummary(ctx, parentId) : null,
+        toSummaries(ctx, (children.data ?? []) as unknown as SummaryRow[]),
+      ]);
+      const subtasks = childSummaries.filter((c) => c.type === "subtask");
       return {
         ticket: { ...summary, description: details.data?.description ?? null },
-        children: await toSummaries(
-          ctx,
-          (children.data ?? []) as unknown as SummaryRow[],
-        ),
+        parent,
+        children: childSummaries.filter((c) => c.type !== "subtask"),
+        subtasks,
+        subtaskProgress: {
+          done: subtasks.filter((s) => s.statusCategory === "done").length,
+          total: subtasks.length,
+        },
         comments: (comments.data ?? []).reverse().map((c) => ({
           id: c.id,
           author: c.author
