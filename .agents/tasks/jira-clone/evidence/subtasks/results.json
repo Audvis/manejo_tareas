@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "name": "login as owner@demo.local lands on the OPS board",
+      "ok": true,
+      "detail": "http://localhost:3000/es/demo/projects/OPS/board"
+    },
+    {
+      "name": "board hides subtasks by default (ES)",
+      "ok": true,
+      "detail": "hidden: OPS-13,OPS-14,OPS-18,OPS-19,OPS-23,OPS-24; toggle label \"Mostrar subtareas\""
+    },
+    {
+      "name": "'Mostrar subtareas' reveals subtasks with their parent key, persisted in the URL",
+      "ok": true,
+      "detail": "http://localhost:3000/es/demo/projects/OPS/board?subtasks=1 OPS-14 shows Subtarea de OPS-10\nOPS-10"
+    },
+    {
+      "name": "parent detail OPS-10: progress and inline 'Agregar subtarea'",
+      "ok": true,
+      "detail": "1 de 2 hechas -> 1 de 3 hechas; DB OPS-25 type=subtask parent=OPS-10"
+    },
+    {
+      "name": "create dialog: type subtask requires a bug/task/story parent and hides the epic picker",
+      "ok": true,
+      "detail": "validation shown without parent; 16 options, types {bug,story,task}; DB OPS-26 type=subtask parent=OPS-3"
+    },
+    {
+      "name": "subtask breadcrumb shows its parent (and the parent's epic)",
+      "ok": true,
+      "detail": "OPS-25: .../OPS-10/OPS-25; OPS-23: Proyectos / Operaciones / Épica OPS-21 / Historia OPS-22 / Subtarea OPS-23"
+    },
+    {
+      "name": "detail status field: closing OPS-10 with open subtasks warns and succeeds",
+      "ok": true,
+      "detail": "toast \"OPS-10 se cerró con 2 subtareas abiertas.\"; DB status_category=done"
+    },
+    {
+      "name": "board drag to Hecho: OPS-3 with an open subtask warns and succeeds",
+      "ok": true,
+      "detail": "toast \"OPS-3 se cerró con 1 subtarea abierta.\"; DB status_category=done"
+    },
+    {
+      "name": "list hides subtasks by default and type=subtask lists only subtasks (matches SQL)",
+      "ok": true,
+      "detail": "default: 18 rows, no subtasks; type=subtask: OPS-13,OPS-14,OPS-18,OPS-19,OPS-23,OPS-24,OPS-25,OPS-26"
+    },
+    {
+      "name": "EN: board toggle, card parent key, detail section and delete text",
+      "ok": true,
+      "detail": "\"Show subtasks\", \"Subtasks\" \"0 of 2 done\", delete dialog mentions subtasks"
+    },
+    {
+      "name": "ES delete confirmation mentions subtasks",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh",
+    "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh",
+    "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh"
+  ]
+}

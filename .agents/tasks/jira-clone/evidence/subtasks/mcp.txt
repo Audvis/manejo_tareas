@@ -1,0 +1,104 @@
+﻿== npm run mcp:smoke (full) ==
+
+> manejo_tareas@0.1.0 mcp:smoke
+> tsx scripts/mcp-smoke.ts --token <token> --revoked <revoked-token>
+
+MCP smoke against http://localhost:3000/api/mcp
+
+Authentication (AC 28, MCP-2)
+  PASS  missing, wrong, revoked and malformed tokens ÔåÆ 401
+  PASS  the four 401 bodies are byte-identical
+  PASS  401 carries WWW-Authenticate: Bearer
+
+Body limit (SEC-9)
+  PASS  2 MiB body with Content-Length ÔåÆ 413
+  PASS  413 body is the JSON-RPC error
+  PASS  2 MiB body without a token ÔåÆ 413 (limit before auth)
+  PASS  2 MiB chunked body (no Content-Length) ÔåÆ 413
+
+Tools (AC 27)
+  PASS  all ┬º7.3 tools are listed
+  PASS  every tool declares inputSchema and outputSchema
+
+Read tools
+  PASS  list_projects returns the Demo projects only
+  PASS  list_statuses OPS (lowercase key accepted)
+  PASS  list_members returns Demo members only
+  PASS  search_tickets source=sentry finds OPS-7
+
+Error context (AC 30)
+  PASS  get_ticket OPS-7 succeeds
+  PASS  stack trace
+  PASS  breadcrumbs
+  PASS  tags
+  PASS  request
+  PASS  user
+  PASS  release
+  PASS  environment
+  PASS  occurrence count
+  PASS  source URL
+  PASS  includeRaw returns the raw payload
+  PASS  sensitive request headers are masked
+  PASS  get_error_event by ticket returns the group and events
+
+Writes and attribution (AC 29, MCP-5)
+  PASS  create_ticket succeeds
+  PASS  source = mcp
+  PASS  reporter is the token principal
+  PASS  ticket_created activity actor = token (api_token)
+  PASS  transition to bogus ÔåÆ isError status_not_in_project
+  PASS  details.validStatuses lists the project statuses
+  PASS  transition_ticket to in_progress
+  PASS  the moved ticket sorts last in the target column
+  PASS  status change activity actor = token
+  PASS  update_ticket changes title, priority and labels
+  PASS  update_ticket activity actor = token
+  PASS  label_added activity actor = token (set_ticket_labels as service_role)
+  PASS  assign_ticket by email
+  PASS  assign_ticket activity actor = token
+  PASS  assign_ticket to a non-member ÔåÆ assignee_not_member
+  PASS  add_comment succeeds
+  PASS  comment_added activity actor_id = token, actor_kind = api_token
+
+Two-org isolation (AC 28)
+  PASS  Acme ticket CORE-1 is not_found for read and write tools
+  PASS  Acme project CORE ÔåÆ project_not_found
+  PASS  Acme ticket unchanged
+  PASS  token belongs to Demo
+
+Invalid inputs are tool errors (AC 31, MCP-3)
+  PASS  create_ticket {"projectKey":"OPS","title":""} ÔåÆ isError mentioning "title"
+  PASS  search_tickets {"limit":500} ÔåÆ isError mentioning "limit"
+  PASS  get_ticket {"ticket":"OPS-7","commentsLimit":0} ÔåÆ isError mentioning "commentsLimit"
+  PASS  update_ticket {"ticket":"OPS-7"} ÔåÆ isError mentioning "title"
+  PASS  get_error_event {"eventId":"not-a-uuid"} ÔåÆ isError mentioning "eventId"
+  PASS  create_ticket {"projectKey":"OPS","title":"x","priority":"urgent"} ÔåÆ isError mentioning "priority"
+  PASS  unknown ticket ÔåÆ not_found with an English message
+
+MCP smoke passed
+
+  PASS  mcp:smoke exit code 0 :: status=0
+== subtasks walkthrough ==
+  PASS  create_ticket schema lists type subtask
+  PASS  search_tickets schema lists type subtask
+  PASS  get_ticket output has parent and subtasks
+  PASS  transition_ticket output has openSubtasks
+  PASS  create_ticket story under epic :: OPS-22 parentKey=OPS-21
+  PASS  create_ticket type=subtask with parent key :: OPS-23 type=subtask parentKey=OPS-22
+  PASS  create_ticket type=subtask with parent id :: OPS-24 parentKey=OPS-22
+  PASS  get_ticket parent lists subtasks, progress and its epic parent :: subtasks=OPS-23,OPS-24 progress={"done":0,"total":2} parent=OPS-21
+  PASS  get_ticket subtask returns its parent :: parent=OPS-22
+  PASS  search_tickets type=[subtask] returns only subtasks :: OPS-24<OPS-22 OPS-23<OPS-22 OPS-19<OPS-17 OPS-18<OPS-17 OPS-13<OPS-10 OPS-14<OPS-10
+  PASS  transition_ticket closes a parent with open subtasks and warns :: openSubtasks=2 warning=Closed with 2 open subtasks.
+  PASS  transition_ticket without subtasks has openSubtasks=0, no warning
+== negative cases ==
+  PASS  subtask under an epic -> invalid_subtask_parent :: code=invalid_subtask_parent message=A subtask's parent must be a bug, task or story in the same project.
+  PASS  subtask under a subtask -> invalid_subtask_parent :: code=invalid_subtask_parent message=A subtask's parent must be a bug, task or story in the same project.
+  PASS  subtask without parent -> subtask_requires_parent :: code=subtask_requires_parent message=A subtask needs a parent ticket.
+  PASS  subtask with parent in another project (WEB-2) -> invalid_subtask_parent :: code=invalid_subtask_parent message=A subtask's parent must be a bug, task or story in the same project.
+  PASS  change a subtask's type -> subtask_type_change :: code=subtask_type_change message=A subtask cannot change type, and no ticket can become a subtask.
+  PASS  turn a task into a subtask -> subtask_type_change :: code=subtask_type_change message=A subtask cannot change type, and no ticket can become a subtask.
+  PASS  turn OPS-10 (has subtasks, no epic) into an epic -> has_subtasks :: code=has_subtasks message=You cannot make it an epic: this ticket has subtasks.
+  PASS  clear a subtask's parent -> subtask_requires_parent :: code=subtask_requires_parent message=A subtask needs a parent ticket.
+walkthrough keys: epic=OPS-21 story=OPS-22 subtasks=OPS-23,OPS-24
+ALL SUBTASK MCP CHECKS PASSED
