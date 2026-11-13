@@ -295,3 +295,36 @@ MCP (`mcp-subtasks.ts`; tokens inserted with the service role and redacted, the 
   - The first run also tried to make OPS-17 an epic. OPS-17 already has an epic parent, so the DB returned `epic_cannot_have_parent` first, which is correct. The case was moved to OPS-10, which has no epic.
 
 Local DB side effects (not reset): two runs of the MCP walkthrough (OPS-15 to OPS-24, including the smoke's tickets), two revoked tokens per run, OPS-25 and OPS-26 from the UI, and OPS-1, OPS-3, OPS-10 and OPS-22 moved to done. `npm run db:reset` restores the seed. The dev server was stopped, and port 3000 is free.
+
+## Feature: subtasks - review fixes
+
+Fixes for `code-review-subtasks.md` (3 MEDIUM, 6 NIT), commits `08aaf71..5f06428` on main. Evidence is in `evidence/subtasks-review/`.
+
+Static checks (all exit 0): `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` (21 files, 229 tests; new: `src/lib/board/cards.test.ts` and the done -> done cases in `src/lib/domain/subtasks.test.ts`), `npm run build`, `npm run check:i18n` (723 keys per locale, 1 new: `tickets.delete.descriptionWithSubtasks`).
+
+Database: `npx supabase db reset` applied the new `20261030001400_hierarchy_locks.sql`. Then `npx supabase test db`: 6 files, 185 tests, PASS. `006_subtasks.test.sql` gained the project-delete cascade (a project with subtasks deletes cleanly and leaves no tickets).
+
+Concurrency (`npm run check:hierarchy-race`, `scripts/hierarchy-race-check.ts`): two psql sessions in the DB container per scenario. Session 1 writes and keeps its transaction open, session 2 runs the conflicting write.
+- Before the migration (`race-before-fix.txt`): 6/6 FAIL. Session 2 never waited (`wait=Client`), both transactions committed, and each scenario left 1 row with an invalid parent.
+- After the migration (`race-after-fix.txt`, and again after the final reset): 6/6 PASS. Session 2 waited on a row lock (`wait=Lock`), then failed with the expected rule, and no invalid rows remained:
+  - subtask insert, then parent story -> epic: `has_subtasks`
+  - parent story -> epic, then subtask insert: `invalid_subtask_parent`
+  - subtask re-parent, then new parent task -> epic: `has_subtasks`
+  - parent task -> epic, then subtask re-parent: `invalid_subtask_parent`
+  - story insert under an epic, then epic -> task: `epic_has_children`
+  - epic -> task, then story insert under it: `invalid_parent`
+
+MCP (`mcp-review.ts`; tokens inserted with the service role and redacted, the active one revoked afterwards; output in `mcp.txt`), dev server in the background:
+- The full `npm run mcp:smoke` passed every check (54 PASS lines, 0 FAIL) and exited 0.
+- Close warning, 5/5: story OPS-16 with one open subtask. `todo -> done` returned `openSubtasks: 1` and "Closed with 1 open subtask.". `done -> done` returned `openSubtasks: 0` and no `warning`. `done -> in_progress` did not warn. `in_progress -> done` warned again.
+
+UI (`review-ui.mjs`, `playwright-core` driving headless Edge from a temp folder outside the repo, owner@demo.local; output in `ui.txt`, screenshots and `results.json` in `evidence/subtasks-review/`): 8/8 checks passed. A page-level MutationObserver recorded every close-warning toast.
+- Board drag of OPS-10 (1 open subtask) from En curso to Hecho: exactly 1 toast, "OPS-10 se cerró con 1 subtarea abierta.", DB `done` (01).
+- Reorder within Hecho: OPS-10 moved from 2nd to 1st (rank `a0V` -> `Zz` in the DB, so the move reached the server). No new toast appeared (02).
+- Detail Status field on OPS-16: done -> En curso showed no toast. En curso -> Hecho showed exactly 1 toast (03).
+- Parent picker: 320 newer tasks were inserted, so 324 bug/task/story tickets are newer than OPS-10. OPS-13's Parent field still showed OPS-10. The preloaded list (301 options) did not contain OPS-3. Typing "OPS-3" listed OPS-3 first, and picking it saved parent OPS-3 in the DB, which still showed after a reload (04). In the create dialog (type Subtarea), the search "Logs duplicados" found old OPS-5, and the subtask was created under it. The bulk tasks were deleted afterwards.
+- List `?type=subtask`: "Mostrar subtareas" is checked and disabled. The default list shows it unchecked and enabled (05).
+- Delete text: story OPS-16 mentions subtasks in ES and EN. Subtask OPS-13 (ES) and epic WEB-1 (EN) use the text without subtasks.
+- Console: one 404 resource and one hydration warning, the same pair as in earlier runs. The dev log has one server error from the first, discarded UI run: its bulk test rows used invalid rank keys (`zzzz0320`), which broke `createTicket`. The script now uses valid keys, and the rerun on a fresh reset had no server errors.
+
+Local DB side effects (not reset): the MCP smoke and review tickets (OPS-15 to OPS-17), two revoked tokens, OPS-338 from the create dialog, OPS-13 re-parented to OPS-3, and OPS-10 and OPS-16 moved to done. `npm run db:reset` restores the seed. The dev server was stopped, and port 3000 is free.
