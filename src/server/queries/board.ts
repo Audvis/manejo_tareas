@@ -24,8 +24,15 @@ export const listStatuses = cache(
 export async function getBoard(
   projectId: string,
   doneLimit: number,
+  includeSubtasks: boolean,
 ): Promise<BoardColumnData[]> {
   const supabase = await createClient();
   const statuses = await listStatuses(projectId);
-  return fetchBoardColumns(supabase, projectId, statuses, doneLimit);
+  return fetchBoardColumns(
+    supabase,
+    projectId,
+    statuses,
+    doneLimit,
+    includeSubtasks,
+  );
 }

@@ -14,7 +14,9 @@ import type { OrgRole, StatusCategory } from "@/lib/domain/enums";
 import { bareName } from "@/lib/domain/principal";
 import { cn } from "@/lib/utils";
 import { roleAtLeast } from "@/lib/domain/roles";
+import { canHaveSubtasks, childProgress } from "@/lib/domain/subtasks";
 import type { TicketDetailBundle } from "@/server/queries/ticket-detail";
+import { AddSubtaskForm } from "./AddSubtaskForm";
 import { PriorityIcon } from "./PriorityIcon";
 import {
   DeleteTicketButton,
@@ -68,7 +70,7 @@ export async function TicketDetail({
   role: OrgRole;
   variant?: "page" | "sheet";
 }) {
-  const { ticket, members, epics, labels } = bundle;
+  const { ticket, members, parentOptions, labels } = bundle;
   const t = await getTranslations("tickets");
   const tProjects = await getTranslations("projects");
   const tComments = await getTranslations("comments");
@@ -79,9 +81,13 @@ export async function TicketDetail({
   const canEdit = roleAtLeast(role, "member") && !archived;
   const isAdmin = roleAtLeast(role, "admin");
   const target = { orgId, ticketId: ticket.id };
-  const doneChildren = ticket.children.filter(
-    (c) => c.statusCategory === "done",
-  ).length;
+  const progress = childProgress(ticket.children);
+  const doneChildren = progress.done;
+  const people = members.map((m) => ({
+    id: m.id,
+    displayName: m.displayName,
+    avatarUrl: m.avatarUrl,
+  }));
   const reporterName = ticket.reporter
     ? ticket.reporter.kind === "user"
       ? ticket.reporter.displayName
@@ -212,6 +218,85 @@ export async function TicketDetail({
             </section>
           ) : null}
 
+          {canHaveSubtasks(ticket.type) ? (
+            <section className="grid gap-3" data-testid="subtasks">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold">{t("subtasks.title")}</h2>
+                {progress.total > 0 ? (
+                  <span
+                    className="text-xs text-muted-foreground"
+                    data-testid="subtasks-progress"
+                  >
+                    {t("subtasks.progress", {
+                      done: progress.done,
+                      total: progress.total,
+                    })}
+                  </span>
+                ) : null}
+              </div>
+              {progress.total > 0 ? (
+                <div
+                  className="h-1.5 overflow-hidden rounded-full bg-muted"
+                  aria-hidden
+                >
+                  <div
+                    className="h-full rounded-full bg-emerald-500"
+                    style={{
+                      width: `${Math.round((progress.done / progress.total) * 100)}%`,
+                    }}
+                  />
+                </div>
+              ) : null}
+              {ticket.children.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {t("subtasks.empty")}
+                </p>
+              ) : (
+                <ul className="divide-y rounded-md border">
+                  {ticket.children.map((child) => (
+                    <li key={child.id}>
+                      <Link
+                        href={`/${orgSlug}/browse/${child.key}`}
+                        className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-accent"
+                        data-testid={`subtask-${child.key}`}
+                      >
+                        <TicketTypeIcon type={child.type} />
+                        <span className="w-16 shrink-0 font-mono text-xs text-muted-foreground">
+                          {child.key}
+                        </span>
+                        <span
+                          className={cn(
+                            "min-w-0 flex-1 truncate",
+                            child.statusCategory === "done" &&
+                              "text-muted-foreground line-through",
+                          )}
+                        >
+                          {child.title}
+                        </span>
+                        <span className="hidden max-w-32 truncate text-xs text-muted-foreground sm:inline">
+                          {child.assigneeName ?? t("unassigned")}
+                        </span>
+                        <StatusBadge
+                          statusKey={child.statusKey}
+                          name={null}
+                          category={child.statusCategory}
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canEdit ? (
+                <AddSubtaskForm
+                  orgId={orgId}
+                  projectId={ticket.project.id}
+                  parentId={ticket.id}
+                  people={people}
+                />
+              ) : null}
+            </section>
+          ) : null}
+
           {bundle.errors.groups.length > 0 ? (
             <ErrorContextPanel
               orgId={orgId}
@@ -281,19 +366,18 @@ export async function TicketDetail({
               <TicketFields
                 target={target}
                 canEdit={canEdit}
+                ticketKey={ticket.key}
                 type={ticket.type}
                 hasChildren={ticket.children.length > 0}
+                statusKey={ticket.status.key}
+                statuses={bundle.statuses}
                 priority={ticket.priority}
                 assigneeId={ticket.assigneeId}
                 parentId={ticket.parentId}
                 dueDate={ticket.dueDate}
                 labels={ticket.labels.map((l) => l.name)}
-                people={members.map((m) => ({
-                  id: m.id,
-                  displayName: m.displayName,
-                  avatarUrl: m.avatarUrl,
-                }))}
-                epics={epics}
+                people={people}
+                parentOptions={parentOptions}
                 availableLabels={labels}
               />
               <Separator />

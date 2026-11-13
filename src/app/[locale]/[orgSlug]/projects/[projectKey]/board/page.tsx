@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Board } from "@/components/board/Board";
 import { ProjectHeader } from "@/components/projects/ProjectHeader";
 import { CreateTicketDialog } from "@/components/tickets/CreateTicketDialog";
+import { ShowSubtasksToggle } from "@/components/tickets/ShowSubtasksToggle";
 import { TicketDetail } from "@/components/tickets/TicketDetail";
 import { TicketSheet } from "@/components/tickets/TicketSheet";
 import { DONE_PAGE_SIZE } from "@/lib/board/cards";
 import { parseProjectKey } from "@/lib/domain/project-key";
 import { roleAtLeast } from "@/lib/domain/roles";
+import { showSubtasks } from "@/lib/domain/subtasks";
 import { getBoard } from "@/server/queries/board";
 import { getOrgContext } from "@/server/queries/org";
 import { getProjectByKey, listMembers } from "@/server/queries/projects";
 import { loadTicketDetail } from "@/server/queries/ticket-detail";
-import { listEpics, listLabels } from "@/server/queries/tickets";
+import { listParentOptions, listLabels } from "@/server/queries/tickets";
 
 type Params = Promise<{ orgSlug: string; projectKey: string }>;
-type Search = Promise<{ selected?: string; done?: string }>;
+type Search = Promise<{ selected?: string; done?: string; subtasks?: string }>;
 
 const MAX_DONE = 2000;
 
@@ -58,16 +61,17 @@ export default async function BoardPage({
   if (!project) notFound();
 
   const doneLimit = parseDoneLimit(search.done);
+  const includeSubtasks = showSubtasks({ subtasks: search.subtasks });
   const canWrite =
     roleAtLeast(ctx.role, "member") && project.archived_at === null;
-  const [columns, selected, members, labels, epics] = await Promise.all([
-    getBoard(project.id, doneLimit),
+  const [columns, selected, members, labels, parents] = await Promise.all([
+    getBoard(project.id, doneLimit, includeSubtasks),
     search.selected
       ? loadTicketDetail(ctx, search.selected)
       : Promise.resolve(null),
     canWrite ? listMembers(ctx.org.id) : Promise.resolve([]),
     canWrite ? listLabels(ctx.org.id) : Promise.resolve([]),
-    canWrite ? listEpics(project.id) : Promise.resolve([]),
+    canWrite ? listParentOptions(project.id) : Promise.resolve([]),
   ]);
 
   return (
@@ -81,7 +85,11 @@ export default async function BoardPage({
         }}
         active="board"
         actions={
-          canWrite ? (
+          <>
+            <Suspense>
+              <ShowSubtasksToggle />
+            </Suspense>
+            {canWrite ? (
             <CreateTicketDialog
               orgId={ctx.org.id}
               orgSlug={ctx.org.slug}
@@ -95,10 +103,11 @@ export default async function BoardPage({
                 avatarUrl: m.avatarUrl,
               }))}
               labels={labels}
-              epicsByProject={{ [project.id]: epics }}
+              parentsByProject={{ [project.id]: parents }}
               openCreated={false}
             />
-          ) : null
+            ) : null}
+          </>
         }
       />
       <Board
@@ -106,6 +115,7 @@ export default async function BoardPage({
         projectId={project.id}
         columns={columns}
         doneLimit={doneLimit}
+        includeSubtasks={includeSubtasks}
       />
       {selected ? (
         <TicketSheet ticketKey={selected.ticket.key} orgSlug={ctx.org.slug}>

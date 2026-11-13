@@ -309,7 +309,8 @@
       "bug": "Error",
       "task": "Tarea",
       "story": "Historia",
-      "epic": "Épica"
+      "epic": "Épica",
+      "subtask": "Subtarea"
     },
     "priority": {
       "lowest": "Mínima",
@@ -383,6 +384,24 @@
       "limit": "Máximo {max} etiquetas.",
       "remove": "Quitar {name}"
     },
+    "subtasks": {
+      "title": "Subtareas",
+      "empty": "Este ticket aún no tiene subtareas.",
+      "progress": "{done} de {total} hechas",
+      "add": "Agregar subtarea",
+      "create": "Crear",
+      "added": "Subtarea {key} creada",
+      "titlePlaceholder": "Título de la subtarea",
+      "show": "Mostrar subtareas",
+      "parentField": "Ticket padre",
+      "parentOf": "Subtarea de {key}",
+      "closeWarning": "{key} se cerró con {count, plural, one {# subtarea abierta} other {# subtareas abiertas}}.",
+      "parentPicker": {
+        "none": "Elige el ticket padre",
+        "placeholder": "Buscar error, tarea o historia…",
+        "empty": "No hay errores, tareas ni historias en este proyecto."
+      }
+    },
     "epicPicker": {
       "placeholder": "Buscar épica…",
       "empty": "No hay épicas en este proyecto."
@@ -394,7 +413,7 @@
     "delete": {
       "action": "Eliminar ticket",
       "title": "¿Eliminar {key}?",
-      "description": "Se eliminarán sus comentarios, adjuntos y vínculos con errores. Esta acción no se puede deshacer.",
+      "description": "Se eliminarán sus subtareas, comentarios, adjuntos y vínculos con errores. Esta acción no se puede deshacer.",
       "confirm": "Eliminar definitivamente",
       "deleted": "Ticket {key} eliminado"
     },
@@ -835,6 +854,10 @@
     "invalid_parent": "La épica no es válida: debe ser una épica del mismo proyecto.",
     "epic_cannot_have_parent": "Una épica no puede pertenecer a otra épica.",
     "epic_has_children": "No puedes cambiar el tipo: esta épica tiene tickets hijos.",
+    "subtask_requires_parent": "Una subtarea necesita un ticket padre.",
+    "invalid_subtask_parent": "El padre de una subtarea debe ser un error, una tarea o una historia del mismo proyecto.",
+    "subtask_type_change": "Una subtarea no puede cambiar de tipo, y ningún ticket puede convertirse en subtarea.",
+    "has_subtasks": "No puedes convertirlo en épica: este ticket tiene subtareas.",
     "immutable_field": "Este campo no se puede modificar.",
     "assignee_not_member": "La persona asignada no es miembro de la organización.",
     "status_not_in_project": "El estado no pertenece a este proyecto.",
@@ -891,6 +914,7 @@
     },
     "custom": "El valor no es válido.",
     "parent_not_epic": "El padre debe ser una épica.",
+    "subtask_parent_required": "Elige el ticket padre de la subtarea.",
     "slug_reserved": "Ese identificador está reservado.",
     "passwords_mismatch": "Las contraseñas no coinciden.",
     "slug_confirm_mismatch": "El identificador no coincide."

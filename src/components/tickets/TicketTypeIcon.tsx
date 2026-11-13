@@ -1,4 +1,11 @@
-import { Bookmark, Bug, CheckSquare, Zap, type LucideIcon } from "lucide-react";
+import {
+  Bookmark,
+  Bug,
+  CheckSquare,
+  CornerDownRight,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import type { TicketType } from "@/lib/domain/enums";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +22,10 @@ const ICONS: Record<TicketType, { Icon: LucideIcon; className: string }> = {
   epic: {
     Icon: Zap,
     className: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+  },
+  subtask: {
+    Icon: CornerDownRight,
+    className: "bg-teal-500/15 text-teal-600 dark:text-teal-400",
   },
 };
 

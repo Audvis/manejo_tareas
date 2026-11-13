@@ -11,7 +11,7 @@ import type { Database } from "@/lib/supabase/database.types";
 // the server queries and the board's realtime refetch (browser client).
 
 export const CARD_COLUMNS =
-  "id, project_id, key, number, type, title, status_id, status_key, status_category, priority, assignee_id, assignee_display_name, assignee_avatar_url, due_date, source, rank, labels, error_count, created_at, updated_at";
+  "id, project_id, key, number, type, title, status_id, status_key, status_category, priority, assignee_id, assignee_display_name, assignee_avatar_url, due_date, source, rank, labels, error_count, created_at, updated_at, parent_id, parent_key";
 
 export type CardLabel = { id: string; name: string; color: string | null };
 
@@ -36,6 +36,9 @@ export type TicketCardData = {
   errorCount: number | null;
   createdAt: string;
   updatedAt: string;
+  /** Set for subtasks (cards show the parent key). */
+  parentId: string | null;
+  parentKey: string | null;
 };
 
 type CardRow = Pick<
@@ -60,6 +63,8 @@ type CardRow = Pick<
   | "error_count"
   | "created_at"
   | "updated_at"
+  | "parent_id"
+  | "parent_key"
 >;
 
 function asLabels(value: unknown): CardLabel[] {
@@ -95,6 +100,8 @@ export function toCard(row: CardRow): TicketCardData {
     errorCount: row.error_count,
     createdAt: row.created_at!,
     updatedAt: row.updated_at!,
+    parentId: row.parent_id,
+    parentKey: row.parent_key,
   };
 }
 
@@ -126,14 +133,20 @@ const PAGE = 1000; // PostgREST max_rows (supabase/config.toml)
 type Db = SupabaseClient<Database>;
 
 /** Every card of the project outside `done` columns, in pages of max_rows. */
-async function openCards(db: Db, projectId: string): Promise<CardRow[]> {
+async function openCards(
+  db: Db,
+  projectId: string,
+  includeSubtasks: boolean,
+): Promise<CardRow[]> {
   const out: CardRow[] = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await db
+    let query = db
       .from("ticket_cards")
       .select(CARD_COLUMNS)
       .eq("project_id", projectId)
-      .neq("status_category", "done")
+      .neq("status_category", "done");
+    if (!includeSubtasks) query = query.neq("type", "subtask");
+    const { data, error } = await query
       .order("rank")
       .order("created_at")
       .order("id")
@@ -147,22 +160,26 @@ async function openCards(db: Db, projectId: string): Promise<CardRow[]> {
 /**
  * design §10 board data: all open cards, and for each done-category column
  * the `doneLimit` most recently updated cards plus the column total.
+ * Subtasks are left out unless `includeSubtasks` (board toggle).
  */
 export async function fetchBoardColumns(
   db: Db,
   projectId: string,
   statuses: BoardStatus[],
   doneLimit: number,
+  includeSubtasks: boolean,
 ): Promise<BoardColumnData[]> {
   const doneStatuses = statuses.filter((s) => s.category === "done");
   const [open, ...done] = await Promise.all([
-    openCards(db, projectId),
+    openCards(db, projectId, includeSubtasks),
     ...doneStatuses.map(async (status) => {
-      const { data, error, count } = await db
+      let query = db
         .from("ticket_cards")
         .select(CARD_COLUMNS, { count: "exact" })
         .eq("project_id", projectId)
-        .eq("status_id", status.id)
+        .eq("status_id", status.id);
+      if (!includeSubtasks) query = query.neq("type", "subtask");
+      const { data, error, count } = await query
         .order("updated_at", { ascending: false })
         .limit(doneLimit);
       if (error) throw error;

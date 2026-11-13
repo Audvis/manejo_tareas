@@ -64,11 +64,14 @@ export function Board({
   projectId,
   columns: initialColumns,
   doneLimit,
+  includeSubtasks,
 }: {
   orgId: string;
   projectId: string;
   columns: BoardColumnData[];
   doneLimit: number;
+  /** `?subtasks=1`: subtasks are hidden by default. */
+  includeSubtasks: boolean;
 }) {
   const t = useTranslations("board");
   const tAll = useTranslations();
@@ -139,7 +142,13 @@ export function Board({
   );
 
   const resync = useCallback(() => {
-    void fetchBoardColumns(createClient(), projectId, statuses, doneLimit)
+    void fetchBoardColumns(
+      createClient(),
+      projectId,
+      statuses,
+      doneLimit,
+      includeSubtasks,
+    )
       .then((fresh) => {
         setCards(toMap(fresh));
         setHidden(serverTotals(fresh));
@@ -147,13 +156,14 @@ export function Board({
       .catch(() => {
         // Keep the current view; the next event or refresh repairs it.
       });
-  }, [projectId, statuses, doneLimit]);
+  }, [projectId, statuses, doneLimit, includeSubtasks]);
 
   useBoardRealtime(projectId, {
     has: (id) => cardsRef.current.has(id),
     isPending: (id) => pendingIds.current.has(id),
     upsert: (card) =>
       setCards((prev) => {
+        if (card.type === "subtask" && !includeSubtasks) return prev;
         const next = new Map(prev);
         next.set(card.id, card);
         return next;
@@ -200,6 +210,14 @@ export function Board({
           });
           return next;
         });
+        if (result.data.openSubtasks > 0) {
+          toast.warning(
+            tAll("tickets.subtasks.closeWarning", {
+              key: card.key,
+              count: result.data.openSubtasks,
+            }),
+          );
+        }
       } else {
         const key = result.error.messageKey;
         toast.error(tAll.has(key) ? tAll(key) : tAll("errors.internal_error"));

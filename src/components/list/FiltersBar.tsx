@@ -42,6 +42,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PriorityIcon } from "@/components/tickets/PriorityIcon";
+import { ShowSubtasksToggle } from "@/components/tickets/ShowSubtasksToggle";
 import { TicketTypeIcon } from "@/components/tickets/TicketTypeIcon";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import {
@@ -215,7 +216,10 @@ export function FiltersBar({
     })),
   };
 
-  const active = FACETS.some((f) => current(f).length > 0) || !!params.get("q");
+  const active =
+    FACETS.some((f) => current(f).length > 0) ||
+    !!params.get("q") ||
+    params.get("subtasks") === "1";
   const sort = params.get("sort") ?? "updated";
   const dir = params.get("dir") === "asc" ? "asc" : "desc";
 
@@ -249,6 +253,7 @@ export function FiltersBar({
           onChange={(values) => setList(facet, values)}
         />
       ))}
+      <ShowSubtasksToggle />
       {active ? (
         <Button
           variant="ghost"
@@ -260,6 +265,7 @@ export function FiltersBar({
             replace((next) => {
               for (const f of FACETS) next.delete(f);
               next.delete("q");
+              next.delete("subtasks");
             });
           }}
           data-testid="filter-clear"

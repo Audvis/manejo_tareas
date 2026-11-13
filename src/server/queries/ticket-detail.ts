@@ -1,4 +1,5 @@
 import "server-only";
+import type { BoardStatus } from "@/lib/board/cards";
 import { parseTicketKey } from "@/lib/domain/ticket-key";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/server/auth/session";
@@ -11,10 +12,11 @@ import {
 } from "./collaboration";
 import { getTicketErrors, type TicketErrors } from "./errors";
 import type { OrgContext } from "./org";
+import { listStatuses } from "./board";
 import { listMembers, type MemberOption } from "./projects";
 import {
   getTicketByKey,
-  listEpics,
+  listParentOptions,
   listLabels,
   type LabelRef,
   type TicketDetailData,
@@ -24,7 +26,9 @@ import {
 export type TicketDetailBundle = {
   ticket: TicketDetailData;
   members: MemberOption[];
-  epics: TicketRef[];
+  /** Parent picker options (epics and subtask parents). */
+  parentOptions: TicketRef[];
+  statuses: BoardStatus[];
   labels: LabelRef[];
   comments: CommentView[];
   attachments: AttachmentView[];
@@ -47,10 +51,20 @@ export async function loadTicketDetail(
   if (!ticket || !user) return null;
   const supabase = await createClient();
   const orgCtx = { orgId: ctx.org.id, actorKind: "user" as const };
-  const [members, epics, labels, comments, attachments, activity, errors] =
+  const [
+    members,
+    parentOptions,
+    statuses,
+    labels,
+    comments,
+    attachments,
+    activity,
+    errors,
+  ] =
     await Promise.all([
       listMembers(ctx.org.id),
-      listEpics(ticket.project.id, ticket.id),
+      listParentOptions(ticket.project.id, ticket.id),
+      listStatuses(ticket.project.id),
       listLabels(ctx.org.id),
       listComments(supabase, orgCtx, ticket.id),
       listAttachments(ctx.org.id, ticket.id),
@@ -60,7 +74,8 @@ export async function loadTicketDetail(
   return {
     ticket,
     members,
-    epics,
+    parentOptions,
+    statuses,
     labels,
     comments,
     attachments,

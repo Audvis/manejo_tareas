@@ -95,6 +95,18 @@ export function TicketCard({
         <TicketTypeIcon type={card.type} />
         <span className="sr-only">{t(`type.${card.type}`)}</span>
         <span className="font-mono">{card.key}</span>
+        {card.type === "subtask" && card.parentKey ? (
+          <span
+            className="truncate rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[0.7rem]"
+            title={t("subtasks.parentOf", { key: card.parentKey })}
+            data-testid="card-parent"
+          >
+            <span className="sr-only">
+              {t("subtasks.parentOf", { key: card.parentKey })}
+            </span>
+            <span aria-hidden>{card.parentKey}</span>
+          </span>
+        ) : null}
         {card.errorCount ? (
           <span
             className="inline-flex items-center gap-1 rounded-sm bg-red-500/10 px-1.5 py-0.5 font-medium text-red-700 dark:text-red-300"

@@ -40,7 +40,11 @@ import { TICKET_PRIORITIES, TICKET_TYPES } from "@/lib/domain/enums";
 import { createTicketSchema } from "@/lib/domain/schemas";
 import { createTicket } from "@/server/actions/tickets";
 import { AssigneePicker, type PersonOption } from "./AssigneePicker";
-import { EpicPicker, type EpicOption } from "./EpicPicker";
+import {
+  ParentPicker,
+  parentOptionsFor,
+  type ParentOption,
+} from "./ParentPicker";
 import { LabelPicker, type LabelOption } from "./LabelPicker";
 import { PriorityIcon } from "./PriorityIcon";
 import { TicketTypeIcon } from "./TicketTypeIcon";
@@ -54,7 +58,7 @@ export function CreateTicketDialog({
   defaultProjectId,
   people,
   labels,
-  epicsByProject,
+  parentsByProject,
   triggerLabel,
   triggerVariant = "default",
   openCreated = true,
@@ -65,7 +69,8 @@ export function CreateTicketDialog({
   defaultProjectId?: string;
   people: PersonOption[];
   labels: LabelOption[];
-  epicsByProject: Record<string, EpicOption[]>;
+  /** Epics and subtask parents of each project. */
+  parentsByProject: Record<string, ParentOption[]>;
   triggerLabel?: string;
   triggerVariant?: "default" | "outline" | "secondary";
   /** Navigate to the new ticket (default) or stay and refresh (board). */
@@ -96,7 +101,10 @@ export function CreateTicketDialog({
   });
   const projectId = useWatch({ control: form.control, name: "projectId" });
   const type = useWatch({ control: form.control, name: "type" });
-  const epics = epicsByProject[projectId] ?? [];
+  const parentOptions = parentOptionsFor(
+    type,
+    parentsByProject[projectId] ?? [],
+  );
 
   const onSubmit = form.handleSubmit((values) => {
     setErrorKey(null);
@@ -188,7 +196,16 @@ export function CreateTicketDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t("fields.type")}</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select
+                      value={field.value}
+                      onValueChange={(v) => {
+                        // Epics and subtasks pick from different parents.
+                        if ((v === "subtask") !== (field.value === "subtask")) {
+                          form.setValue("parentId", null);
+                        }
+                        field.onChange(v);
+                      }}
+                    >
                       <FormControl>
                         <SelectTrigger
                           className="w-full"
@@ -298,9 +315,14 @@ export function CreateTicketDialog({
                   name="parentId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("fields.parent")}</FormLabel>
-                      <EpicPicker
-                        epics={epics}
+                      <FormLabel>
+                        {type === "subtask"
+                          ? t("subtasks.parentField")
+                          : t("fields.parent")}
+                      </FormLabel>
+                      <ParentPicker
+                        mode={type === "subtask" ? "subtask" : "epic"}
+                        options={parentOptions}
                         value={field.value ?? null}
                         onChange={field.onChange}
                       />

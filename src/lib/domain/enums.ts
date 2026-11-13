@@ -4,7 +4,7 @@
 export const ORG_ROLES = ["viewer", "member", "admin", "owner"] as const;
 export type OrgRole = (typeof ORG_ROLES)[number];
 
-export const TICKET_TYPES = ["bug", "task", "story", "epic"] as const;
+export const TICKET_TYPES = ["bug", "task", "story", "epic", "subtask"] as const;
 export type TicketType = (typeof TICKET_TYPES)[number];
 
 export const TICKET_PRIORITIES = [

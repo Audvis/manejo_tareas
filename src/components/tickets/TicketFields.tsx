@@ -38,12 +38,22 @@ import {
   type TicketPriority,
   type TicketType,
 } from "@/lib/domain/enums";
+import type { BoardStatus } from "@/lib/board/cards";
 import type { ActionResult } from "@/lib/domain/result";
 import type { TicketPatch } from "@/lib/domain/schemas";
+import { typeChangeAllowed } from "@/lib/domain/subtasks";
 import { setTicketLabels } from "@/server/actions/labels";
-import { deleteTicket, updateTicket } from "@/server/actions/tickets";
+import {
+  deleteTicket,
+  moveTicket,
+  updateTicket,
+} from "@/server/actions/tickets";
 import { AssigneePicker, type PersonOption } from "./AssigneePicker";
-import { EpicPicker, type EpicOption } from "./EpicPicker";
+import {
+  ParentPicker,
+  parentOptionsFor,
+  type ParentOption,
+} from "./ParentPicker";
 import { LabelChip, LabelPicker, type LabelOption } from "./LabelPicker";
 import { PriorityIcon } from "./PriorityIcon";
 import { TicketTypeIcon } from "./TicketTypeIcon";
@@ -59,12 +69,12 @@ function useTicketMutation() {
   function run<T>(
     action: () => Promise<ActionResult<T>>,
     onError?: () => void,
-    onSuccess?: () => void,
+    onSuccess?: (data: T) => void,
   ) {
     startTransition(async () => {
       const result = await action();
       if (result.ok) {
-        onSuccess?.();
+        onSuccess?.(result.data);
         router.refresh();
         return;
       }
@@ -272,15 +282,18 @@ function FieldRow({
 export type TicketFieldsProps = {
   target: TicketTarget;
   canEdit: boolean;
+  ticketKey: string;
   type: TicketType;
   hasChildren: boolean;
+  statusKey: string;
+  statuses: BoardStatus[];
   priority: TicketPriority;
   assigneeId: string | null;
   parentId: string | null;
   dueDate: string | null;
   labels: string[];
   people: PersonOption[];
-  epics: EpicOption[];
+  parentOptions: ParentOption[];
   availableLabels: LabelOption[];
 };
 
@@ -290,6 +303,10 @@ export function TicketFields(props: TicketFieldsProps) {
   const { target, canEdit } = props;
   const { patch } = usePatch(target);
   const labelsMutation = useTicketMutation();
+  const statusMutation = useTicketMutation();
+  const tAll = useTranslations();
+  const tStatus = useTranslations("tickets.status");
+  const [statusKey, setStatusKey] = useState(props.statusKey);
   const [type, setType] = useState(props.type);
   const [priority, setPriority] = useState(props.priority);
   const [assigneeId, setAssigneeId] = useState(props.assigneeId);
@@ -307,8 +324,63 @@ export function TicketFields(props: TicketFieldsProps) {
     patch(build(next), () => setter(previous));
   }
 
+  function changeStatus(next: string) {
+    const previous = statusKey;
+    setStatusKey(next);
+    statusMutation.run(
+      () =>
+        moveTicket({
+          ...target,
+          statusKey: next,
+          afterId: null,
+          beforeId: null,
+        }),
+      () => setStatusKey(previous),
+      (data) => {
+        // Closing a parent with open subtasks is allowed, with a warning.
+        if (data.openSubtasks > 0) {
+          toast.warning(
+            tAll("tickets.subtasks.closeWarning", {
+              key: props.ticketKey,
+              count: data.openSubtasks,
+            }),
+          );
+        }
+      },
+    );
+  }
+
   return (
     <div className="grid gap-4" data-testid="ticket-fields">
+      <FieldRow label={t("fields.status")} htmlFor="field-status">
+        <Select
+          value={statusKey}
+          disabled={!canEdit || statusMutation.pending}
+          onValueChange={(v) => {
+            if (v !== statusKey) changeStatus(v);
+          }}
+        >
+          <SelectTrigger
+            id="field-status"
+            className="w-full"
+            data-testid="field-status"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {props.statuses.map((s) => (
+              <SelectItem
+                key={s.id}
+                value={s.key}
+                data-testid={`status-option-${s.key}`}
+              >
+                {s.name ?? (tStatus.has(s.key) ? tStatus(s.key) : s.key)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FieldRow>
+
       <FieldRow label={t("fields.type")} htmlFor="field-type">
         <Select
           value={type}
@@ -332,7 +404,7 @@ export function TicketFields(props: TicketFieldsProps) {
               <SelectItem
                 key={v}
                 value={v}
-                disabled={v !== "epic" && type === "epic" && props.hasChildren}
+                disabled={!typeChangeAllowed(type, v, props.hasChildren)}
               >
                 <TicketTypeIcon type={v} />
                 {t(`type.${v}`)}
@@ -387,10 +459,16 @@ export function TicketFields(props: TicketFieldsProps) {
       </FieldRow>
 
       {type === "epic" ? null : (
-        <FieldRow label={t("fields.parent")} htmlFor="field-parent">
-          <EpicPicker
+        <FieldRow
+          label={
+            type === "subtask" ? t("subtasks.parentField") : t("fields.parent")
+          }
+          htmlFor="field-parent"
+        >
+          <ParentPicker
             id="field-parent"
-            epics={props.epics}
+            mode={type === "subtask" ? "subtask" : "epic"}
+            options={parentOptionsFor(type, props.parentOptions)}
             value={parentId}
             disabled={!canEdit}
             onChange={(v) =>

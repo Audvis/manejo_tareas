@@ -15,6 +15,7 @@ import { log } from "@/server/log";
 import { loadErrorEvent } from "@/server/queries/errors";
 import { resolveDropRank } from "@/server/services/rank";
 import {
+  closeWarning,
   createTicket as createTicketService,
   moveTicket as moveTicketService,
   resolveMoveTarget,
@@ -94,7 +95,9 @@ export const moveTicket = withAction(
       input.statusKey,
       rank,
     );
-    return { rank: ticket.rank };
+    // Closing a parent with open subtasks is allowed; the UI warns.
+    const openSubtasks = await closeWarning(supabase, ctx, ticket);
+    return { rank: ticket.rank, openSubtasks };
   },
 );
 
@@ -164,7 +167,10 @@ export const getRawPayload = withAction(
 
 const ATTACHMENTS_BUCKET = "attachments";
 
-/** Admin only (TKT-10): removes the storage prefix <org>/<ticket>/ first. */
+/**
+ * Admin only (TKT-10): removes the storage prefix <org>/<ticket>/ first, and
+ * those of its subtasks, which the DB deletes with it (delete_subtasks).
+ */
 export const deleteTicket = withAction(
   "deleteTicket",
   ticketRefSchema,
@@ -172,27 +178,40 @@ export const deleteTicket = withAction(
     await requireOrgRole(input.orgId, "admin");
     const supabase = await createClient();
 
-    const prefix = `${input.orgId}/${input.ticketId}`;
-    const { data: files, error: listError } = await supabase.storage
-      .from(ATTACHMENTS_BUCKET)
-      .list(prefix, { limit: 1000 });
-    if (listError) {
-      log.warn("tickets.delete.storage_list_failed", {
-        orgId: input.orgId,
-        prefix,
-        outcome: listError.name,
-      });
-    } else if (files && files.length > 0) {
-      const paths = files.map((f) => `${prefix}/${f.name}`);
-      const { error: removeError } = await supabase.storage
+    const { data: subtasks, error: subtasksError } = await supabase
+      .from("tickets")
+      .select("id")
+      .eq("organization_id", input.orgId)
+      .eq("parent_id", input.ticketId)
+      .eq("type", "subtask");
+    if (subtasksError) throw toAppError(subtasksError);
+
+    for (const ticketId of [
+      input.ticketId,
+      ...(subtasks ?? []).map((s) => s.id),
+    ]) {
+      const prefix = `${input.orgId}/${ticketId}`;
+      const { data: files, error: listError } = await supabase.storage
         .from(ATTACHMENTS_BUCKET)
-        .remove(paths);
-      if (removeError) {
-        log.warn("tickets.delete.storage_remove_failed", {
+        .list(prefix, { limit: 1000 });
+      if (listError) {
+        log.warn("tickets.delete.storage_list_failed", {
           orgId: input.orgId,
           prefix,
-          outcome: removeError.name,
+          outcome: listError.name,
         });
+      } else if (files && files.length > 0) {
+        const paths = files.map((f) => `${prefix}/${f.name}`);
+        const { error: removeError } = await supabase.storage
+          .from(ATTACHMENTS_BUCKET)
+          .remove(paths);
+        if (removeError) {
+          log.warn("tickets.delete.storage_remove_failed", {
+            orgId: input.orgId,
+            prefix,
+            outcome: removeError.name,
+          });
+        }
       }
     }
 

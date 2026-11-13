@@ -309,7 +309,8 @@
       "bug": "Bug",
       "task": "Task",
       "story": "Story",
-      "epic": "Epic"
+      "epic": "Epic",
+      "subtask": "Subtask"
     },
     "priority": {
       "lowest": "Lowest",
@@ -383,6 +384,24 @@
       "limit": "At most {max} labels.",
       "remove": "Remove {name}"
     },
+    "subtasks": {
+      "title": "Subtasks",
+      "empty": "This ticket has no subtasks yet.",
+      "progress": "{done} of {total} done",
+      "add": "Add subtask",
+      "create": "Create",
+      "added": "Subtask {key} created",
+      "titlePlaceholder": "Subtask title",
+      "show": "Show subtasks",
+      "parentField": "Parent ticket",
+      "parentOf": "Subtask of {key}",
+      "closeWarning": "{key} was closed with {count, plural, one {# open subtask} other {# open subtasks}}.",
+      "parentPicker": {
+        "none": "Choose the parent ticket",
+        "placeholder": "Search bugs, tasks or stories…",
+        "empty": "No bugs, tasks or stories in this project."
+      }
+    },
     "epicPicker": {
       "placeholder": "Search epics…",
       "empty": "No epics in this project."
@@ -394,7 +413,7 @@
     "delete": {
       "action": "Delete ticket",
       "title": "Delete {key}?",
-      "description": "Its comments, attachments and error links will be deleted. This cannot be undone.",
+      "description": "Its subtasks, comments, attachments and error links will be deleted. This cannot be undone.",
       "confirm": "Delete permanently",
       "deleted": "Ticket {key} deleted"
     },
@@ -835,6 +854,10 @@
     "invalid_parent": "Invalid epic: it must be an epic in the same project.",
     "epic_cannot_have_parent": "An epic cannot belong to another epic.",
     "epic_has_children": "You cannot change the type: this epic has child tickets.",
+    "subtask_requires_parent": "A subtask needs a parent ticket.",
+    "invalid_subtask_parent": "A subtask's parent must be a bug, task or story in the same project.",
+    "subtask_type_change": "A subtask cannot change type, and no ticket can become a subtask.",
+    "has_subtasks": "You cannot make it an epic: this ticket has subtasks.",
     "immutable_field": "This field cannot be changed.",
     "assignee_not_member": "The assignee is not a member of the organization.",
     "status_not_in_project": "The status does not belong to this project.",
@@ -891,6 +914,7 @@
     },
     "custom": "The value is not valid.",
     "parent_not_epic": "The parent must be an epic.",
+    "subtask_parent_required": "Choose the subtask's parent ticket.",
     "slug_reserved": "That identifier is reserved.",
     "passwords_mismatch": "Passwords do not match.",
     "slug_confirm_mismatch": "The identifier does not match."

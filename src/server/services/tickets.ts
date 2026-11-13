@@ -5,6 +5,7 @@ import type {
   TicketType,
 } from "@/lib/domain/enums";
 import type { TicketPatch } from "@/lib/domain/schemas";
+import { canHaveSubtasks, openSubtasksWarning } from "@/lib/domain/subtasks";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { AppError, toAppError } from "@/server/db/errors";
 import { nextRank } from "./rank";
@@ -187,6 +188,41 @@ export async function moveTicket(
   if (error) throw toAppError(error);
   if (!data) throw new AppError("internal_error");
   return data as TicketRow;
+}
+
+/** Subtasks of `ticketId` outside a done-category status. */
+export async function countOpenSubtasks(
+  db: Db,
+  ctx: ServiceCtx,
+  ticketId: string,
+): Promise<number> {
+  const { count, error } = await db
+    .from("tickets")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", ctx.orgId)
+    .eq("parent_id", ticketId)
+    .eq("type", "subtask")
+    .neq("status_category", "done");
+  if (error) throw toAppError(error);
+  return count ?? 0;
+}
+
+/**
+ * Open subtasks to warn about after a status change (0 unless the ticket is
+ * now in a done-category status). Closing a parent is never blocked.
+ */
+export async function closeWarning(
+  db: Db,
+  ctx: ServiceCtx,
+  ticket: Pick<TicketRow, "id" | "type" | "status_category">,
+): Promise<number> {
+  if (ticket.status_category !== "done" || !canHaveSubtasks(ticket.type)) {
+    return 0;
+  }
+  return openSubtasksWarning(
+    ticket.status_category,
+    await countOpenSubtasks(db, ctx, ticket.id),
+  );
 }
 
 /** Drop target of a board move: the ticket's project and the status id. */

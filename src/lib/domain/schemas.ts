@@ -77,18 +77,24 @@ export const ticketDescription = z.string().max(100_000);
 export const ticketLabels = z.array(z.string().trim().min(1).max(50)).max(20);
 export const dueDate = z.iso.date();
 
-export const createTicketSchema = z.object({
-  orgId: uuid,
-  projectId: uuid,
-  type: z.enum(TICKET_TYPES),
-  title: ticketTitle,
-  description: ticketDescription.optional(),
-  priority: z.enum(TICKET_PRIORITIES),
-  assigneeId: nullableUuid,
-  parentId: nullableUuid,
-  dueDate: dueDate.nullable(),
-  labels: ticketLabels,
-});
+export const createTicketSchema = z
+  .object({
+    orgId: uuid,
+    projectId: uuid,
+    type: z.enum(TICKET_TYPES),
+    title: ticketTitle,
+    description: ticketDescription.optional(),
+    priority: z.enum(TICKET_PRIORITIES),
+    assigneeId: nullableUuid,
+    parentId: nullableUuid,
+    dueDate: dueDate.nullable(),
+    labels: ticketLabels,
+  })
+  .refine((v) => v.type !== "subtask" || v.parentId !== null, {
+    path: ["parentId"],
+    params: { i18nKey: "validation.subtask_parent_required" },
+    message: "A subtask needs a parent ticket",
+  });
 
 /** One field per call, mirroring update_ticket's allowed patch keys (§4.8). */
 export const ticketPatchSchema = z.discriminatedUnion("field", [

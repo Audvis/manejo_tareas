@@ -7,6 +7,10 @@ import type {
   TicketSource,
   TicketType,
 } from "@/lib/domain/enums";
+import {
+  canHaveSubtasks,
+  SUBTASK_PARENT_TYPES,
+} from "@/lib/domain/subtasks";
 import { createClient } from "@/lib/supabase/server";
 
 export type LabelRef = { id: string; name: string; color: string | null };
@@ -47,6 +51,8 @@ export type TicketDetailData = {
   reporter: { id: string; kind: PrincipalKind; displayName: string } | null;
   labels: LabelRef[];
   parent: TicketRef | null;
+  parentEpic: { id: string; key: string } | null;
+  /** Epic children for an epic, subtasks for a bug/task/story. */
   children: ChildTicket[];
 };
 
@@ -105,12 +111,13 @@ export const getTicketByKey = cache(
           .maybeSingle(),
         t.parent_id
           ? supabase
-              .from("tickets")
-              .select("id, key, title, type")
+              .from("ticket_cards")
+              .select("id, key, title, type, parent_id, parent_key")
               .eq("id", t.parent_id)
               .maybeSingle()
           : Promise.resolve({ data: null }),
-        t.type === "epic"
+        // Epic children, or the subtasks of a bug/task/story.
+        t.type === "epic" || canHaveSubtasks(t.type)
           ? supabase
               .from("ticket_cards")
               .select(
@@ -121,6 +128,7 @@ export const getTicketByKey = cache(
           : Promise.resolve({ data: [] }),
       ]);
     if (!project.data || !status.data) return null;
+    const parentRow = parent.data;
 
     return {
       id: t.id,
@@ -158,7 +166,19 @@ export const getTicketByKey = cache(
           }
         : null,
       labels: asLabels(card.data?.labels),
-      parent: parent.data,
+      parent: parentRow
+        ? {
+            id: parentRow.id!,
+            key: parentRow.key!,
+            title: parentRow.title!,
+            type: parentRow.type!,
+          }
+        : null,
+      // A subtask's breadcrumb also shows the parent's epic.
+      parentEpic:
+        parentRow?.parent_id && parentRow.parent_key
+          ? { id: parentRow.parent_id, key: parentRow.parent_key }
+          : null,
       children: (children.data ?? []).map((c) => ({
         id: c.id,
         key: c.key,
@@ -173,20 +193,29 @@ export const getTicketByKey = cache(
   },
 );
 
-/** Epics of a project for the parent picker (excluding `exceptId`). */
-export const listEpics = cache(
+/**
+ * Parent picker options of a project (excluding `exceptId`): epics (parents
+ * of bug/task/story) and bug/task/story tickets (parents of subtasks).
+ */
+export const listParentOptions = cache(
   async (projectId: string, exceptId?: string): Promise<TicketRef[]> => {
     const supabase = await createClient();
-    let query = supabase
-      .from("tickets")
-      .select("id, key, title, type")
-      .eq("project_id", projectId)
-      .eq("type", "epic")
-      .order("number", { ascending: false })
-      .limit(200);
-    if (exceptId) query = query.neq("id", exceptId);
-    const { data } = await query;
-    return data ?? [];
+    const query = (types: TicketType[], limit: number) => {
+      let q = supabase
+        .from("tickets")
+        .select("id, key, title, type")
+        .eq("project_id", projectId)
+        .in("type", types)
+        .order("number", { ascending: false })
+        .limit(limit);
+      if (exceptId) q = q.neq("id", exceptId);
+      return q;
+    };
+    const [epics, parents] = await Promise.all([
+      query(["epic"], 200),
+      query([...SUBTASK_PARENT_TYPES], 300),
+    ]);
+    return [...(epics.data ?? []), ...(parents.data ?? [])];
   },
 );
 
@@ -237,21 +266,26 @@ export async function listRecentTickets(
   return Object.fromEntries(entries);
 }
 
-/** Epics per project for the create dialog (open projects only). */
-export async function listEpicsByProject(
+/** Parent picker options per project for the create dialog (open projects only). */
+export async function listParentOptionsByProject(
   projectIds: string[],
 ): Promise<Record<string, TicketRef[]>> {
   if (projectIds.length === 0) return {};
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("tickets")
-    .select("id, key, title, type, project_id")
-    .in("project_id", projectIds)
-    .eq("type", "epic")
-    .order("number", { ascending: false })
-    .limit(500);
+  const query = (types: TicketType[], limit: number) =>
+    supabase
+      .from("tickets")
+      .select("id, key, title, type, project_id")
+      .in("project_id", projectIds)
+      .in("type", types)
+      .order("number", { ascending: false })
+      .limit(limit);
+  const [epics, parents] = await Promise.all([
+    query(["epic"], 500),
+    query([...SUBTASK_PARENT_TYPES], 1000),
+  ]);
   const out: Record<string, TicketRef[]> = {};
-  for (const row of data ?? []) {
+  for (const row of [...(epics.data ?? []), ...(parents.data ?? [])]) {
     (out[row.project_id] ??= []).push({
       id: row.id,
       key: row.key,

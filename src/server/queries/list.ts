@@ -7,6 +7,7 @@ import {
   TICKET_TYPES,
 } from "@/lib/domain/enums";
 import { toPrefixTsQuery } from "@/lib/domain/search";
+import { showSubtasks } from "@/lib/domain/subtasks";
 import { parseTicketKey } from "@/lib/domain/ticket-key";
 import { createClient } from "@/lib/supabase/server";
 import { toAppError } from "@/server/db/errors";
@@ -48,6 +49,7 @@ export const listSearchSchema = z.object({
   type: csv(z.enum(TICKET_TYPES)).optional(),
   label: csv(labelName).optional(),
   source: csv(z.enum(TICKET_SOURCES)).optional(),
+  subtasks: z.string().optional().catch(undefined),
   q: z.string().trim().max(200).optional().catch(undefined),
   sort: z.enum(LIST_SORTS).optional().catch(undefined),
   dir: z.enum(["asc", "desc"]).optional().catch(undefined),
@@ -61,6 +63,8 @@ export type ListFilters = {
   type: (typeof TICKET_TYPES)[number][];
   label: string[];
   source: (typeof TICKET_SOURCES)[number][];
+  /** Subtasks are hidden unless `subtasks=1` or `type` includes subtask. */
+  subtasks: boolean;
   q: string;
   sort: ListSort;
   dir: "asc" | "desc";
@@ -83,6 +87,7 @@ export function parseListParams(raw: RawParams): ListFilters {
     type: p.type ?? [],
     label: p.label ?? [],
     source: p.source ?? [],
+    subtasks: showSubtasks({ subtasks: p.subtasks, types: p.type }),
     q: p.q ?? "",
     sort: p.sort ?? "updated",
     dir: p.dir ?? "desc",
@@ -141,6 +146,7 @@ export async function listTickets(input: {
   if (f.status.length > 0) query = query.in("status_key", f.status);
   if (f.priority.length > 0) query = query.in("priority", f.priority);
   if (f.type.length > 0) query = query.in("type", f.type);
+  if (!f.subtasks) query = query.neq("type", "subtask");
   if (f.source.length > 0) query = query.in("source", f.source);
   if (labelIds.length > 0) query = query.overlaps("label_ids", labelIds);
 

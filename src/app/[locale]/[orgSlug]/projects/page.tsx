@@ -27,7 +27,7 @@ import {
   listProjects,
 } from "@/server/queries/projects";
 import {
-  listEpicsByProject,
+  listParentOptionsByProject,
   listLabels,
   listRecentTickets,
 } from "@/server/queries/tickets";
@@ -54,14 +54,14 @@ export default async function ProjectsPage({
 
   const projects = await listProjects(org.id, showArchived);
   const active = projects.filter((p) => p.archived_at === null);
-  const [t, openCounts, recent, members, labels, epics] = await Promise.all([
+  const [t, openCounts, recent, members, labels, parents] = await Promise.all([
     getTranslations("projects"),
     countOpenTickets(projects.map((p) => p.id)),
     listRecentTickets(projects.map((p) => p.id)),
     canWrite ? listMembers(org.id) : Promise.resolve([]),
     canWrite ? listLabels(org.id) : Promise.resolve([]),
     canWrite
-      ? listEpicsByProject(active.map((p) => p.id))
+      ? listParentOptionsByProject(active.map((p) => p.id))
       : Promise.resolve({}),
   ]);
 
@@ -93,7 +93,7 @@ export default async function ProjectsPage({
                 avatarUrl: m.avatarUrl,
               }))}
               labels={labels}
-              epicsByProject={epics}
+              parentsByProject={parents}
               triggerVariant="outline"
             />
           ) : null}
