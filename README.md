@@ -34,6 +34,8 @@ Construido con Next.js 16 (App Router), Supabase (Postgres, Auth, Realtime y Sto
 - Invitaciones por enlace copiable, registro con contraseña o enlace mágico, recuperación de contraseña.
 - Proyectos con clave propia (`OPS`, `WEB`…) y numeración correlativa de tickets (`OPS-12`), archivables.
 - Tickets de tipo bug, tarea, historia y épica, con prioridad, responsable, etiquetas, fecha límite y épica padre.
+- Subtareas: tickets completos de tipo `subtask` (clave, estado, responsable, prioridad, fecha, etiquetas, comentarios, adjuntos e historial propios). Jerarquía épica → bug/tarea/historia → subtarea. El padre es obligatorio y debe ser un bug, tarea o historia del mismo proyecto; una subtarea no cambia de tipo, ningún ticket se convierte en subtarea y un ticket con subtareas no puede volverse épica. Postgres aplica estas reglas. Al borrar el padre se borran sus subtareas. El detalle del padre muestra el progreso ("2 de 4 hechas"), la lista y un formulario "Agregar subtarea"; la subtarea muestra la ruta a su padre y a la épica. Cerrar un padre con subtareas abiertas está permitido y avisa cuántas quedan abiertas (tablero, detalle y MCP).
+- Tablero y lista ocultan las subtareas por defecto; el interruptor "Mostrar subtareas" (`?subtasks=1` en la URL) las muestra con la clave de su padre, y en la lista el filtro `type=subtask` también las muestra. La lista sigue al tablero para que ambos cuenten los mismos tickets.
 - Tablero Kanban con arrastrar y soltar (también con teclado) y actualización en tiempo real entre pestañas y usuarios.
 - Vista de lista con búsqueda, filtros y orden guardados en la URL, paginación y panel lateral de detalle.
 - Comentarios en Markdown sanitizado, adjuntos en Supabase Storage con vista previa, e historial de actividad de cada cambio.
@@ -248,7 +250,7 @@ Para parar Supabase: `npm run db:stop`.
 | `viewer@demo.local` | Viewer de Demo (interfaz en inglés) |
 | `owner@acme.local`  | Owner de Acme                       |
 
-Organizaciones: **Demo** (`/es/demo`, proyectos `OPS`, `WEB` y `LOAD`) y **Acme** (`/es/acme`, proyecto `CORE`). Incluye unos 30 tickets, una épica `WEB-1` con hijos, comentarios, un error de Sentry enlazado a `OPS-7`, una alarma de CloudWatch en `OPS-8` y una integración de cada tipo con secretos locales fijos. Los adjuntos no se pueden sembrar por SQL: súbelos desde un ticket.
+Organizaciones: **Demo** (`/es/demo`, proyectos `OPS`, `WEB` y `LOAD`) y **Acme** (`/es/acme`, proyecto `CORE`). Incluye unos 30 tickets, una épica `WEB-1` con hijos, las subtareas `OPS-13` y `OPS-14` de la historia `OPS-10`, comentarios, un error de Sentry enlazado a `OPS-7`, una alarma de CloudWatch en `OPS-8` y una integración de cada tipo con secretos locales fijos. Los adjuntos no se pueden sembrar por SQL: súbelos desde un ticket.
 
 ## Scripts
 
@@ -388,11 +390,11 @@ El valor de la cabecera va en `env` para evitar problemas con los espacios en lo
 | `list_statuses`     | Estados de un proyecto, para saber a dónde se puede mover un ticket                                                       |
 | `list_members`      | Miembros con id, nombre, correo y rol                                                                                     |
 | `search_tickets`    | Búsqueda con filtros (proyecto, estado, responsable, prioridad, tipo, etiqueta, origen, fecha, texto), orden y paginación |
-| `get_ticket`        | Ticket completo con hijos, comentarios, adjuntos (metadatos) y errores asociados                                          |
+| `get_ticket`        | Ticket completo con padre, hijos, subtareas y su progreso, comentarios, adjuntos (metadatos) y errores asociados          |
 | `get_error_event`   | Contexto completo de un error: grupo, eventos recientes, payload crudo y evento enriquecido de Sentry                     |
-| `create_ticket`     | Crea un ticket                                                                                                            |
+| `create_ticket`     | Crea un ticket; `type: "subtask"` exige `parent` (clave o id de un bug, tarea o historia del proyecto)                    |
 | `update_ticket`     | Cambia título, descripción, prioridad, tipo, etiquetas, épica o fecha límite                                              |
-| `transition_ticket` | Mueve un ticket a otro estado                                                                                             |
+| `transition_ticket` | Mueve un ticket a otro estado; al cerrar un padre devuelve `openSubtasks` y un aviso si quedan subtareas abiertas         |
 | `assign_ticket`     | Asigna o desasigna (por id o correo de un miembro)                                                                        |
 | `add_comment`       | Añade un comentario en Markdown                                                                                           |
 
@@ -721,6 +723,8 @@ Mejoras técnicas previstas: secretos cifrados con Supabase Vault, reglas de enr
 ## English summary
 
 **Manejo de Tareas** is a multi-tenant, Jira-style issue tracker built with Next.js 16, Supabase and shadcn/ui. It has three parts: a task manager (organizations, projects, Kanban board, list view, comments, attachments, activity history, Spanish and English UI), an **MCP server** at `/api/mcp` with 11 tools so AI agents (Kiro, Claude Desktop, Cursor) can work on tickets using per-organization API tokens, and an **error ingestion pipeline** that turns Sentry, CloudWatch Alarms (SNS), CloudWatch Logs (through the included SAM Lambda) and a generic HMAC-signed webhook into deduplicated bug tickets with full debugging context.
+
+Subtasks are full tickets of type `subtask` under a bug, task or story of the same project (epic → bug/task/story → subtask). Postgres enforces the hierarchy, and deleting a parent deletes its subtasks. The parent's detail shows progress and an inline "Add subtask" form, and a subtask's breadcrumb links to its parent and epic. The board and the list hide subtasks by default; "Show subtasks" (`?subtasks=1`) or the list filter `type=subtask` shows them. Closing a parent with open subtasks is allowed with a warning, and MCP `transition_ticket` returns `openSubtasks`.
 
 Quick start: Docker Desktop and Node 22, then `npm ci`, `npm run db:start`, `npm run db:reset`, copy `.env.example` to `.env.local` with the keys from `npx supabase status`, and `npm run dev`. Sign in at http://localhost:3000 as `owner@demo.local` / `Demo1234!` (local only). The sections above cover MCP client setup, the integration guides, the webhook spec and deployment.
 
