@@ -22,6 +22,7 @@
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "seed:bulk": "tsx scripts/seed-bulk.ts",
     "check:concurrency": "tsx scripts/concurrency-check.ts",
+    "check:hierarchy-race": "tsx scripts/hierarchy-race-check.ts",
     "check:i18n": "tsx scripts/check-i18n-keys.ts",
     "check:no-admin-in-client": "tsx scripts/check-no-admin-in-client.ts",
     "check:sam-yaml": "tsx scripts/check-sam-yaml.ts",
