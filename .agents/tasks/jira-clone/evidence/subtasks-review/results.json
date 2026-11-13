@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "name": "login as owner@demo.local lands on the OPS board",
+      "ok": true,
+      "detail": "http://localhost:3000/es/demo/projects/OPS/board"
+    },
+    {
+      "name": "board drag: OPS-10 (1 open subtask) into Hecho warns exactly once",
+      "ok": true,
+      "detail": "toasts=1 \"OPS-10 se cerró con 1 subtarea abierta.\"; DB status_category=done"
+    },
+    {
+      "name": "board reorder within Hecho: OPS-10 moves, no new warning",
+      "ok": true,
+      "detail": "done order OPS-1,OPS-10,OPS-6,OPS-11,OPS-16 -> OPS-10,OPS-1,OPS-6,OPS-11,OPS-16; rank a0V -> Zz; warnings still 1"
+    },
+    {
+      "name": "detail Status: done -> en curso does not warn, en curso -> hecho warns once (OPS-16)",
+      "ok": true,
+      "detail": "reopen: 0 warnings; close: \"OPS-16 se cerró con 1 subtarea abierta.\""
+    },
+    {
+      "name": "parent picker: after 320 newer tasks, OPS-13 still shows its parent OPS-10 and search finds old OPS-3",
+      "ok": true,
+      "detail": "324 newer bug/task/story; field \"OPS-10Migrar cron jobs a colas\"; preloaded 301 options without OPS-3; search \"OPS-3\" -> OPS-3,OPS-337,OPS-336,OPS-335,OPS-334,OPS-333,OPS-332,OPS-331,OPS-330,OPS-329,OPS-328,OPS-327,OPS-326,OPS-325,OPS-324,OPS-323,OPS-322,OPS-321,OPS-320,OPS-319; DB parent OPS-3; field after reload \"OPS-3Panel de métricas de colas\""
+    },
+    {
+      "name": "parent picker search by title in the create dialog (subtask type)",
+      "ok": true,
+      "detail": "searched \"Logs duplicados\", picked OPS-5; DB OPS-338|subtask|OPS-5"
+    },
+    {
+      "name": "list: type=subtask checks and locks 'Mostrar subtareas'; default unchecked",
+      "ok": true,
+      "detail": "type=subtask: checked+disabled; default: unchecked+enabled"
+    },
+    {
+      "name": "delete text: story mentions subtasks, epic and subtask do not (ES and EN)",
+      "ok": true,
+      "detail": "es:OPS-16: \"Se eliminarán sus subtareas, comentarios, adjuntos y vínculos con errores. Esta acción no se puede deshacer.\" | es:OPS-13: \"Se eliminarán sus comentarios, adjuntos y vínculos con errores. Esta acción no se puede deshacer.\" | en:OPS-16: \"Its subtasks, comments, attachments and error links will be deleted. This cannot be undone.\" | en:WEB-1: \"Its comments, attachments and error links will be deleted. This cannot be undone.\""
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh"
+  ]
+}
