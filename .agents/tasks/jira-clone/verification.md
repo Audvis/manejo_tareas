@@ -242,3 +242,56 @@ Static checks (all exit 0, at `892e058`): `npm run format:check`, `npm run lint`
   - Console: only the known 404 resource. The dev log has no errors.
 
 Local DB side effects (not reset): two API tokens named `round2 smoke` / `round2 revoked` (both revoked), the smoke's tickets and comments, and one PNG attachment on OPS-5. `npm run db:reset` restores the seed. The dev server was stopped.
+
+## Feature: subtasks
+
+Scope: subtasks as full tickets of type `subtask` (user decisions 1 A, 2 "hidden until the filter is on", 3 A). Environment: Windows, PowerShell, Node 22, Next 16 (`next dev`), Docker running, Supabase local stack up. Evidence files are in `evidence/subtasks/`.
+
+Commits: `4175a08` type, DB rules, cascade delete, seed and pgTAP; `28914f1` UI, queries and actions (wip, recovered after the interrupted run); `edcdae1` breadcrumb, MCP parent/subtasks and close warning; `c7f535c` UI and MCP evidence; `80362fc` README.
+
+Recovery of the interrupted work: three files were cut mid-write by shell interpolation. `TicketDetail.tsx` had lost two template literals (the progress bar width and the subtask link `href`), and `ticket-detail.ts` had two literal `` `n `` sequences instead of newlines. They were fixed, the missing es/en messages were added, and the tree typechecked before the wip commit.
+
+Decisions:
+- The list follows the board: subtasks are hidden by default and shown with "Mostrar subtareas" / "Show subtasks" (`?subtasks=1`) or with the type filter `type=subtask`. Both views count the same tickets. "Limpiar filtros" also clears `subtasks`.
+- MCP `create_ticket` and `update_ticket` keep the single `parent` argument. It takes a ticket key or a uuid, so it covers both parentKey and parentId. `search_tickets` returns subtasks unless `type` filters them out, as before (agents see everything).
+- MCP `get_ticket` returns `parent`, `children` (tickets of an epic), `subtasks` and `subtaskProgress` ({done, total}). Before this feature, only epics had children, so `children` keeps its meaning.
+- `transition_ticket` returns `openSubtasks` (0 unless the ticket landed in a done status) and a `warning` string when it is above 0. The board (drag or card menu) and the detail status field share the `moveTicket` action and show a warning toast without blocking.
+- The detail sidebar gained a Status field so the warning can be shown from the detail view.
+- Subtask icon: `CornerDownRight` in teal.
+- `npm run db:types` produced no diff (the types were updated in `4175a08`).
+
+Static checks (all exit 0): `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` (20 files, 225 tests, including `src/lib/domain/subtasks.test.ts`), `npm run build`, `npm run check:i18n` (722 keys per locale).
+
+Database: `npx supabase db reset`, then `npx supabase test db`: 6 files, 183 tests, PASS (`006_subtasks.test.sql` covers the rules, codes and cascade delete).
+
+UI (`subtasks-ui.mjs`, `playwright-core` driving headless Edge from a temp folder outside the repo, owner@demo.local in org `demo`; output in `ui.txt`, screenshots and `results.json` in `evidence/subtasks/`): 11/11 checks passed.
+- The board hides OPS-13, OPS-14 and the MCP-created subtasks by default (01). The toggle sets `?subtasks=1`, survives a reload, and OPS-14 shows its parent `OPS-10` (02).
+- OPS-10 detail: "1 de 2 hechas"; the inline "Agregar subtarea" created OPS-25 (DB: type subtask, parent OPS-10), and the progress became "1 de 3 hechas" (03).
+- The create dialog with type Subtarea hides the epic picker, blocks submit without a parent ("Elige el ticket padre de la subtarea.") (04), and offers 16 options, all bug/task/story (05). It created OPS-26 under OPS-3.
+- Breadcrumbs: OPS-25 shows `.../OPS-10/OPS-25`. OPS-23 shows `Proyectos / Operaciones / Épica OPS-21 / Historia OPS-22 / Subtarea OPS-23` (06).
+- The detail Status field moved OPS-10 to Hecho with the toast "OPS-10 se cerró con 2 subtareas abiertas." and DB `status_category=done` (07).
+- A pointer drag of OPS-3 to the Hecho column showed "OPS-3 se cerró con 1 subtarea abierta." and the move was saved (08).
+- List: the default view has 18 rows and no subtasks. `?type=subtask` lists exactly the 8 subtasks returned by SQL (09).
+- EN: "Show subtasks" (10). OPS-22 shows "Subtasks" and "0 of 2 done" (12). The delete confirmation reads "Its subtasks, comments, attachments and error links will be deleted." (11). The ES confirmation reads "Se eliminarán sus subtareas, ...".
+- Console: one 404 resource and three hydration warnings. The dev log shows that the warnings are the `caret-color: transparent` style that Playwright injects for screenshots, as in earlier features. The dev log also has `Invalid Refresh Token` auth errors around the MCP smoke. They do not come from the subtask changes.
+
+MCP (`mcp-subtasks.ts`; tokens inserted with the service role and redacted, the active one revoked afterwards; output in `mcp.txt`):
+- The unmodified full `npm run mcp:smoke` passed 55/55 checks and exited 0.
+- Subtask walkthrough, 20/20 checks passed:
+  - The tool schemas list type `subtask`, and `get_ticket` / `transition_ticket` expose `parent`, `subtasks` and `openSubtasks`.
+  - It created epic OPS-21, story OPS-22 under it, and subtasks OPS-23 (parent by key) and OPS-24 (parent by id).
+  - `get_ticket OPS-22` returned subtasks OPS-23 and OPS-24, `subtaskProgress {done:0,total:2}` and parent OPS-21. `get_ticket OPS-23` returned parent OPS-22.
+  - `search_tickets type=[subtask]` returned only subtasks, each with its `parentKey`.
+  - `transition_ticket OPS-22 done` succeeded with `openSubtasks: 2` and "Closed with 2 open subtasks.". OPS-1 (no subtasks) returned `openSubtasks: 0` and no warning.
+- Negative cases, all rejected with the expected code:
+  - Subtask under epic OPS-21: `invalid_subtask_parent`.
+  - Subtask under subtask OPS-23: `invalid_subtask_parent`.
+  - Subtask without a parent: `subtask_requires_parent`.
+  - Parent in another project (WEB-2): `invalid_subtask_parent`.
+  - Changing a subtask's type: `subtask_type_change`.
+  - Turning task OPS-9 into a subtask: `subtask_type_change`.
+  - Turning OPS-10 (has subtasks) into an epic: `has_subtasks`.
+  - Clearing a subtask's parent: `subtask_requires_parent`.
+  - The first run also tried to make OPS-17 an epic. OPS-17 already has an epic parent, so the DB returned `epic_cannot_have_parent` first, which is correct. The case was moved to OPS-10, which has no epic.
+
+Local DB side effects (not reset): two runs of the MCP walkthrough (OPS-15 to OPS-24, including the smoke's tickets), two revoked tokens per run, OPS-25 and OPS-26 from the UI, and OPS-1, OPS-3, OPS-10 and OPS-22 moved to done. `npm run db:reset` restores the seed. The dev server was stopped, and port 3000 is free.

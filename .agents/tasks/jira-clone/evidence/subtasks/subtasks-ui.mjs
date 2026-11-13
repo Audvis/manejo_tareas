@@ -96,7 +96,6 @@ await check("parent detail OPS-10: progress and inline 'Agregar subtarea'", asyn
   return `${before} -> 1 de 3 hechas; DB ${key} type=subtask parent=OPS-10`;
 });
 
-let dialogKey = "";
 await check("create dialog: type subtask requires a bug/task/story parent and hides the epic picker", async () => {
   await p.goto(`${BASE}/es/demo/projects/OPS/board`);
   await p.getByTestId("create-ticket").click();
@@ -117,7 +116,6 @@ await check("create dialog: type subtask requires a bug/task/story parent and hi
   await p.getByTestId("create-ticket-submit").click();
   await toastText(/Ticket OPS-\d+ creado/);
   const [key, parent, type] = ticketBy("Subtarea creada desde el diálogo").split("|");
-  dialogKey = key;
   assert(parent === "OPS-3" && type === "subtask", `db ${key} parent=${parent} type=${type}`);
   return `validation shown without parent; ${options.length} options, types {${types}}; DB ${key} type=subtask parent=OPS-3`;
 });
