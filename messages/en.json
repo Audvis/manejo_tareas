@@ -413,7 +413,8 @@
     "delete": {
       "action": "Delete ticket",
       "title": "Delete {key}?",
-      "description": "Its subtasks, comments, attachments and error links will be deleted. This cannot be undone.",
+      "description": "Its comments, attachments and error links will be deleted. This cannot be undone.",
+      "descriptionWithSubtasks": "Its subtasks, comments, attachments and error links will be deleted. This cannot be undone.",
       "confirm": "Delete permanently",
       "deleted": "Ticket {key} deleted"
     },

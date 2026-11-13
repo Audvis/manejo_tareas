@@ -41,7 +41,7 @@ import {
 import type { BoardStatus } from "@/lib/board/cards";
 import type { ActionResult } from "@/lib/domain/result";
 import type { TicketPatch } from "@/lib/domain/schemas";
-import { typeChangeAllowed } from "@/lib/domain/subtasks";
+import { canHaveSubtasks, typeChangeAllowed } from "@/lib/domain/subtasks";
 import { setTicketLabels } from "@/server/actions/labels";
 import {
   deleteTicket,
@@ -541,10 +541,12 @@ export function TicketFields(props: TicketFieldsProps) {
 export function DeleteTicketButton({
   target,
   ticketKey,
+  type,
   redirectTo,
 }: {
   target: TicketTarget;
   ticketKey: string;
+  type: TicketType;
   redirectTo: string;
 }) {
   const t = useTranslations("tickets.delete");
@@ -568,7 +570,12 @@ export function DeleteTicketButton({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("title", { key: ticketKey })}</AlertDialogTitle>
-          <AlertDialogDescription>{t("description")}</AlertDialogDescription>
+          <AlertDialogDescription>
+            {/* Only bug/task/story take subtasks with them (delete_subtasks). */}
+            {canHaveSubtasks(type)
+              ? t("descriptionWithSubtasks")
+              : t("description")}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>

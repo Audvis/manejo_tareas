@@ -413,7 +413,8 @@
     "delete": {
       "action": "Eliminar ticket",
       "title": "¿Eliminar {key}?",
-      "description": "Se eliminarán sus subtareas, comentarios, adjuntos y vínculos con errores. Esta acción no se puede deshacer.",
+      "description": "Se eliminarán sus comentarios, adjuntos y vínculos con errores. Esta acción no se puede deshacer.",
+      "descriptionWithSubtasks": "Se eliminarán sus subtareas, comentarios, adjuntos y vínculos con errores. Esta acción no se puede deshacer.",
       "confirm": "Eliminar definitivamente",
       "deleted": "Ticket {key} eliminado"
     },

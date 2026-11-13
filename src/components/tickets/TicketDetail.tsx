@@ -435,6 +435,7 @@ export async function TicketDetail({
               <DeleteTicketButton
                 target={target}
                 ticketKey={ticket.key}
+                type={ticket.type}
                 redirectTo={`/${orgSlug}/projects/${ticket.project.key}/board`}
               />
             </div>
