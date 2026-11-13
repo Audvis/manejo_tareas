@@ -55,7 +55,10 @@ export const listMembers = cache(
   },
 );
 
-/** Open (not done) ticket count per project, using HEAD count queries. */
+/**
+ * Open (not done) ticket count per project, using HEAD count queries.
+ * Subtasks are excluded, like on the default board.
+ */
 export async function countOpenTickets(
   projectIds: string[],
 ): Promise<Map<string, number>> {
@@ -66,6 +69,7 @@ export async function countOpenTickets(
         .from("tickets")
         .select("id", { count: "exact", head: true })
         .eq("project_id", id)
+        .neq("type", "subtask")
         .neq("status_category", "done");
       return [id, count ?? 0] as const;
     }),
