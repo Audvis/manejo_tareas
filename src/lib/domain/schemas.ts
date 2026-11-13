@@ -115,6 +115,14 @@ export type TicketPatch = z.infer<typeof ticketPatchSchema>;
 export const projectRefSchema = z.object({ orgId: uuid, projectId: uuid });
 export const ticketRefSchema = z.object({ orgId: uuid, ticketId: uuid });
 
+/** Subtask parent picker search (bug/task/story of the project). */
+export const searchParentsSchema = z.object({
+  orgId: uuid,
+  projectId: uuid,
+  q: z.string().trim().min(1).max(100),
+  exceptId: uuid.nullable().optional(),
+});
+
 export const updateTicketSchema = z.object({
   orgId: uuid,
   ticketId: uuid,

@@ -62,7 +62,7 @@ export async function loadTicketDetail(
     errors,
   ] = await Promise.all([
     listMembers(ctx.org.id),
-    listParentOptions(ticket.project.id, ticket.id),
+    listParentOptions(ticket.project.id, ticket.id, ticket.parentId),
     listStatuses(ticket.project.id),
     listLabels(ctx.org.id),
     listComments(supabase, orgCtx, ticket.id),

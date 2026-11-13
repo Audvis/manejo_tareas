@@ -7,8 +7,11 @@ import type {
   TicketSource,
   TicketType,
 } from "@/lib/domain/enums";
+import { toPrefixTsQuery } from "@/lib/domain/search";
 import { canHaveSubtasks, SUBTASK_PARENT_TYPES } from "@/lib/domain/subtasks";
+import { TICKET_KEY_REGEX } from "@/lib/domain/ticket-key";
 import { createClient } from "@/lib/supabase/server";
+import { toAppError } from "@/server/db/errors";
 
 export type LabelRef = { id: string; name: string; color: string | null };
 export type TicketRef = {
@@ -195,7 +198,11 @@ export const getTicketByKey = cache(
  * of bug/task/story) and bug/task/story tickets (parents of subtasks).
  */
 export const listParentOptions = cache(
-  async (projectId: string, exceptId?: string): Promise<TicketRef[]> => {
+  async (
+    projectId: string,
+    exceptId?: string,
+    currentParentId?: string | null,
+  ): Promise<TicketRef[]> => {
     const supabase = await createClient();
     const query = (types: TicketType[], limit: number) => {
       let q = supabase
@@ -212,9 +219,65 @@ export const listParentOptions = cache(
       query(["epic"], 200),
       query([...SUBTASK_PARENT_TYPES], 300),
     ]);
-    return [...(epics.data ?? []), ...(parents.data ?? [])];
+    const options = [...(epics.data ?? []), ...(parents.data ?? [])];
+    // The current parent may be older than the newest 200/300: always offer
+    // it, so the Parent field shows it.
+    if (currentParentId && !options.some((o) => o.id === currentParentId)) {
+      const { data: current } = await supabase
+        .from("tickets")
+        .select("id, key, title, type")
+        .eq("project_id", projectId)
+        .eq("id", currentParentId)
+        .maybeSingle();
+      if (current) options.push(current);
+    }
+    return options;
   },
 );
+
+/** Escapes a value for a PostgREST `or()` filter. */
+function quote(value: string): string {
+  return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+/**
+ * Server-side search for the subtask parent picker: bug/task/story tickets
+ * of the project whose key or text matches `q` (any age), newest first.
+ */
+export async function searchSubtaskParents(input: {
+  orgId: string;
+  projectId: string;
+  q: string;
+  exceptId?: string | null;
+  limit?: number;
+}): Promise<TicketRef[]> {
+  const tsquery = toPrefixTsQuery(input.q);
+  const upper = input.q.trim().toUpperCase();
+  const key = TICKET_KEY_REGEX.test(upper) ? upper : null;
+  if (!tsquery && !key) return [];
+  const supabase = await createClient();
+  let query = supabase
+    .from("tickets")
+    .select("id, key, title, type")
+    .eq("organization_id", input.orgId)
+    .eq("project_id", input.projectId)
+    .in("type", [...SUBTASK_PARENT_TYPES]);
+  if (input.exceptId) query = query.neq("id", input.exceptId);
+  if (tsquery && key) {
+    query = query.or(
+      `key.eq.${key},search_vector.fts(simple).${quote(tsquery)}`,
+    );
+  } else if (tsquery) {
+    query = query.textSearch("search_vector", tsquery, { config: "simple" });
+  } else if (key) {
+    query = query.eq("key", key);
+  }
+  const { data, error } = await query
+    .order("number", { ascending: false })
+    .limit(input.limit ?? 20);
+  if (error) throw toAppError(error);
+  return data ?? [];
+}
 
 /** Org labels for the label picker. */
 export const listLabels = cache(async (orgId: string): Promise<LabelRef[]> => {

@@ -381,6 +381,7 @@ export async function TicketDetail({
             <CardContent className="grid gap-4">
               <TicketFields
                 target={target}
+                projectId={ticket.project.id}
                 canEdit={canEdit}
                 ticketKey={ticket.key}
                 type={ticket.type}

@@ -281,6 +281,7 @@ function FieldRow({
 
 export type TicketFieldsProps = {
   target: TicketTarget;
+  projectId: string;
   canEdit: boolean;
   ticketKey: string;
   type: TicketType;
@@ -471,6 +472,11 @@ export function TicketFields(props: TicketFieldsProps) {
             options={parentOptionsFor(type, props.parentOptions)}
             value={parentId}
             disabled={!canEdit}
+            search={{
+              orgId: target.orgId,
+              projectId: props.projectId,
+              exceptId: target.ticketId,
+            }}
             onChange={(v) =>
               change(setParentId, parentId, v, (value) => ({
                 field: "parent_id",

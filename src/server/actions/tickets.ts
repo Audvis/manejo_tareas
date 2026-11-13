@@ -4,6 +4,7 @@ import {
   createTicketSchema,
   errorEventRefSchema,
   moveTicketSchema,
+  searchParentsSchema,
   ticketRefSchema,
   updateTicketSchema,
 } from "@/lib/domain/schemas";
@@ -13,6 +14,7 @@ import { requireActionUser, requireOrgRole } from "@/server/auth/require";
 import { AppError, toAppError } from "@/server/db/errors";
 import { log } from "@/server/log";
 import { loadErrorEvent } from "@/server/queries/errors";
+import { searchSubtaskParents } from "@/server/queries/tickets";
 import { resolveDropRank } from "@/server/services/rank";
 import {
   closeWarning,
@@ -104,6 +106,19 @@ export const moveTicket = withAction(
       previousCategory,
     );
     return { rank: ticket.rank, openSubtasks };
+  },
+);
+
+/**
+ * Subtask parent picker search: bug/task/story tickets of the project of any
+ * age (the preloaded options only hold the newest ones). RLS scopes the read.
+ */
+export const searchParentOptions = withAction(
+  "searchParentOptions",
+  searchParentsSchema,
+  async (input) => {
+    await requireActionUser();
+    return searchSubtaskParents(input);
   },
 );
 

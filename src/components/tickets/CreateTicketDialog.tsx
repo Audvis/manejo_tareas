@@ -325,6 +325,7 @@ export function CreateTicketDialog({
                         options={parentOptions}
                         value={field.value ?? null}
                         onChange={field.onChange}
+                        search={projectId ? { orgId, projectId } : undefined}
                       />
                       <TranslatedFormMessage />
                     </FormItem>
