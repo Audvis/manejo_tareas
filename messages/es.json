@@ -297,6 +297,7 @@
     },
     "recent": "Actualizados recientemente",
     "noTickets": "Aún no hay tickets en este proyecto.",
+    "viewAll": "Ver todos",
     "nav": {
       "label": "Vistas del proyecto",
       "board": "Tablero",

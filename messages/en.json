@@ -297,6 +297,7 @@
     },
     "recent": "Recently updated",
     "noTickets": "No tickets in this project yet.",
+    "viewAll": "View all",
     "nav": {
       "label": "Project views",
       "board": "Board",

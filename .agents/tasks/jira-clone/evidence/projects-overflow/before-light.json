@@ -1,0 +1,503 @@
+{
+  "390": {
+    "docScrollWidth": 601,
+    "viewport": 390,
+    "cards": [
+      {
+        "card": "project-LOAD",
+        "width": 585,
+        "height": 176,
+        "scrollWidth": 583,
+        "clientWidth": 583,
+        "scrollHeight": 174,
+        "clientHeight": 174,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-OPS",
+        "width": 585,
+        "height": 352,
+        "scrollWidth": 583,
+        "clientWidth": 583,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-TES",
+        "width": 585,
+        "height": 215,
+        "scrollWidth": 583,
+        "clientWidth": 583,
+        "scrollHeight": 213,
+        "clientHeight": 213,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-WEB",
+        "width": 585,
+        "height": 352,
+        "scrollWidth": 583,
+        "clientWidth": 583,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    ]
+  },
+  "768": {
+    "docScrollWidth": 1072,
+    "viewport": 768,
+    "cards": [
+      {
+        "card": "project-LOAD",
+        "width": 232,
+        "height": 372,
+        "scrollWidth": 230,
+        "clientWidth": 230,
+        "scrollHeight": 370,
+        "clientHeight": 370,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-OPS",
+        "width": 232,
+        "height": 372,
+        "scrollWidth": 551,
+        "clientWidth": 230,
+        "scrollHeight": 370,
+        "clientHeight": 370,
+        "offenderCount": 37,
+        "offenders": [
+          {
+            "tag": "p",
+            "cls": "text-xs font-medium text-muted-foreground",
+            "text": "Actualizados recientemente",
+            "overRight": 320,
+            "overBottom": -229
+          },
+          {
+            "tag": "ul",
+            "cls": "divide-y rounded-md border",
+            "text": "OPS-339test sub tarteaPor hacerOPS-15MCP",
+            "overRight": 320,
+            "overBottom": -25
+          },
+          {
+            "tag": "li",
+            "cls": "",
+            "text": "OPS-339test sub tarteaPor hacer",
+            "overRight": 319,
+            "overBottom": -181
+          },
+          {
+            "tag": "a",
+            "cls": "flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent",
+            "text": "OPS-339test sub tarteaPor hacer",
+            "overRight": 319,
+            "overBottom": -182
+          },
+          {
+            "tag": "span",
+            "cls": "min-w-0 flex-1 truncate",
+            "text": "test sub tartea",
+            "overRight": 206,
+            "overBottom": -191
+          },
+          {
+            "tag": "svg",
+            "cls": "lucide lucide-equal size-4 shrink-0 text-amber-500",
+            "text": "",
+            "overRight": 230,
+            "overBottom": -193
+          }
+        ]
+      },
+      {
+        "card": "project-TES",
+        "width": 232,
+        "height": 372,
+        "scrollWidth": 335,
+        "clientWidth": 230,
+        "scrollHeight": 370,
+        "clientHeight": 370,
+        "offenderCount": 14,
+        "offenders": [
+          {
+            "tag": "p",
+            "cls": "text-xs font-medium text-muted-foreground",
+            "text": "Actualizados recientemente",
+            "overRight": 104,
+            "overBottom": -269
+          },
+          {
+            "tag": "ul",
+            "cls": "divide-y rounded-md border",
+            "text": "TES-1tarea testPor hacerTES-2sub tarea t",
+            "overRight": 104,
+            "overBottom": -182
+          },
+          {
+            "tag": "li",
+            "cls": "",
+            "text": "TES-1tarea testPor hacer",
+            "overRight": 103,
+            "overBottom": -221
+          },
+          {
+            "tag": "a",
+            "cls": "flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent",
+            "text": "TES-1tarea testPor hacer",
+            "overRight": 103,
+            "overBottom": -222
+          },
+          {
+            "tag": "svg",
+            "cls": "lucide lucide-equal size-4 shrink-0 text-amber-500",
+            "text": "",
+            "overRight": 14,
+            "overBottom": -233
+          },
+          {
+            "tag": "line",
+            "cls": "",
+            "text": "",
+            "overRight": 10,
+            "overBottom": -243
+          }
+        ]
+      },
+      {
+        "card": "project-WEB",
+        "width": 232,
+        "height": 372,
+        "scrollWidth": 559,
+        "clientWidth": 230,
+        "scrollHeight": 370,
+        "clientHeight": 370,
+        "offenderCount": 34,
+        "offenders": [
+          {
+            "tag": "p",
+            "cls": "text-xs font-medium text-muted-foreground",
+            "text": "Actualizados recientemente",
+            "overRight": 328,
+            "overBottom": -229
+          },
+          {
+            "tag": "ul",
+            "cls": "divide-y rounded-md border",
+            "text": "WEB-2Formulario de pago en un solo pasoE",
+            "overRight": 328,
+            "overBottom": -25
+          },
+          {
+            "tag": "li",
+            "cls": "",
+            "text": "WEB-2Formulario de pago en un solo pasoE",
+            "overRight": 327,
+            "overBottom": -181
+          },
+          {
+            "tag": "a",
+            "cls": "flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent",
+            "text": "WEB-2Formulario de pago en un solo pasoE",
+            "overRight": 327,
+            "overBottom": -182
+          },
+          {
+            "tag": "span",
+            "cls": "min-w-0 flex-1 truncate",
+            "text": "Formulario de pago en un solo paso",
+            "overRight": 219,
+            "overBottom": -191
+          },
+          {
+            "tag": "svg",
+            "cls": "lucide lucide-chevron-up size-4 shrink-0 text-orange-600 dar",
+            "text": "",
+            "overRight": 243,
+            "overBottom": -193
+          }
+        ]
+      }
+    ]
+  },
+  "1024": {
+    "docScrollWidth": 1200,
+    "viewport": 1024,
+    "cards": [
+      {
+        "card": "project-LOAD",
+        "width": 360,
+        "height": 372,
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 370,
+        "clientHeight": 370,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-OPS",
+        "width": 360,
+        "height": 372,
+        "scrollWidth": 551,
+        "clientWidth": 358,
+        "scrollHeight": 370,
+        "clientHeight": 370,
+        "offenderCount": 37,
+        "offenders": [
+          {
+            "tag": "p",
+            "cls": "text-xs font-medium text-muted-foreground",
+            "text": "Actualizados recientemente",
+            "overRight": 192,
+            "overBottom": -229
+          },
+          {
+            "tag": "ul",
+            "cls": "divide-y rounded-md border",
+            "text": "OPS-339test sub tarteaPor hacerOPS-15MCP",
+            "overRight": 192,
+            "overBottom": -25
+          },
+          {
+            "tag": "li",
+            "cls": "",
+            "text": "OPS-339test sub tarteaPor hacer",
+            "overRight": 191,
+            "overBottom": -181
+          },
+          {
+            "tag": "a",
+            "cls": "flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent",
+            "text": "OPS-339test sub tarteaPor hacer",
+            "overRight": 191,
+            "overBottom": -182
+          },
+          {
+            "tag": "span",
+            "cls": "min-w-0 flex-1 truncate",
+            "text": "test sub tartea",
+            "overRight": 78,
+            "overBottom": -191
+          },
+          {
+            "tag": "svg",
+            "cls": "lucide lucide-equal size-4 shrink-0 text-amber-500",
+            "text": "",
+            "overRight": 102,
+            "overBottom": -193
+          }
+        ]
+      },
+      {
+        "card": "project-TES",
+        "width": 360,
+        "height": 352,
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-WEB",
+        "width": 360,
+        "height": 352,
+        "scrollWidth": 559,
+        "clientWidth": 358,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 34,
+        "offenders": [
+          {
+            "tag": "p",
+            "cls": "text-xs font-medium text-muted-foreground",
+            "text": "Actualizados recientemente",
+            "overRight": 200,
+            "overBottom": -229
+          },
+          {
+            "tag": "ul",
+            "cls": "divide-y rounded-md border",
+            "text": "WEB-2Formulario de pago en un solo pasoE",
+            "overRight": 200,
+            "overBottom": -25
+          },
+          {
+            "tag": "li",
+            "cls": "",
+            "text": "WEB-2Formulario de pago en un solo pasoE",
+            "overRight": 199,
+            "overBottom": -181
+          },
+          {
+            "tag": "a",
+            "cls": "flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent",
+            "text": "WEB-2Formulario de pago en un solo pasoE",
+            "overRight": 199,
+            "overBottom": -182
+          },
+          {
+            "tag": "span",
+            "cls": "min-w-0 flex-1 truncate",
+            "text": "Formulario de pago en un solo paso",
+            "overRight": 91,
+            "overBottom": -191
+          },
+          {
+            "tag": "svg",
+            "cls": "lucide lucide-chevron-up size-4 shrink-0 text-orange-600 dar",
+            "text": "",
+            "overRight": 115,
+            "overBottom": -193
+          }
+        ]
+      }
+    ]
+  },
+  "1440": {
+    "docScrollWidth": 1440,
+    "viewport": 1440,
+    "cards": [
+      {
+        "card": "project-LOAD",
+        "width": 544,
+        "height": 352,
+        "scrollWidth": 542,
+        "clientWidth": 542,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-OPS",
+        "width": 544,
+        "height": 352,
+        "scrollWidth": 551,
+        "clientWidth": 542,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 12,
+        "offenders": [
+          {
+            "tag": "p",
+            "cls": "text-xs font-medium text-muted-foreground",
+            "text": "Actualizados recientemente",
+            "overRight": 8,
+            "overBottom": -229
+          },
+          {
+            "tag": "ul",
+            "cls": "divide-y rounded-md border",
+            "text": "OPS-339test sub tarteaPor hacerOPS-15MCP",
+            "overRight": 8,
+            "overBottom": -25
+          },
+          {
+            "tag": "li",
+            "cls": "",
+            "text": "OPS-339test sub tarteaPor hacer",
+            "overRight": 7,
+            "overBottom": -181
+          },
+          {
+            "tag": "a",
+            "cls": "flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent",
+            "text": "OPS-339test sub tarteaPor hacer",
+            "overRight": 7,
+            "overBottom": -182
+          },
+          {
+            "tag": "li",
+            "cls": "",
+            "text": "OPS-15MCP smoke 2026-11-13T07:46:43.444Z",
+            "overRight": 7,
+            "overBottom": -142
+          },
+          {
+            "tag": "a",
+            "cls": "flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent",
+            "text": "OPS-15MCP smoke 2026-11-13T07:46:43.444Z",
+            "overRight": 7,
+            "overBottom": -143
+          }
+        ]
+      },
+      {
+        "card": "project-TES",
+        "width": 544,
+        "height": 352,
+        "scrollWidth": 542,
+        "clientWidth": 542,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-WEB",
+        "width": 544,
+        "height": 352,
+        "scrollWidth": 559,
+        "clientWidth": 542,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 17,
+        "offenders": [
+          {
+            "tag": "p",
+            "cls": "text-xs font-medium text-muted-foreground",
+            "text": "Actualizados recientemente",
+            "overRight": 16,
+            "overBottom": -229
+          },
+          {
+            "tag": "ul",
+            "cls": "divide-y rounded-md border",
+            "text": "WEB-2Formulario de pago en un solo pasoE",
+            "overRight": 16,
+            "overBottom": -25
+          },
+          {
+            "tag": "li",
+            "cls": "",
+            "text": "WEB-2Formulario de pago en un solo pasoE",
+            "overRight": 15,
+            "overBottom": -181
+          },
+          {
+            "tag": "a",
+            "cls": "flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent",
+            "text": "WEB-2Formulario de pago en un solo pasoE",
+            "overRight": 15,
+            "overBottom": -182
+          },
+          {
+            "tag": "span",
+            "cls": "inline-flex w-fit shrink-0 items-center justify-center gap-1",
+            "text": "En curso",
+            "overRight": 3,
+            "overBottom": -190
+          },
+          {
+            "tag": "li",
+            "cls": "",
+            "text": "WEB-3Validación de cupones en el cliente",
+            "overRight": 15,
+            "overBottom": -142
+          }
+        ]
+      }
+    ]
+  }
+}

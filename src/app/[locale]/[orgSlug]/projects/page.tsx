@@ -66,7 +66,7 @@ export default async function ProjectsPage({
   ]);
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-6 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
@@ -111,24 +111,27 @@ export default async function ProjectsPage({
           </CardHeader>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2" data-testid="project-list">
+        <div
+          className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+          data-testid="project-list"
+        >
           {projects.map((project) => {
             const tickets = recent[project.id] ?? [];
             return (
               <Card
                 key={project.id}
                 data-testid={`project-${project.key}`}
-                className="gap-4"
+                className="min-w-0 gap-4"
               >
                 <CardHeader className="flex flex-row items-start justify-between gap-3">
                   <div className="grid min-w-0 gap-1">
-                    <CardTitle className="flex items-center gap-2">
+                    <CardTitle className="flex min-w-0 items-center gap-2">
                       <Badge variant="outline" className="font-mono">
                         {project.key}
                       </Badge>
                       <Link
                         href={`/${org.slug}/projects/${project.key}/board`}
-                        className="truncate hover:underline"
+                        className="min-w-0 truncate hover:underline"
                         data-testid={`project-board-${project.key}`}
                       >
                         {project.name}
@@ -151,7 +154,12 @@ export default async function ProjectsPage({
                       </span>
                     ) : null}
                   </div>
-                  <Button variant="ghost" size="icon" asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="shrink-0"
+                    asChild
+                  >
                     <Link
                       href={`/${org.slug}/projects/${project.key}/settings`}
                       aria-label={t("settingsLink")}
@@ -160,24 +168,35 @@ export default async function ProjectsPage({
                     </Link>
                   </Button>
                 </CardHeader>
-                <CardContent className="grid gap-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    {t("recent")}
-                  </p>
+                <CardContent className="grid min-w-0 grid-cols-1 gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-xs font-medium text-muted-foreground">
+                      {t("recent")}
+                    </p>
+                    {tickets.length > 0 ? (
+                      <Link
+                        href={`/${org.slug}/projects/${project.key}/list`}
+                        className="shrink-0 text-xs font-medium text-primary hover:underline"
+                        data-testid={`project-list-${project.key}`}
+                      >
+                        {t("viewAll")}
+                      </Link>
+                    ) : null}
+                  </div>
                   {tickets.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                       {t("noTickets")}
                     </p>
                   ) : (
-                    <ul className="divide-y rounded-md border">
+                    <ul className="min-w-0 divide-y rounded-md border">
                       {tickets.map((ticket) => (
-                        <li key={ticket.id}>
+                        <li key={ticket.id} className="min-w-0">
                           <Link
                             href={`/${org.slug}/browse/${ticket.key}`}
-                            className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
+                            className="flex min-w-0 items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
                           >
                             <TicketTypeIcon type={ticket.type} />
-                            <span className="w-16 shrink-0 font-mono text-xs text-muted-foreground">
+                            <span className="min-w-16 shrink-0 font-mono text-xs whitespace-nowrap text-muted-foreground">
                               {ticket.key}
                             </span>
                             <span className="min-w-0 flex-1 truncate">

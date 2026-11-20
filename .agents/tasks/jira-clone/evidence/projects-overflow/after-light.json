@@ -1,0 +1,206 @@
+{
+  "390": {
+    "dark": false,
+    "docScrollWidth": 390,
+    "viewport": 390,
+    "cards": [
+      {
+        "card": "project-LOAD",
+        "width": 358,
+        "height": 196,
+        "scrollWidth": 356,
+        "clientWidth": 356,
+        "scrollHeight": 194,
+        "clientHeight": 194,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-OPS",
+        "width": 358,
+        "height": 372,
+        "scrollWidth": 356,
+        "clientWidth": 356,
+        "scrollHeight": 370,
+        "clientHeight": 370,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-TES",
+        "width": 358,
+        "height": 215,
+        "scrollWidth": 356,
+        "clientWidth": 356,
+        "scrollHeight": 213,
+        "clientHeight": 213,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-WEB",
+        "width": 358,
+        "height": 352,
+        "scrollWidth": 356,
+        "clientWidth": 356,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    ]
+  },
+  "768": {
+    "dark": false,
+    "docScrollWidth": 768,
+    "viewport": 768,
+    "cards": [
+      {
+        "card": "project-LOAD",
+        "width": 480,
+        "height": 176,
+        "scrollWidth": 478,
+        "clientWidth": 478,
+        "scrollHeight": 174,
+        "clientHeight": 174,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-OPS",
+        "width": 480,
+        "height": 352,
+        "scrollWidth": 478,
+        "clientWidth": 478,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-TES",
+        "width": 480,
+        "height": 215,
+        "scrollWidth": 478,
+        "clientWidth": 478,
+        "scrollHeight": 213,
+        "clientHeight": 213,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-WEB",
+        "width": 480,
+        "height": 352,
+        "scrollWidth": 478,
+        "clientWidth": 478,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    ]
+  },
+  "1024": {
+    "dark": false,
+    "docScrollWidth": 1024,
+    "viewport": 1024,
+    "cards": [
+      {
+        "card": "project-LOAD",
+        "width": 360,
+        "height": 372,
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 370,
+        "clientHeight": 370,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-OPS",
+        "width": 360,
+        "height": 372,
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 370,
+        "clientHeight": 370,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-TES",
+        "width": 360,
+        "height": 352,
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-WEB",
+        "width": 360,
+        "height": 352,
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    ]
+  },
+  "1440": {
+    "dark": false,
+    "docScrollWidth": 1440,
+    "viewport": 1440,
+    "cards": [
+      {
+        "card": "project-LOAD",
+        "width": 544,
+        "height": 352,
+        "scrollWidth": 542,
+        "clientWidth": 542,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-OPS",
+        "width": 544,
+        "height": 352,
+        "scrollWidth": 542,
+        "clientWidth": 542,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-TES",
+        "width": 544,
+        "height": 352,
+        "scrollWidth": 542,
+        "clientWidth": 542,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      {
+        "card": "project-WEB",
+        "width": 544,
+        "height": 352,
+        "scrollWidth": 542,
+        "clientWidth": 542,
+        "scrollHeight": 350,
+        "clientHeight": 350,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    ]
+  }
+}
