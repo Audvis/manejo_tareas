@@ -1,0 +1,48 @@
+[
+  {
+    "email": "owner@demo.local",
+    "ok": true,
+    "url": "http://localhost:3000/es/acme/projects",
+    "lang": "es",
+    "orgs": [
+      "A Acme Miembro",
+      "D Demo Propietario"
+    ]
+  },
+  {
+    "email": "admin@demo.local",
+    "ok": true,
+    "url": "http://localhost:3000/es/demo/projects",
+    "lang": "es",
+    "orgs": [
+      "D Demo Administrador"
+    ]
+  },
+  {
+    "email": "ana@demo.local",
+    "ok": true,
+    "url": "http://localhost:3000/es/demo/projects",
+    "lang": "es",
+    "orgs": [
+      "D Demo Miembro"
+    ]
+  },
+  {
+    "email": "viewer@demo.local",
+    "ok": true,
+    "url": "http://localhost:3000/en/demo/projects",
+    "lang": "en",
+    "orgs": [
+      "D Demo Viewer"
+    ]
+  },
+  {
+    "email": "owner@acme.local",
+    "ok": true,
+    "url": "http://localhost:3000/en/acme/projects",
+    "lang": "en",
+    "orgs": [
+      "A Acme Owner"
+    ]
+  }
+]
