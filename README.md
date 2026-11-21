@@ -6,8 +6,14 @@ Construido con Next.js 16 (App Router), Supabase (Postgres, Auth, Realtime y Sto
 
 ![Tablero Kanban del proyecto Operaciones](docs/screenshots/03-tablero.png)
 
+## Documentación
+
+- [Guía de uso](docs/GUIA_DE_USO.md): manual para usuarios finales, con cada funcionalidad paso a paso, la matriz de permisos por rol y preguntas frecuentes.
+- [Usuarios de prueba](docs/USUARIOS_DE_PRUEBA.md): cuentas demo locales, qué probar con cada una y escenarios de prueba con su resultado esperado.
+
 ## Contenido
 
+- [Documentación](#documentación)
 - [Funcionalidades](#funcionalidades)
 - [Capturas](#capturas)
 - [Arquitectura](#arquitectura)
@@ -251,6 +257,8 @@ Para parar Supabase: `npm run db:stop`.
 | `owner@acme.local`  | Owner de Acme                       |
 
 Organizaciones: **Demo** (`/es/demo`, proyectos `OPS`, `WEB` y `LOAD`) y **Acme** (`/es/acme`, proyecto `CORE`). Incluye unos 30 tickets, una épica `WEB-1` con hijos, las subtareas `OPS-13` y `OPS-14` de la historia `OPS-10`, comentarios, un error de Sentry enlazado a `OPS-7`, una alarma de CloudWatch en `OPS-8` y una integración de cada tipo con secretos locales fijos. Los adjuntos no se pueden sembrar por SQL: súbelos desde un ticket.
+
+Qué probar con cada usuario, los escenarios de prueba paso a paso y cómo reiniciar los datos: [docs/USUARIOS_DE_PRUEBA.md](docs/USUARIOS_DE_PRUEBA.md). Al iniciar sesión, `owner@demo.local` puede abrirse en Acme (la última organización usada), donde solo es miembro: cambia a Demo con el selector de organización para tener permisos de propietario.
 
 ## Scripts
 

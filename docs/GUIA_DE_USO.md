@@ -76,7 +76,7 @@ Una persona puede pertenecer a varias organizaciones, con un rol distinto en cad
 Para cambiar de organización:
 
 1. Pulsa el nombre de la organización actual, arriba a la izquierda (**Cambiar de organización**).
-2. En **Tus organizaciones** verás cada organización con tu rol en ella (por ejemplo «Acme · Miembro» y «Demo · Propietario»).
+2. En **Tus organizaciones** verás cada organización con tu rol en ella (por ejemplo Acme con el rol «Miembro» y Demo con el rol «Propietario»).
 3. Elige la organización. Proyectos, tickets, miembros y configuración pasan a ser los de esa organización.
 
 **Importante:** tus permisos dependen del rol que tienes en la organización **seleccionada**. Si eres propietario de Demo pero estás viendo Acme, donde eres miembro, no verás las opciones de administración.
@@ -325,7 +325,7 @@ La pestaña **Historial** registra cada cambio: quién creó el ticket, cambios 
 
 ## 13. Idioma y tema
 
-- **Idioma**: pulsa el botón **ES/EN** de la barra superior (**Cambiar idioma**) y elige **Español** o **English**. También puedes fijarlo en **Mi cuenta → Idioma**; con sesión iniciada, la app usa el idioma de tu perfil.
+- **Idioma**: pulsa el botón de idioma (muestra `ES` o `EN`) de la barra superior (**Cambiar idioma**) y elige **Español** o **English**. También puedes fijarlo en **Mi cuenta → Idioma**; con sesión iniciada, la app usa el idioma de tu perfil.
 - **Tema**: pulsa el icono de sol o luna (**Cambiar tema**) y elige **Claro**, **Oscuro** o **Sistema**.
 
 ![Proyectos en tema oscuro](screenshots/19-proyectos-tema-oscuro.png)

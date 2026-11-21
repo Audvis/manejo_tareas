@@ -57,7 +57,7 @@ Marca cada casilla al comprobar el resultado esperado. Usa una ventana normal pa
 - [ ] **Cambiar de organización.**
   1. Inicia sesión en http://localhost:3000.
   2. Pulsa el nombre de la organización, arriba a la izquierda.
-  3. **Esperado:** en **Tus organizaciones** aparecen «Acme · Miembro» y «Demo · Propietario».
+  3. **Esperado:** en **Tus organizaciones** aparecen Acme con el rol «Miembro» y Demo con el rol «Propietario».
   4. Elige **Demo**. **Esperado:** ves los proyectos `OPS`, `WEB` y `LOAD`. Elige **Acme**: ves solo `CORE`.
 - [ ] **Invitar a una persona.**
   1. Con **Demo** seleccionada, ve a **Configuración → Miembros**.
@@ -132,7 +132,7 @@ Marca cada casilla al comprobar el resultado esperado. Usa una ventana normal pa
 
 ### 4. Lector (`viewer@demo.local`)
 
-La interfaz se abre en inglés. Puedes cambiarla con el botón **ES/EN** de la barra superior.
+La interfaz se abre en inglés. Puedes cambiarla con el botón de idioma (muestra `ES` o `EN`) de la barra superior.
 
 - [ ] Abre `OPS` → **Tablero** y un ticket. **Esperado:** ve todo el contenido, pero no puede arrastrar tarjetas ni editar campos, y aparece «Tienes acceso de solo lectura en esta organización.» (en inglés, el texto equivalente).
 - [ ] **Esperado:** no hay caja para comentar, ni **Adjuntar archivo**, ni **Nuevo ticket**.
