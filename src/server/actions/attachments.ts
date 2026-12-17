@@ -39,6 +39,33 @@ async function removeObject(
   }
 }
 
+/**
+ * True when an attachment row already points at `path` (a repeated
+ * registerAttachment call). Unknown (lookup failed) counts as registered, so a
+ * rejection never deletes a file that a row may still reference.
+ */
+async function isRegistered(
+  supabase: ServerSupabase,
+  orgId: string,
+  path: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("attachments")
+    .select("id")
+    .eq("organization_id", orgId)
+    .eq("storage_path", path)
+    .maybeSingle();
+  if (error) {
+    log.warn("attachments.registered_check_failed", {
+      orgId,
+      path,
+      outcome: error.code,
+    });
+    return true;
+  }
+  return data !== null;
+}
+
 export const registerAttachment = withAction(
   "registerAttachment",
   registerAttachmentSchema,
@@ -82,7 +109,11 @@ export const registerAttachment = withAction(
       if (error) throw toAppError(error);
       return data;
     } catch (err) {
-      await removeObject(supabase, input.orgId, input.path);
+      // Keep the object when a row already references it: removing it would
+      // leave that attachment without its file.
+      if (!(await isRegistered(supabase, input.orgId, input.path))) {
+        await removeObject(supabase, input.orgId, input.path);
+      }
       throw err;
     }
   },

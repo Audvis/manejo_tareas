@@ -14,7 +14,8 @@ import { registerAttachment } from "@/server/actions/attachments";
 
 /**
  * COL-2: client-side size and type checks, browser upload to Storage, then
- * registerAttachment (which re-validates and removes the object on rejection).
+ * registerAttachment (which re-validates and removes the object on rejection,
+ * unless a row already references it).
  */
 export function UploadButton({
   orgId,
@@ -72,6 +73,12 @@ export function UploadButton({
         return;
       }
       toast.success(t("uploaded", { name: file.name }));
+      router.refresh();
+    } catch (err) {
+      // Network drop or a stale action after a deploy. The registration may
+      // have committed anyway, so keep the object and refresh the list.
+      console.warn("attachment upload or registration failed", err);
+      toast.error(tErrors("upload_failed"));
       router.refresh();
     } finally {
       setBusy(false);
