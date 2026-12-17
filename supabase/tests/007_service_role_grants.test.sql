@@ -26,7 +26,10 @@ select is(
      join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
       and c.relkind = 'S'
-      and not has_sequence_privilege('service_role', c.oid, 'USAGE')),
+      -- has_sequence_privilege errors on non-sequences: guard the call.
+      and case when c.relkind = 'S'
+               then not has_sequence_privilege('service_role', c.oid, 'USAGE')
+               else false end),
   null,
   'service_role can use every public sequence'
 );

@@ -689,6 +689,24 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_project_status":
+{ Args: { "p_category": Database["public"]['Enums']["status_category"],"p_name": string,"p_org_id": string,"p_project_id": string }; Returns: {
+              "category": Database["public"]['Enums']["status_category"],
+"created_at": string,
+"id": string,
+"is_initial": boolean,
+"key": string,
+"name": string | null,
+"organization_id": string,
+"position": number,
+"project_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "project_statuses"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "create_ticket":
 { Args: { "p_actor_id": string,"p_assignee_id": string,"p_description": string,"p_due_date": string,"p_labels": (string)[],"p_org_id": string,"p_parent_id": string,"p_priority": Database["public"]['Enums']["ticket_priority"],"p_project_id": string,"p_rank": string,"p_source": Database["public"]['Enums']["ticket_source"],"p_status_key"?: string,"p_title": string,"p_type": Database["public"]['Enums']["ticket_type"] }; Returns: {
               "assignee_id": string | null,
@@ -719,6 +737,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"delete_project_status":
+{ Args: { "p_org_id": string,"p_status_id": string,"p_target_status_id": string }; Returns: number
+                           },
 "get_integration_for_ingest":
 { Args: { "p_integration_id": string }; Returns: {
               "api_token": string,"config": Json,"default_assignee_id": string,"default_priority": Database["public"]['Enums']["ticket_priority"],"enabled": boolean,"id": string,"name": string,"organization_id": string,"project_archived": boolean,"project_id": string,"project_key": string,"signing_secret": string,"type": Database["public"]['Enums']["integration_type"]
@@ -759,8 +780,14 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"reorder_project_statuses":
+{ Args: { "p_org_id": string,"p_project_id": string,"p_status_ids": (string)[] }; Returns: undefined
+                           },
 "set_column_ranks":
 { Args: { "p_org_id": string,"p_ranks": (string)[],"p_status_id": string,"p_ticket_ids": (string)[] }; Returns: number
+                           },
+"set_initial_project_status":
+{ Args: { "p_org_id": string,"p_status_id": string }; Returns: undefined
                            },
 "set_integration_secrets":
 { Args: { "p_api_token": string,"p_integration_id": string,"p_rotate": boolean,"p_signing_secret": string }; Returns: string
@@ -777,6 +804,24 @@ isOneToOne: false
 "transfer_ownership":
 { Args: { "p_org": string,"p_user": string }; Returns: undefined
                            },
+"update_project_status":
+{ Args: { "p_category": Database["public"]['Enums']["status_category"],"p_name": string,"p_org_id": string,"p_status_id": string }; Returns: {
+              "category": Database["public"]['Enums']["status_category"],
+"created_at": string,
+"id": string,
+"is_initial": boolean,
+"key": string,
+"name": string | null,
+"organization_id": string,
+"position": number,
+"project_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "project_statuses"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "update_ticket":
 { Args: { "p_actor_id"?: string,"p_org_id": string,"p_patch": Json,"p_ticket_id": string }; Returns: {
               "assignee_id": string | null,

@@ -178,6 +178,18 @@ La clave no se puede cambiar después, porque forma parte de la clave de cada ti
 3. En **Archivar proyecto**, pulsa **Archivar**. El proyecto queda en solo lectura y desaparece de la lista.
 4. Para verlo de nuevo, marca **Mostrar archivados** en **Proyectos**. Para reactivarlo, entra en su configuración y pulsa **Desarchivar**.
 
+### Personalizar los estados (administradores)
+
+Los estados son las columnas del tablero. Cada proyecto empieza con **Por hacer**, **En curso**, **En revisión** y **Hecho**, y puedes cambiarlos en la tarjeta **Estados** de la pestaña **Configuración**:
+
+- **Agregar:** escribe el nombre, elige la **Categoría** y pulsa **Agregar estado**. La categoría indica si un ticket está pendiente, en curso o terminado; los tickets en estados de la categoría **Terminado** cuentan como cerrados.
+- **Ordenar:** usa las flechas de cada fila. El orden es el de las columnas del tablero.
+- **Editar:** en el menú **⋯** de la fila, **Editar** cambia el nombre o la categoría. Si cambias la categoría, los tickets del estado pasan a la nueva.
+- **Estado inicial:** **Usar como estado inicial** hace que los tickets nuevos (y los errores que reaparecen) empiecen en ese estado.
+- **Eliminar:** **Eliminar** pide a qué estado mover sus tickets; el cambio queda en el historial de cada ticket. El estado inicial no se puede eliminar: elige antes otro.
+
+Un proyecto puede tener hasta 20 estados. Los miembros y lectores ven la lista, pero no pueden cambiarla.
+
 ## 7. Tickets: tipos y creación
 
 | Tipo         | Para qué se usa                                                          |

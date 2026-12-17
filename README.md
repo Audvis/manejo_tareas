@@ -39,6 +39,7 @@ Construido con Next.js 16 (App Router), Supabase (Postgres, Auth, Realtime y Sto
 - Organizaciones con roles `owner`, `admin`, `member` y `viewer`. Un usuario puede pertenecer a varias organizaciones y cambiar entre ellas; los datos de cada una están aislados por RLS.
 - Invitaciones por enlace copiable, registro con contraseña o enlace mágico, recuperación de contraseña.
 - Proyectos con clave propia (`OPS`, `WEB`…) y numeración correlativa de tickets (`OPS-12`), archivables.
+- Estados personalizados por proyecto: los administradores crean, renombran, reordenan y eliminan estados (columnas del tablero) desde la configuración del proyecto, eligen su categoría (por hacer, en curso o terminado) y cuál es el estado inicial. Al eliminar un estado, sus tickets pasan al estado que elijas y el cambio queda en su historial. Hasta 20 estados por proyecto.
 - Tickets de tipo bug, tarea, historia y épica, con prioridad, responsable, etiquetas, fecha límite y épica padre.
 - Subtareas: tickets completos de tipo `subtask` (clave, estado, responsable, prioridad, fecha, etiquetas, comentarios, adjuntos e historial propios). Jerarquía épica → bug/tarea/historia → subtarea. El padre es obligatorio y debe ser un bug, tarea o historia del mismo proyecto; una subtarea no cambia de tipo, ningún ticket se convierte en subtarea y un ticket con subtareas no puede volverse épica. Postgres aplica estas reglas. Al borrar el padre se borran sus subtareas. El detalle del padre muestra el progreso ("2 de 4 hechas"), la lista y un formulario "Agregar subtarea"; la subtarea muestra la ruta a su padre y a la épica. Cerrar un padre con subtareas abiertas está permitido y avisa cuántas quedan abiertas (tablero, detalle y MCP).
 - Tablero y lista ocultan las subtareas por defecto; el interruptor "Mostrar subtareas" (`?subtasks=1` en la URL) las muestra con la clave de su padre, y en la lista el filtro `type=subtask` también las muestra. La lista sigue al tablero para que ambos cuenten los mismos tickets.
@@ -718,7 +719,7 @@ Vercel envía `Authorization: Bearer $CRON_SECRET` automáticamente. El cron es 
 Fuera del alcance del MVP:
 
 - Sprints y scrum, gestión de backlog, story points y velocidad.
-- Editor de flujos de trabajo y estados personalizados (el esquema ya lo soporta).
+- Editor de transiciones entre estados (el esquema ya lo soporta; hoy se permite cualquier transición).
 - Informes, dashboards y gráficos burndown.
 - Notificaciones por correo, push y Slack, avisos de @menciones y observadores.
 - Facturación, planes y suscripciones, y flujos de alta SaaS más allá de crear una organización.

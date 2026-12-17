@@ -59,8 +59,16 @@ function fieldValue(
   if (value === null || value === undefined) return none;
   switch (field) {
     case "status": {
-      const key = text(obj(value)?.key);
-      return key ? enumLabel(t, "tickets.status", key) : none;
+      // Custom statuses carry their current name; a deleted one shows its key.
+      const status = obj(value);
+      const name = text(status?.name);
+      if (name) return name;
+      const key = text(status?.key);
+      if (!key) return none;
+      if (t.has(`tickets.status.${key}`)) return t(`tickets.status.${key}`);
+      // A deleted custom status: its key, made readable ("en_espera" → "En espera").
+      const words = key.replace(/_/g, " ");
+      return words.charAt(0).toUpperCase() + words.slice(1);
     }
     case "priority":
       return text(value)

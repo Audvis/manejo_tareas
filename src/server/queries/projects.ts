@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { OrgRole } from "@/lib/domain/enums";
+import type { OrgRole, StatusCategory } from "@/lib/domain/enums";
 import { createClient } from "@/lib/supabase/server";
 import {
   getProjectByKey as getProjectByKeyService,
@@ -75,4 +75,45 @@ export async function countOpenTickets(
     }),
   );
   return new Map(entries);
+}
+
+export type ProjectStatusRow = {
+  id: string;
+  key: string;
+  name: string | null;
+  category: StatusCategory;
+  isInitial: boolean;
+  /** All tickets in the status, subtasks included. */
+  ticketCount: number;
+};
+
+/** Project settings: statuses in board order with their ticket counts. */
+export async function listProjectStatuses(
+  projectId: string,
+): Promise<ProjectStatusRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("project_statuses")
+    .select("id, key, name, category, is_initial")
+    .eq("project_id", projectId)
+    .order("position")
+    .order("created_at");
+  if (error) throw error;
+  return Promise.all(
+    (data ?? []).map(async (s) => {
+      const { count } = await supabase
+        .from("tickets")
+        .select("id", { count: "exact", head: true })
+        .eq("project_id", projectId)
+        .eq("status_id", s.id);
+      return {
+        id: s.id,
+        key: s.key,
+        name: s.name,
+        category: s.category,
+        isInitial: s.is_initial,
+        ticketCount: count ?? 0,
+      };
+    }),
+  );
 }

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArchiveProjectButton } from "@/components/projects/ArchiveProjectButton";
 import { ProjectTabs } from "@/components/projects/ProjectHeader";
 import { ProjectSettingsForm } from "@/components/projects/ProjectSettingsForm";
+import { ProjectStatusesCard } from "@/components/projects/ProjectStatusesCard";
 import { CreateTicketDialog } from "@/components/tickets/CreateTicketDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -18,7 +19,11 @@ import { Link } from "@/i18n/navigation";
 import { parseProjectKey } from "@/lib/domain/project-key";
 import { roleAtLeast } from "@/lib/domain/roles";
 import { getOrgContext } from "@/server/queries/org";
-import { getProjectByKey, listMembers } from "@/server/queries/projects";
+import {
+  getProjectByKey,
+  listMembers,
+  listProjectStatuses,
+} from "@/server/queries/projects";
 import { listParentOptions, listLabels } from "@/server/queries/tickets";
 
 type Params = Promise<{ orgSlug: string; projectKey: string }>;
@@ -51,13 +56,16 @@ export default async function ProjectSettingsPage({
   const isAdmin = roleAtLeast(ctx.role, "admin");
   const canWrite =
     roleAtLeast(ctx.role, "member") && project.archived_at === null;
-  const [t, tProjects, members, labels, parents] = await Promise.all([
-    getTranslations("projects.settings"),
-    getTranslations("projects"),
-    listMembers(ctx.org.id),
-    canWrite ? listLabels(ctx.org.id) : Promise.resolve([]),
-    canWrite ? listParentOptions(project.id) : Promise.resolve([]),
-  ]);
+  const [t, tProjects, tStatuses, members, statuses, labels, parents] =
+    await Promise.all([
+      getTranslations("projects.settings"),
+      getTranslations("projects"),
+      getTranslations("projects.statuses"),
+      listMembers(ctx.org.id),
+      listProjectStatuses(project.id),
+      canWrite ? listLabels(ctx.org.id) : Promise.resolve([]),
+      canWrite ? listParentOptions(project.id) : Promise.resolve([]),
+    ]);
   const people = members.map((m) => ({
     id: m.id,
     displayName: m.displayName,
@@ -127,6 +135,23 @@ export default async function ProjectSettingsPage({
             }}
             people={people}
             canEdit={isAdmin}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{tStatuses("title")}</CardTitle>
+          <CardDescription>
+            {isAdmin ? tStatuses("description") : tStatuses("readOnly")}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ProjectStatusesCard
+            orgId={ctx.org.id}
+            projectId={project.id}
+            statuses={statuses}
+            canEdit={isAdmin && project.archived_at === null}
           />
         </CardContent>
       </Card>

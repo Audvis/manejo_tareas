@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { ORG_ROLES, TICKET_PRIORITIES, TICKET_TYPES } from "./enums";
+import {
+  ORG_ROLES,
+  STATUS_CATEGORIES,
+  TICKET_PRIORITIES,
+  TICKET_TYPES,
+} from "./enums";
 import { projectKeySchema } from "./project-key";
 import { slugSchema } from "./slug";
 
@@ -113,6 +118,40 @@ export const ticketPatchSchema = z.discriminatedUnion("field", [
 export type TicketPatch = z.infer<typeof ticketPatchSchema>;
 
 export const projectRefSchema = z.object({ orgId: uuid, projectId: uuid });
+
+// Custom project statuses (admins, project settings).
+const statusName = z.string().trim().min(1).max(40);
+const statusCategory = z.enum(STATUS_CATEGORIES);
+
+export const createStatusSchema = z.object({
+  orgId: uuid,
+  projectId: uuid,
+  name: statusName,
+  category: statusCategory,
+});
+export type CreateStatusInput = z.input<typeof createStatusSchema>;
+
+export const updateStatusSchema = z.object({
+  orgId: uuid,
+  statusId: uuid,
+  /** null keeps the current name (a default status keeps its translation). */
+  name: statusName.nullable(),
+  category: statusCategory,
+});
+
+export const reorderStatusesSchema = z.object({
+  orgId: uuid,
+  projectId: uuid,
+  statusIds: z.array(uuid).min(1).max(20),
+});
+
+export const statusRefSchema = z.object({ orgId: uuid, statusId: uuid });
+
+export const deleteStatusSchema = z.object({
+  orgId: uuid,
+  statusId: uuid,
+  targetStatusId: nullableUuid,
+});
 export const ticketRefSchema = z.object({ orgId: uuid, ticketId: uuid });
 
 /** Subtask parent picker search (bug/task/story of the project). */
