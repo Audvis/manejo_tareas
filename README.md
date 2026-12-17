@@ -676,6 +676,8 @@ console.log(res.status, await res.json());
 
    No cargues `supabase/seed.sql` en producción: contiene usuarios y secretos de demo.
 
+   Supabase ya no da permisos automáticos sobre las tablas nuevas del esquema `public` (obligatorio en todos los proyectos desde el 30 de octubre de 2026). Las migraciones los dan de forma explícita: a `authenticated` en `…0800_rls.sql` y a `service_role` en `…1500_service_role_grants.sql`. Si una migración nueva crea tablas en `public`, añade también sus `grant` para `authenticated`; sin ellos, la app recibe `permission denied` (42501).
+
 3. En **Authentication → URL Configuration**, pon la URL de la app como Site URL y añade `https://<tu-app>/**` a las Redirect URLs.
 4. Copia las plantillas de `supabase/templates/` en **Authentication → Email Templates** y configura un SMTP propio para enviar correos reales.
 
