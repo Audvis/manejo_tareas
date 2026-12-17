@@ -687,12 +687,15 @@ console.log(res.status, await res.json());
 2. Configura las variables de entorno de `.env.example`. Como mínimo: `NEXT_PUBLIC_APP_URL` (la URL pública, se usa en enlaces e integraciones), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` y `CRON_SECRET`. Deja `SNS_SIGNATURE_BYPASS` e `INGEST_FAULT_INJECTION` sin definir o en `0` (en producción se ignoran igualmente).
 3. Despliega.
 
+`vercel.json` fija las funciones en la región `iad1` (Washington D. C.), junto a un proyecto de Supabase en `us-east-1`. Si tu proyecto de Supabase está en otra región, cambia `regions` por la [región de Vercel](https://vercel.com/docs/regions) más cercana: cada consulta a la base cruza esa distancia.
+
 ### Cron
 
 `vercel.json` programa `/api/cron/process-pending` una vez al día (`0 3 * * *`), porque el plan Hobby de Vercel no admite crons más frecuentes. En el plan Pro, cambia la expresión a `*/10 * * * *` para reprocesar entregas atascadas cada 10 minutos:
 
 ```json
 {
+  "regions": ["iad1"],
   "crons": [{ "path": "/api/cron/process-pending", "schedule": "*/10 * * * *" }]
 }
 ```
