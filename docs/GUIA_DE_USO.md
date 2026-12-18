@@ -18,6 +18,7 @@ Los textos entre comillas o en **negrita** son las etiquetas exactas que verás 
 10. [Tablero Kanban](#10-tablero-kanban)
 11. [Lista, filtros y búsqueda](#11-lista-filtros-y-búsqueda)
 12. [Detalle del ticket: comentarios, adjuntos e historial](#12-detalle-del-ticket-comentarios-adjuntos-e-historial)
+    - [Notificaciones, menciones y seguir tickets](#notificaciones-menciones-y-seguir-tickets)
 13. [Idioma y tema](#13-idioma-y-tema)
 14. [Tokens de API y agentes de IA (MCP)](#14-tokens-de-api-y-agentes-de-ia-mcp)
 15. [Integraciones de errores](#15-integraciones-de-errores)
@@ -334,6 +335,23 @@ _La captura muestra la interfaz en inglés; en español las secciones son las mi
 ### Historial
 
 La pestaña **Historial** registra cada cambio: quién creó el ticket, cambios de estado, prioridad, responsable, fecha, épica, etiquetas, comentarios y adjuntos. Los cambios hechos por agentes de IA o integraciones aparecen con su nombre (por ejemplo «Agente: …»).
+
+### Notificaciones, menciones y seguir tickets
+
+La **campana** de la barra superior muestra cuántos avisos tienes sin leer en la organización actual, y se actualiza sola. Ábrela para ver los últimos avisos; al pulsar uno vas al ticket y queda leído. **Marcar todas como leídas** las deja todas leídas.
+
+Recibes un aviso cuando:
+
+- te **asignan** un ticket;
+- alguien te **menciona** en un comentario o en la descripción de un ticket;
+- hay un **comentario** o un **cambio de estado** en un ticket que **sigues**;
+- una integración **crea un ticket por un error nuevo** (al responsable o, si no tiene, a los administradores) o **reabre** uno cerrado porque el error volvió a ocurrir (a quienes lo siguen).
+
+Nunca recibes avisos de lo que haces tú.
+
+**Mencionar a alguien:** en un comentario o una descripción, escribe `@` y las primeras letras de su nombre, y elige a la persona en la lista (con las flechas y **Enter**, o con el ratón). En el texto queda como `[@Nombre](#mention-…)` y al publicarlo se ve como una etiqueta con su nombre. Solo se puede mencionar a miembros de la organización.
+
+**Seguir un ticket:** sigues automáticamente los tickets que creas, los que te asignan y los que comentas. En el detalle de cualquier ticket, el botón **Seguir** / **Dejar de seguir** (arriba del panel de detalles) lo cambia, y al lado se ve cuántas personas lo siguen.
 
 ## 13. Idioma y tema
 

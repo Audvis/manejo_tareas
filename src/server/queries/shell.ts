@@ -16,6 +16,7 @@ export async function loadShell(
   ]);
   if (!profile) return null;
   return {
+    orgId,
     orgSlug,
     orgs: memberships.map((m) => ({
       slug: m.org.slug,
@@ -24,6 +25,7 @@ export async function loadShell(
     })),
     projects: projects.map((p) => ({ key: p.key, name: p.name })),
     user: {
+      id: profile.id,
       displayName: profile.display_name,
       email: profile.email,
       avatarUrl: profile.avatar_url,

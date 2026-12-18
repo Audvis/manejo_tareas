@@ -26,3 +26,8 @@ export function useOrg(): OrgContextValue {
   if (!value) throw new Error("useOrg must be used inside <OrgProvider>");
   return value;
 }
+
+/** The org context, or null outside an org (public pages, tests). */
+export function useOptionalOrg(): OrgContextValue | null {
+  return useContext(OrgContext);
+}

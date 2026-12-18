@@ -34,6 +34,8 @@ export type TicketDetailBundle = {
   attachments: AttachmentView[];
   activity: ActivityEntry[];
   errors: TicketErrors;
+  /** People watching the ticket, and whether you are one of them. */
+  watchers: { count: number; watching: boolean };
   currentUserId: string;
 };
 
@@ -60,6 +62,7 @@ export async function loadTicketDetail(
     attachments,
     activity,
     errors,
+    watchers,
   ] = await Promise.all([
     listMembers(ctx.org.id),
     listParentOptions(ticket.project.id, ticket.id, ticket.parentId),
@@ -69,7 +72,12 @@ export async function loadTicketDetail(
     listAttachments(ctx.org.id, ticket.id),
     listActivity(ctx.org.id, ticket.id),
     getTicketErrors(ctx.org.id, ticket.id),
+    supabase
+      .from("ticket_watchers")
+      .select("user_id")
+      .eq("ticket_id", ticket.id),
   ]);
+  const watcherIds = (watchers.data ?? []).map((w) => w.user_id);
   return {
     ticket,
     members,
@@ -80,6 +88,10 @@ export async function loadTicketDetail(
     attachments,
     activity,
     errors,
+    watchers: {
+      count: watcherIds.length,
+      watching: watcherIds.includes(user.id),
+    },
     currentUserId: user.id,
   };
 }

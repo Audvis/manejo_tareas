@@ -26,7 +26,9 @@
       "preview": "Vista previa",
       "placeholder": "Escribe en Markdown…",
       "empty": "Nada que previsualizar.",
-      "hint": "Admite Markdown: **negrita**, listas, tablas y `código`."
+      "hint": "Admite Markdown: **negrita**, listas, tablas y `código`.",
+      "hintMentions": "Admite Markdown: **negrita**, listas, tablas y `código`. Escribe @ para mencionar a alguien.",
+      "mentionSuggestions": "Personas para mencionar"
     },
     "theme": {
       "label": "Cambiar tema",
@@ -963,5 +965,28 @@
     "slug_reserved": "Ese identificador está reservado.",
     "passwords_mismatch": "Las contraseñas no coinciden.",
     "slug_confirm_mismatch": "El identificador no coincide."
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "label": "Notificaciones",
+    "labelUnread": "{count, plural, one {Notificaciones: # sin leer} other {Notificaciones: # sin leer}}",
+    "empty": "No tienes notificaciones. Te avisaremos cuando te asignen un ticket, te mencionen o haya novedades en los que sigues.",
+    "markAllRead": "Marcar todas como leídas",
+    "unread": "Sin leer",
+    "kind": {
+      "assigned": "<b>{actor}</b> te asignó <b>{key}</b>",
+      "mentioned": "<b>{actor}</b> te mencionó en <b>{key}</b>",
+      "mentionedDescription": "<b>{actor}</b> te mencionó en la descripción de <b>{key}</b>",
+      "commented": "<b>{actor}</b> comentó en <b>{key}</b>",
+      "status_changed": "<b>{actor}</b> movió <b>{key}</b> a <b>{status}</b>",
+      "error_created": "<b>{actor}</b> creó <b>{key}</b> por un error nuevo",
+      "error_reopened": "<b>{key}</b> se reabrió: el error volvió a ocurrir"
+    },
+    "watch": {
+      "watch": "Seguir",
+      "unwatch": "Dejar de seguir",
+      "hint": "Quienes siguen un ticket reciben avisos de sus comentarios y cambios de estado.",
+      "count": "{count, plural, =0 {Nadie lo sigue} one {# persona lo sigue} other {# personas lo siguen}}"
+    }
   }
 }

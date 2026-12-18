@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { Logo } from "./Logo";
@@ -10,10 +11,16 @@ import { TicketKeyJump } from "./TicketKeyJump";
 import { UserMenu } from "./UserMenu";
 
 export type AppShellProps = {
+  orgId: string;
   orgSlug: string;
   orgs: OrgOption[];
   projects: SidebarProject[];
-  user: { displayName: string; email: string; avatarUrl: string | null };
+  user: {
+    id: string;
+    displayName: string;
+    email: string;
+    avatarUrl: string | null;
+  };
   children: ReactNode;
 };
 
@@ -22,6 +29,7 @@ export type AppShellProps = {
  * ticket-key jump, LocaleSwitcher, ThemeToggle, and UserMenu.
  */
 export function AppShell({
+  orgId,
   orgSlug,
   orgs,
   projects,
@@ -56,7 +64,16 @@ export function AppShell({
               <LocaleSwitcher signedIn />
             </Suspense>
             <ThemeToggle />
-            <UserMenu {...user} />
+            <NotificationBell
+              orgId={orgId}
+              orgSlug={orgSlug}
+              userId={user.id}
+            />
+            <UserMenu
+              displayName={user.displayName}
+              email={user.email}
+              avatarUrl={user.avatarUrl}
+            />
           </div>
         </header>
         <main id="main" className="flex-1">

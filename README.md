@@ -46,6 +46,7 @@ Construido con Next.js 16 (App Router), Supabase (Postgres, Auth, Realtime y Sto
 - Tablero Kanban con arrastrar y soltar (también con teclado) y actualización en tiempo real entre pestañas y usuarios.
 - Vista de lista con búsqueda, filtros y orden guardados en la URL, paginación y panel lateral de detalle.
 - Comentarios en Markdown sanitizado, adjuntos en Supabase Storage con vista previa, e historial de actividad de cada cambio.
+- Notificaciones en la app: una campana con contador de no leídas que se actualiza en tiempo real. Avisa cuando te asignan un ticket, cuando te mencionan con `@` en un comentario o una descripción (con sugerencias de nombres al escribir), de los comentarios y cambios de estado en los tickets que sigues, y de los errores que crean o reabren tickets. Sigues los tickets que creas, te asignan o comentas, y puedes seguir o dejar de seguir cualquiera. Nunca se avisa a nadie de lo que hace él mismo.
 - Atajo "Ir a ticket" por clave, tema claro y oscuro.
 
 **Servidor MCP**
@@ -721,13 +722,13 @@ Fuera del alcance del MVP:
 - Sprints y scrum, gestión de backlog, story points y velocidad.
 - Editor de transiciones entre estados (el esquema ya lo soporta; hoy se permite cualquier transición).
 - Informes, dashboards y gráficos burndown.
-- Notificaciones por correo, push y Slack, avisos de @menciones y observadores.
+- Notificaciones por correo, push y Slack (hoy solo en la app), y preferencias de notificación por usuario.
 - Facturación, planes y suscripciones, y flujos de alta SaaS más allá de crear una organización.
 - SSO/SAML y proveedores OAuth (GitHub, Google).
 - Tokens de API con permisos limitados o de solo lectura, y permisos por herramienta MCP.
 - Rate limiting más allá de los límites de tamaño.
 - Más orígenes de errores (Datadog, New Relic, GCP, Azure) y tickets para eventos de AWS que no sean errores.
-- Relaciones entre tickets más allá de épica → hijo (bloquea, duplica, relacionado), subtareas, campos personalizados y registro de tiempo.
+- Relaciones entre tickets más allá de épica → hijo y subtareas (bloquea, duplica, relacionado), campos personalizados y registro de tiempo.
 - Edición masiva e importación desde Jira o CSV.
 - Suite completa de pruebas E2E.
 - Idiomas además de español e inglés.

@@ -351,6 +351,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "actor_id": string | null,"actor_kind": string,"actor_name": string | null,"created_at": string,"data": NonNullable<Json>,"id": number,"kind": Database["public"]['Enums']["notification_kind"],"organization_id": string,"read_at": string | null,"recipient_id": string,"ticket_id": string,"ticket_key": string,"ticket_title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"actor_kind": string,"actor_name"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: never,"kind": Database["public"]['Enums']["notification_kind"],"organization_id": string,"read_at"?: string | null,"recipient_id": string,"ticket_id": string,"ticket_key": string,"ticket_title": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"actor_kind"?: string,"actor_name"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: never,"kind"?: Database["public"]['Enums']["notification_kind"],"organization_id"?: string,"read_at"?: string | null,"recipient_id"?: string,"ticket_id"?: string,"ticket_key"?: string,"ticket_title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "principals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_organization_id_recipient_id_fkey"
+      columns: ["organization_id","recipient_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["organization_id","user_id"]
+    },{
+      foreignKeyName: "notifications_organization_id_ticket_id_fkey"
+      columns: ["organization_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "ticket_cards"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "notifications_organization_id_ticket_id_fkey"
+      columns: ["organization_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
                 },"organization_members": {
                   Row: {
                     "created_at": string,"organization_id": string,"role": Database["public"]['Enums']["org_role"],"updated_at": string,"user_id": string
@@ -545,6 +583,38 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tickets"
       referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"ticket_watchers": {
+                  Row: {
+                    "created_at": string,"organization_id": string,"ticket_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"organization_id": string,"ticket_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"organization_id"?: string,"ticket_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_watchers_organization_id_ticket_id_fkey"
+      columns: ["organization_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "ticket_cards"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "ticket_watchers_organization_id_ticket_id_fkey"
+      columns: ["organization_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "ticket_watchers_organization_id_user_id_fkey"
+      columns: ["organization_id","user_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["organization_id","user_id"]
     }
                   ]
                 },"tickets": {
@@ -854,7 +924,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "activity_kind": "ticket_created"|"field_changed"|"label_added"|"label_removed"|"comment_added"|"comment_edited"|"comment_deleted"|"attachment_added"|"attachment_removed"|"ticket_deleted"|"error_linked"|"error_regressed"|"external_signal","comment_kind": "user"|"system","delivery_status": "pending"|"processed"|"failed"|"ignored","enrichment_status": "not_needed"|"pending"|"done"|"failed","error_level": "debug"|"info"|"warning"|"error"|"fatal","integration_type": "sentry"|"cloudwatch_sns"|"cloudwatch_logs"|"generic_webhook","org_role": "viewer"|"member"|"admin"|"owner","principal_kind": "user"|"api_token"|"integration","status_category": "todo"|"in_progress"|"done","ticket_priority": "lowest"|"low"|"medium"|"high"|"highest","ticket_source": "manual"|"mcp"|"sentry"|"cloudwatch_alarm"|"cloudwatch_logs"|"webhook","ticket_type": "bug"|"task"|"story"|"epic"|"subtask","workflow_mode": "free"|"restricted"
+            "activity_kind": "ticket_created"|"field_changed"|"label_added"|"label_removed"|"comment_added"|"comment_edited"|"comment_deleted"|"attachment_added"|"attachment_removed"|"ticket_deleted"|"error_linked"|"error_regressed"|"external_signal","comment_kind": "user"|"system","delivery_status": "pending"|"processed"|"failed"|"ignored","enrichment_status": "not_needed"|"pending"|"done"|"failed","error_level": "debug"|"info"|"warning"|"error"|"fatal","integration_type": "sentry"|"cloudwatch_sns"|"cloudwatch_logs"|"generic_webhook","notification_kind": "assigned"|"mentioned"|"commented"|"status_changed"|"error_created"|"error_reopened","org_role": "viewer"|"member"|"admin"|"owner","principal_kind": "user"|"api_token"|"integration","status_category": "todo"|"in_progress"|"done","ticket_priority": "lowest"|"low"|"medium"|"high"|"highest","ticket_source": "manual"|"mcp"|"sentry"|"cloudwatch_alarm"|"cloudwatch_logs"|"webhook","ticket_type": "bug"|"task"|"story"|"epic"|"subtask","workflow_mode": "free"|"restricted"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -974,7 +1044,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "activity_kind": ["ticket_created", "field_changed", "label_added", "label_removed", "comment_added", "comment_edited", "comment_deleted", "attachment_added", "attachment_removed", "ticket_deleted", "error_linked", "error_regressed", "external_signal"],"comment_kind": ["user", "system"],"delivery_status": ["pending", "processed", "failed", "ignored"],"enrichment_status": ["not_needed", "pending", "done", "failed"],"error_level": ["debug", "info", "warning", "error", "fatal"],"integration_type": ["sentry", "cloudwatch_sns", "cloudwatch_logs", "generic_webhook"],"org_role": ["viewer", "member", "admin", "owner"],"principal_kind": ["user", "api_token", "integration"],"status_category": ["todo", "in_progress", "done"],"ticket_priority": ["lowest", "low", "medium", "high", "highest"],"ticket_source": ["manual", "mcp", "sentry", "cloudwatch_alarm", "cloudwatch_logs", "webhook"],"ticket_type": ["bug", "task", "story", "epic", "subtask"],"workflow_mode": ["free", "restricted"]
+            "activity_kind": ["ticket_created", "field_changed", "label_added", "label_removed", "comment_added", "comment_edited", "comment_deleted", "attachment_added", "attachment_removed", "ticket_deleted", "error_linked", "error_regressed", "external_signal"],"comment_kind": ["user", "system"],"delivery_status": ["pending", "processed", "failed", "ignored"],"enrichment_status": ["not_needed", "pending", "done", "failed"],"error_level": ["debug", "info", "warning", "error", "fatal"],"integration_type": ["sentry", "cloudwatch_sns", "cloudwatch_logs", "generic_webhook"],"notification_kind": ["assigned", "mentioned", "commented", "status_changed", "error_created", "error_reopened"],"org_role": ["viewer", "member", "admin", "owner"],"principal_kind": ["user", "api_token", "integration"],"status_category": ["todo", "in_progress", "done"],"ticket_priority": ["lowest", "low", "medium", "high", "highest"],"ticket_source": ["manual", "mcp", "sentry", "cloudwatch_alarm", "cloudwatch_logs", "webhook"],"ticket_type": ["bug", "task", "story", "epic", "subtask"],"workflow_mode": ["free", "restricted"]
           }
         }
 } as const

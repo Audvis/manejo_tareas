@@ -24,6 +24,7 @@ import {
   TicketFields,
   TicketTitleField,
 } from "./TicketFields";
+import { WatchButton } from "./WatchButton";
 import { TicketTypeIcon } from "./TicketTypeIcon";
 
 const STATUS_TONE: Record<StatusCategory, string> = {
@@ -369,6 +370,12 @@ export async function TicketDetail({
         </div>
 
         <aside className="grid content-start gap-4">
+          <WatchButton
+            orgId={orgId}
+            ticketId={ticket.id}
+            watching={bundle.watchers.watching}
+            count={bundle.watchers.count}
+          />
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-sm">{t("details")}</CardTitle>

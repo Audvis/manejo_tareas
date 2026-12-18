@@ -210,6 +210,18 @@ export const editCommentSchema = z.object({
 
 export const commentRefSchema = z.object({ orgId: uuid, commentId: uuid });
 
+export const watchTicketSchema = z.object({
+  orgId: uuid,
+  ticketId: uuid,
+  watch: z.boolean(),
+});
+
+/** Marks the given notifications read, or all of the org when `ids` is absent. */
+export const markNotificationsReadSchema = z.object({
+  orgId: uuid,
+  ids: z.array(z.number().int().positive()).min(1).max(200).optional(),
+});
+
 export const registerAttachmentSchema = z.object({
   orgId: uuid,
   ticketId: uuid,
