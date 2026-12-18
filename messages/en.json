@@ -110,6 +110,19 @@
       "signup_disabled": "Sign-up is disabled.",
       "session_expired": "Your session has expired. Sign in again.",
       "unknown": "The operation could not be completed. Try again."
+    },
+    "hero": {
+      "eyebrow": "Task management for teams",
+      "title": "From error to ticket, from ticket to <em>done</em>.",
+      "subtitle": "Boards, lists and priorities in one place. Production errors arrive on their own as tickets.",
+      "points": {
+        "board": "Real-time kanban boards",
+        "errors": "Sentry and CloudWatch errors turned into tickets",
+        "agents": "AI agents that work with you over MCP"
+      },
+      "cardTitle": "Payment declined at checkout",
+      "cardMeta": "New error · 2 min ago",
+      "cardKey": "OPS-42"
     }
   },
   "shell": {

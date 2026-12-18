@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { projectChipStyle } from "./project-color";
 
 export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -22,7 +23,10 @@ export function UserAvatar({
   return (
     <Avatar className={cn("size-7", className)}>
       {url ? <AvatarImage src={url} alt="" /> : null}
-      <AvatarFallback className="text-[0.65rem] font-semibold">
+      <AvatarFallback
+        className="project-chip bg-(--chip-bg) text-[0.65rem] font-semibold text-(color:--chip-fg)"
+        style={projectChipStyle(name)}
+      >
         {initialsOf(name)}
       </AvatarFallback>
     </Avatar>

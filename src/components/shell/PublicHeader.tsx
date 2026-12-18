@@ -7,7 +7,7 @@ import { ThemeToggle } from "./ThemeToggle";
 /** Header of the public pages (I18N-3): logo, LocaleSwitcher, ThemeToggle. */
 export function PublicHeader({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="flex h-14 items-center justify-between border-b px-4 sm:px-6">
+    <header className="relative z-10 flex h-16 items-center justify-between px-4 sm:px-8">
       <Link href="/" className="rounded-md outline-offset-4">
         <Logo />
       </Link>

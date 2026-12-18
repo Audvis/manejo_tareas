@@ -18,6 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { projectChipStyle } from "@/components/shell/project-color";
 import { Link } from "@/i18n/navigation";
 import { roleAtLeast } from "@/lib/domain/roles";
 import { getOrgContext } from "@/server/queries/org";
@@ -69,7 +70,9 @@ export default async function ProjectsPage({
     <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-6 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {t("title")}
+          </h1>
           <p className="text-sm text-muted-foreground">
             {t("subtitle", { org: org.name })}
           </p>
@@ -121,14 +124,19 @@ export default async function ProjectsPage({
               <Card
                 key={project.id}
                 data-testid={`project-${project.key}`}
-                className="min-w-0 gap-4"
+                className="group/project relative min-w-0 gap-4 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/5"
+                style={projectChipStyle(project.key)}
               >
+                <div
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-1 project-tint opacity-80"
+                />
                 <CardHeader className="flex flex-row items-start justify-between gap-3">
                   <div className="grid min-w-0 gap-1">
-                    <CardTitle className="flex min-w-0 items-center gap-2">
-                      <Badge variant="outline" className="font-mono">
+                    <CardTitle className="flex min-w-0 items-center gap-3 text-base">
+                      <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-xl project-tint px-1.5 font-mono text-xs font-bold text-white shadow-md shadow-black/10">
                         {project.key}
-                      </Badge>
+                      </span>
                       <Link
                         href={`/${org.slug}/projects/${project.key}/board`}
                         className="min-w-0 truncate hover:underline"
@@ -188,12 +196,12 @@ export default async function ProjectsPage({
                       {t("noTickets")}
                     </p>
                   ) : (
-                    <ul className="min-w-0 divide-y rounded-md border">
+                    <ul className="min-w-0 divide-y divide-border/70 overflow-hidden rounded-xl border border-border/70 bg-muted/20">
                       {tickets.map((ticket) => (
                         <li key={ticket.id} className="min-w-0">
                           <Link
                             href={`/${org.slug}/browse/${ticket.key}`}
-                            className="flex min-w-0 items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
+                            className="flex min-w-0 items-center gap-2 px-3 py-2 text-sm transition-colors hover:bg-accent/70"
                           >
                             <TicketTypeIcon type={ticket.type} />
                             <span className="min-w-16 shrink-0 font-mono text-xs whitespace-nowrap text-muted-foreground">

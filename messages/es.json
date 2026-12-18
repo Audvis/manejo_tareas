@@ -110,6 +110,19 @@
       "signup_disabled": "El registro está desactivado.",
       "session_expired": "Tu sesión expiró. Inicia sesión de nuevo.",
       "unknown": "No se pudo completar la operación. Inténtalo de nuevo."
+    },
+    "hero": {
+      "eyebrow": "Gestión de tareas para equipos",
+      "title": "Del error al ticket, del ticket al <em>hecho</em>.",
+      "subtitle": "Tableros, listas y prioridades en un solo lugar. Los errores de producción llegan solos como tickets.",
+      "points": {
+        "board": "Tableros kanban en tiempo real",
+        "errors": "Errores de Sentry y CloudWatch convertidos en tickets",
+        "agents": "Agentes de IA que trabajan contigo vía MCP"
+      },
+      "cardTitle": "Pago rechazado en checkout",
+      "cardMeta": "Nuevo error · hace 2 min",
+      "cardKey": "OPS-42"
     }
   },
   "shell": {

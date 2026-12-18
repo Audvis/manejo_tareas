@@ -28,9 +28,10 @@ import { WatchButton } from "./WatchButton";
 import { TicketTypeIcon } from "./TicketTypeIcon";
 
 const STATUS_TONE: Record<StatusCategory, string> = {
-  todo: "bg-muted text-foreground",
-  in_progress: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  done: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  todo: "bg-cat-todo/15 text-foreground/80 [--dot:var(--cat-todo)]",
+  in_progress:
+    "bg-cat-progress/15 text-primary dark:text-foreground [--dot:var(--cat-progress)]",
+  done: "bg-cat-done/15 text-emerald-700 dark:text-emerald-300 [--dot:var(--cat-done)]",
 };
 
 export async function StatusBadge({
@@ -49,6 +50,7 @@ export async function StatusBadge({
       className={cn("font-medium", STATUS_TONE[category])}
       data-testid="ticket-status"
     >
+      <span aria-hidden className="size-1.5 rounded-full bg-(--dot)" />
       {name ?? (t.has(statusKey) ? t(statusKey) : statusKey)}
     </Badge>
   );

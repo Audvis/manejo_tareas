@@ -2,7 +2,7 @@ import { Archive, KanbanSquare, List, Settings } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
+import { projectChipStyle } from "@/components/shell/project-color";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ export async function ProjectTabs({
   return (
     <nav
       aria-label={t("label")}
-      className="flex gap-1 border-b text-sm"
+      className="flex w-fit gap-1 rounded-xl bg-muted/70 p-1 text-sm ring-1 ring-border/60"
       data-testid="project-tabs"
     >
       {tabs.map(({ view, icon: Icon }) => (
@@ -37,8 +37,9 @@ export async function ProjectTabs({
           href={`${base}/${view}`}
           aria-current={active === view ? "page" : undefined}
           className={cn(
-            "-mb-px flex items-center gap-1.5 border-b-2 border-transparent px-3 py-2 text-muted-foreground hover:text-foreground",
-            active === view && "border-primary font-medium text-foreground",
+            "flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground",
+            active === view &&
+              "bg-background text-foreground shadow-sm ring-1 ring-border/60",
           )}
         >
           <Icon aria-hidden className="size-4" />
@@ -71,10 +72,13 @@ export async function ProjectHeader({
         <span className="text-foreground">{project.name}</span>
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">
-          <Badge variant="outline" className="font-mono">
+        <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <span
+            className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl project-tint px-2 font-mono text-sm font-bold text-white shadow-lg shadow-black/10"
+            style={projectChipStyle(project.key)}
+          >
             {project.key}
-          </Badge>
+          </span>
           {project.name}
         </h1>
         {actions ? (

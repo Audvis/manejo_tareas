@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AuthHero } from "@/components/auth/AuthHero";
 import { PublicHeader } from "@/components/shell/PublicHeader";
 import { getUser } from "@/server/auth/session";
 
@@ -11,10 +12,19 @@ export default async function AuthLayout({
 }) {
   const user = await getUser();
   return (
-    <div className="flex min-h-screen flex-col bg-muted/30">
+    <div className="relative isolate flex min-h-screen flex-col overflow-hidden bg-background">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-aurora"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-dots [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+      />
       <PublicHeader signedIn={Boolean(user)} />
-      <main className="flex flex-1 items-start justify-center px-4 py-10 sm:items-center">
-        {children}
+      <main className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-10 px-4 pt-6 pb-10 sm:items-center sm:px-8 lg:grid-cols-2 lg:pb-16">
+        <AuthHero />
+        <div className="flex justify-center">{children}</div>
       </main>
     </div>
   );
