@@ -10,10 +10,10 @@ export async function AuthHero() {
     { icon: Bot, text: t("points.agents") },
   ];
   return (
-    <section className="relative hidden overflow-hidden rounded-[2rem] bg-brand p-10 text-white shadow-2xl shadow-primary/25 lg:flex lg:flex-col lg:justify-between">
+    <section className="relative hidden overflow-hidden rounded-2xl bg-brand p-10 text-white shadow-xl shadow-black/10 lg:flex lg:flex-col lg:justify-between">
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-white/15 blur-3xl"
+        className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-white/8 blur-3xl"
       />
       <div
         aria-hidden
@@ -25,11 +25,7 @@ export async function AuthHero() {
         </p>
         <h2 className="max-w-md text-4xl leading-[1.08] font-semibold tracking-tight text-balance">
           {t.rich("title", {
-            em: (chunks) => (
-              <span className="underline decoration-white/50 decoration-wavy decoration-2 underline-offset-[6px]">
-                {chunks}
-              </span>
-            ),
+            em: (chunks) => <span className="text-sky-200">{chunks}</span>,
           })}
         </h2>
         <p className="max-w-md text-base text-white/80">{t("subtitle")}</p>
@@ -50,7 +46,7 @@ export async function AuthHero() {
         {[0, 1, 2].map((column) => (
           <div
             key={column}
-            className="grid content-start gap-2 rounded-2xl bg-white/10 p-2.5 ring-1 ring-white/15 backdrop-blur-sm"
+            className="grid content-start gap-2 rounded-xl bg-white/10 p-2.5 ring-1 ring-white/15 backdrop-blur-sm"
           >
             <div className="h-1.5 w-12 rounded-full bg-white/40" />
             {column === 0 ? (
@@ -74,11 +70,11 @@ export async function AuthHero() {
               >
                 <div className="h-1.5 w-4/5 rounded-full bg-slate-300" />
                 <div className="flex items-center justify-between">
-                  <div className="h-1.5 w-8 rounded-full bg-indigo-300" />
+                  <div className="h-1.5 w-8 rounded-full bg-sky-300" />
                   {column === 2 ? (
                     <Check className="size-3 text-emerald-600" />
                   ) : (
-                    <div className="size-3 rounded-full bg-violet-300" />
+                    <div className="size-3 rounded-full bg-slate-300" />
                   )}
                 </div>
               </div>

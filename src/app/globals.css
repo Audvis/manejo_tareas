@@ -50,119 +50,119 @@
 }
 
 /*
- * "Indigo vibrant" theme: cool-tinted neutrals, an indigo-violet primary, a
- * brand gradient (indigo → violet → fuchsia) and one colour per status category.
+ * Corporate glass theme: slate neutrals, one navy-to-blue brand colour,
+ * frosted surfaces over a quiet blue wash, and one colour per status category.
  */
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.955 0.02 285);
-  --foreground: oklch(0.21 0.03 275);
+  --radius: 0.625rem;
+  --background: oklch(0.965 0.006 250);
+  --foreground: oklch(0.22 0.025 255);
   --card: var(--glass);
-  --card-foreground: oklch(0.21 0.03 275);
-  --popover: oklch(0.99 0.008 285 / 0.82);
-  --popover-foreground: oklch(0.21 0.03 275);
-  --primary: oklch(0.53 0.22 275);
-  --primary-foreground: oklch(0.99 0.005 275);
-  --secondary: oklch(0.55 0.08 280 / 0.09);
-  --secondary-foreground: oklch(0.3 0.05 275);
-  --muted: oklch(0.55 0.06 280 / 0.075);
-  --muted-foreground: oklch(0.5 0.025 275);
-  --accent: oklch(0.58 0.2 285 / 0.11);
-  --accent-foreground: oklch(0.36 0.13 275);
-  --destructive: oklch(0.577 0.235 27);
-  --border: oklch(0.45 0.08 280 / 0.13);
-  --input: oklch(0.45 0.08 280 / 0.2);
-  --ring: oklch(0.6 0.2 275);
-  --chart-1: oklch(0.58 0.22 275);
-  --chart-2: oklch(0.65 0.15 160);
-  --chart-3: oklch(0.7 0.16 70);
-  --chart-4: oklch(0.6 0.24 330);
-  --chart-5: oklch(0.65 0.14 220);
+  --card-foreground: oklch(0.22 0.025 255);
+  --popover: oklch(0.995 0.002 250 / 0.9);
+  --popover-foreground: oklch(0.22 0.025 255);
+  --primary: oklch(0.48 0.13 255);
+  --primary-foreground: oklch(0.99 0.003 250);
+  --secondary: oklch(0.5 0.03 255 / 0.08);
+  --secondary-foreground: oklch(0.3 0.03 255);
+  --muted: oklch(0.5 0.025 255 / 0.065);
+  --muted-foreground: oklch(0.5 0.02 255);
+  --accent: oklch(0.55 0.08 255 / 0.08);
+  --accent-foreground: oklch(0.32 0.08 255);
+  --destructive: oklch(0.56 0.2 27);
+  --border: oklch(0.4 0.03 255 / 0.13);
+  --input: oklch(0.4 0.03 255 / 0.2);
+  --ring: oklch(0.58 0.12 255);
+  --chart-1: oklch(0.5 0.13 255);
+  --chart-2: oklch(0.62 0.1 200);
+  --chart-3: oklch(0.65 0.05 255);
+  --chart-4: oklch(0.7 0.11 75);
+  --chart-5: oklch(0.6 0.1 160);
   --sidebar: var(--glass);
-  --sidebar-foreground: oklch(0.25 0.03 275);
-  --sidebar-primary: oklch(0.53 0.22 275);
-  --sidebar-primary-foreground: oklch(0.99 0.005 275);
-  --sidebar-accent: oklch(1 0 0 / 0.7);
-  --sidebar-accent-foreground: oklch(0.36 0.13 275);
+  --sidebar-foreground: oklch(0.27 0.025 255);
+  --sidebar-primary: oklch(0.48 0.13 255);
+  --sidebar-primary-foreground: oklch(0.99 0.003 250);
+  --sidebar-accent: oklch(1 0 0 / 0.75);
+  --sidebar-accent-foreground: oklch(0.3 0.09 255);
   --sidebar-border: oklch(1 0 0 / 0.6);
-  --sidebar-ring: oklch(0.6 0.2 275);
+  --sidebar-ring: oklch(0.58 0.12 255);
 
-  --brand-from: oklch(0.56 0.22 268);
-  --brand-via: oklch(0.55 0.25 298);
-  --brand-to: oklch(0.63 0.24 340);
-  --cat-todo: oklch(0.62 0.03 265);
-  --cat-progress: oklch(0.58 0.21 275);
-  --cat-done: oklch(0.64 0.15 160);
-  --glow: oklch(0.6 0.22 285 / 0.16);
+  --brand-from: oklch(0.32 0.07 260);
+  --brand-via: oklch(0.42 0.1 257);
+  --brand-to: oklch(0.52 0.12 250);
+  --cat-todo: oklch(0.65 0.02 255);
+  --cat-progress: oklch(0.55 0.13 255);
+  --cat-done: oklch(0.62 0.11 165);
+  --glow: oklch(0.6 0.08 255 / 0.12);
 
   /* Glass surfaces. */
-  --glass: oklch(1 0 0 / 0.42);
-  --glass-strong: oklch(1 0 0 / 0.74);
-  --glass-border: oklch(1 0 0 / 0.65);
-  --glass-highlight: oklch(1 0 0 / 0.85);
-  --glass-shadow: oklch(0.4 0.12 285 / 0.14);
+  --glass: oklch(1 0 0 / 0.6);
+  --glass-strong: oklch(1 0 0 / 0.82);
+  --glass-border: oklch(1 0 0 / 0.75);
+  --glass-highlight: oklch(1 0 0 / 0.9);
+  --glass-shadow: oklch(0.3 0.04 255 / 0.1);
   /* Neumorphic light/shade. */
   --neu-light: oklch(1 0 0 / 0.9);
-  --neu-shade: oklch(0.5 0.1 285 / 0.2);
-  /* Mesh behind everything. */
-  --mesh-1: oklch(0.72 0.2 290 / 0.85);
-  --mesh-2: oklch(0.77 0.17 350 / 0.75);
-  --mesh-3: oklch(0.8 0.14 205 / 0.8);
-  --mesh-4: oklch(0.74 0.18 260 / 0.75);
+  --neu-shade: oklch(0.4 0.03 255 / 0.16);
+  /* Quiet wash behind everything. */
+  --mesh-1: oklch(0.88 0.04 250 / 0.7);
+  --mesh-2: oklch(0.92 0.02 230 / 0.6);
+  --mesh-3: oklch(0.9 0.03 215 / 0.55);
+  --mesh-4: oklch(0.87 0.035 265 / 0.55);
 }
 
 .dark {
-  --background: oklch(0.14 0.03 282);
-  --foreground: oklch(0.96 0.008 275);
+  --background: oklch(0.16 0.018 255);
+  --foreground: oklch(0.95 0.005 250);
   --card: var(--glass);
-  --card-foreground: oklch(0.96 0.008 275);
-  --popover: oklch(0.22 0.035 282 / 0.85);
-  --popover-foreground: oklch(0.96 0.008 275);
-  --primary: oklch(0.71 0.165 278);
-  --primary-foreground: oklch(0.16 0.03 278);
+  --card-foreground: oklch(0.95 0.005 250);
+  --popover: oklch(0.21 0.02 255 / 0.9);
+  --popover-foreground: oklch(0.95 0.005 250);
+  --primary: oklch(0.68 0.12 250);
+  --primary-foreground: oklch(0.16 0.02 255);
   --secondary: oklch(1 0 0 / 0.07);
-  --secondary-foreground: oklch(0.94 0.01 275);
-  --muted: oklch(1 0 0 / 0.055);
-  --muted-foreground: oklch(0.71 0.025 275);
-  --accent: oklch(0.72 0.16 285 / 0.16);
-  --accent-foreground: oklch(0.95 0.015 275);
-  --destructive: oklch(0.69 0.19 22);
+  --secondary-foreground: oklch(0.93 0.008 250);
+  --muted: oklch(1 0 0 / 0.05);
+  --muted-foreground: oklch(0.7 0.015 255);
+  --accent: oklch(0.68 0.1 250 / 0.13);
+  --accent-foreground: oklch(0.94 0.01 250);
+  --destructive: oklch(0.68 0.17 22);
   --border: oklch(1 0 0 / 0.09);
   --input: oklch(1 0 0 / 0.12);
-  --ring: oklch(0.66 0.17 278);
-  --chart-1: oklch(0.7 0.17 278);
-  --chart-2: oklch(0.72 0.14 160);
-  --chart-3: oklch(0.78 0.15 75);
-  --chart-4: oklch(0.7 0.2 330);
-  --chart-5: oklch(0.72 0.12 220);
+  --ring: oklch(0.62 0.11 250);
+  --chart-1: oklch(0.68 0.12 250);
+  --chart-2: oklch(0.7 0.09 200);
+  --chart-3: oklch(0.72 0.03 255);
+  --chart-4: oklch(0.78 0.11 75);
+  --chart-5: oklch(0.72 0.09 160);
   --sidebar: var(--glass);
-  --sidebar-foreground: oklch(0.93 0.01 275);
-  --sidebar-primary: oklch(0.71 0.165 278);
-  --sidebar-primary-foreground: oklch(0.16 0.03 278);
-  --sidebar-accent: oklch(1 0 0 / 0.09);
-  --sidebar-accent-foreground: oklch(0.96 0.01 275);
+  --sidebar-foreground: oklch(0.92 0.008 250);
+  --sidebar-primary: oklch(0.68 0.12 250);
+  --sidebar-primary-foreground: oklch(0.16 0.02 255);
+  --sidebar-accent: oklch(1 0 0 / 0.08);
+  --sidebar-accent-foreground: oklch(0.96 0.008 250);
   --sidebar-border: oklch(1 0 0 / 0.1);
-  --sidebar-ring: oklch(0.66 0.17 278);
+  --sidebar-ring: oklch(0.62 0.11 250);
 
-  --brand-from: oklch(0.64 0.19 268);
-  --brand-via: oklch(0.63 0.22 298);
-  --brand-to: oklch(0.7 0.2 340);
-  --cat-todo: oklch(0.7 0.03 265);
-  --cat-progress: oklch(0.72 0.16 278);
-  --cat-done: oklch(0.74 0.14 160);
-  --glow: oklch(0.62 0.2 285 / 0.22);
+  --brand-from: oklch(0.36 0.07 260);
+  --brand-via: oklch(0.46 0.1 257);
+  --brand-to: oklch(0.58 0.12 250);
+  --cat-todo: oklch(0.68 0.02 255);
+  --cat-progress: oklch(0.68 0.12 250);
+  --cat-done: oklch(0.72 0.1 165);
+  --glow: oklch(0.6 0.08 255 / 0.15);
 
-  --glass: oklch(0.3 0.04 285 / 0.38);
-  --glass-strong: oklch(0.24 0.04 285 / 0.72);
-  --glass-border: oklch(1 0 0 / 0.1);
-  --glass-highlight: oklch(1 0 0 / 0.1);
-  --glass-shadow: oklch(0 0 0 / 0.45);
-  --neu-light: oklch(1 0 0 / 0.06);
-  --neu-shade: oklch(0 0 0 / 0.55);
-  --mesh-1: oklch(0.42 0.2 290 / 0.7);
-  --mesh-2: oklch(0.4 0.19 340 / 0.5);
-  --mesh-3: oklch(0.42 0.13 220 / 0.55);
-  --mesh-4: oklch(0.36 0.18 265 / 0.6);
+  --glass: oklch(0.27 0.02 255 / 0.5);
+  --glass-strong: oklch(0.23 0.02 255 / 0.8);
+  --glass-border: oklch(1 0 0 / 0.08);
+  --glass-highlight: oklch(1 0 0 / 0.07);
+  --glass-shadow: oklch(0 0 0 / 0.4);
+  --neu-light: oklch(1 0 0 / 0.05);
+  --neu-shade: oklch(0 0 0 / 0.5);
+  --mesh-1: oklch(0.3 0.06 255 / 0.6);
+  --mesh-2: oklch(0.26 0.03 230 / 0.5);
+  --mesh-3: oklch(0.28 0.04 215 / 0.45);
+  --mesh-4: oklch(0.25 0.05 265 / 0.5);
 }
 
 @layer base {
@@ -173,7 +173,7 @@
     @apply bg-background text-foreground;
     font-feature-settings: "cv11", "ss01";
   }
-  /* Colour mesh behind the glass, slowly drifting. */
+  /* Quiet colour wash behind the glass. */
   body::before {
     content: "";
     position: fixed;
@@ -185,13 +185,7 @@
       radial-gradient(34% 38% at 88% 12%, var(--mesh-2), transparent 70%),
       radial-gradient(40% 44% at 78% 86%, var(--mesh-3), transparent 70%),
       radial-gradient(36% 40% at 22% 88%, var(--mesh-4), transparent 70%);
-    filter: blur(30px) saturate(120%);
-    animation: mesh-drift 40s ease-in-out infinite alternate;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    body::before {
-      animation: none;
-    }
+    filter: blur(40px);
   }
   h1,
   h2,
@@ -200,18 +194,6 @@
   }
   ::selection {
     background: color-mix(in oklch, var(--primary) 25%, transparent);
-  }
-}
-
-@keyframes mesh-drift {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate3d(3%, -2%, 0) rotate(6deg) scale(1.05);
-  }
-  100% {
-    transform: translate3d(-3%, 3%, 0) rotate(-4deg) scale(1.02);
   }
 }
 
@@ -292,20 +274,20 @@
 
 /* Per-project accent: the element (or an ancestor) sets --project-hue. */
 @utility project-chip {
-  --chip-fg: oklch(0.5 0.17 var(--project-hue, 275));
-  --chip-bg: oklch(0.6 0.17 var(--project-hue, 275) / 0.13);
+  --chip-fg: oklch(0.42 0.08 var(--project-hue, 255));
+  --chip-bg: oklch(0.55 0.07 var(--project-hue, 255) / 0.1);
   color: var(--chip-fg);
   background-color: var(--chip-bg);
   &:where(.dark *) {
-    --chip-fg: oklch(0.82 0.12 var(--project-hue, 275));
-    --chip-bg: oklch(0.65 0.17 var(--project-hue, 275) / 0.2);
+    --chip-fg: oklch(0.82 0.06 var(--project-hue, 255));
+    --chip-bg: oklch(0.6 0.07 var(--project-hue, 255) / 0.16);
   }
 }
 @utility project-tint {
   background-image: linear-gradient(
     135deg,
-    oklch(0.62 0.19 var(--project-hue, 275)),
-    oklch(0.58 0.21 calc(var(--project-hue, 275) + 35))
+    oklch(0.5 0.09 var(--project-hue, 255)),
+    oklch(0.42 0.08 calc(var(--project-hue, 255) + 8))
   );
 }
 

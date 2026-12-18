@@ -28,7 +28,7 @@ export async function ProjectTabs({
   return (
     <nav
       aria-label={t("label")}
-      className="flex w-fit gap-1 rounded-2xl neu-inset p-1 text-sm"
+      className="flex w-fit gap-1 rounded-xl neu-inset p-1 text-sm"
       data-testid="project-tabs"
     >
       {tabs.map(({ view, icon: Icon }) => (
@@ -37,7 +37,7 @@ export async function ProjectTabs({
           href={`${base}/${view}`}
           aria-current={active === view ? "page" : undefined}
           className={cn(
-            "flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground",
+            "flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground",
             active === view && "neu text-foreground",
           )}
         >
@@ -73,7 +73,7 @@ export async function ProjectHeader({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
           <span
-            className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl project-tint px-2 font-mono text-sm font-bold text-white shadow-lg shadow-black/10"
+            className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg project-tint px-2 font-mono text-sm font-bold text-white shadow-lg shadow-black/10"
             style={projectChipStyle(project.key)}
           >
             {project.key}

@@ -129,12 +129,12 @@ export default async function ProjectsPage({
               >
                 <div
                   aria-hidden
-                  className="absolute inset-x-0 top-0 h-1 project-tint opacity-80"
+                  className="absolute inset-x-0 top-0 h-1 project-tint opacity-60"
                 />
                 <CardHeader className="flex flex-row items-start justify-between gap-3">
                   <div className="grid min-w-0 gap-1">
                     <CardTitle className="flex min-w-0 items-center gap-3 text-base">
-                      <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-xl project-tint px-1.5 font-mono text-xs font-bold text-white shadow-md shadow-black/10">
+                      <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg project-tint px-1.5 font-mono text-xs font-bold text-white shadow-md shadow-black/10">
                         {project.key}
                       </span>
                       <Link
@@ -196,7 +196,7 @@ export default async function ProjectsPage({
                       {t("noTickets")}
                     </p>
                   ) : (
-                    <ul className="min-w-0 divide-y divide-border/70 overflow-hidden rounded-xl border border-border/70 bg-muted/20">
+                    <ul className="min-w-0 divide-y divide-border/70 overflow-hidden rounded-lg border border-border/70 bg-muted/20">
                       {tickets.map((ticket) => (
                         <li key={ticket.id} className="min-w-0">
                           <Link

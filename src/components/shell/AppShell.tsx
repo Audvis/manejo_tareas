@@ -39,7 +39,7 @@ export function AppShell({
   const sidebar = <Sidebar orgSlug={orgSlug} projects={projects} />;
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-3 my-3 ml-3 hidden h-[calc(100vh-1.5rem)] w-64 shrink-0 overflow-hidden rounded-3xl glass text-sidebar-foreground md:flex md:flex-col">
+      <aside className="sticky top-3 my-3 ml-3 hidden h-[calc(100vh-1.5rem)] w-64 shrink-0 overflow-hidden rounded-2xl glass text-sidebar-foreground md:flex md:flex-col">
         <div className="flex h-16 items-center px-5">
           <Link
             href={`/${orgSlug}/projects`}
@@ -51,7 +51,7 @@ export function AppShell({
         <div className="min-h-0 flex-1 overflow-y-auto">{sidebar}</div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-2 z-30 mx-2 mt-2 flex h-14 items-center gap-1 rounded-2xl glass px-1.5 sm:top-3 sm:mx-3 sm:mt-3 sm:gap-2 sm:px-4">
+        <header className="sticky top-2 z-30 mx-2 mt-2 flex h-14 items-center gap-1 rounded-xl glass px-1.5 sm:top-3 sm:mx-3 sm:mt-3 sm:gap-2 sm:px-4">
           <MobileNav>{sidebar}</MobileNav>
           <OrgSwitcher orgs={orgs} currentSlug={orgSlug} />
           <div className="flex flex-1 justify-end gap-1 sm:justify-center">

@@ -43,7 +43,7 @@ export function Column({
 
   return (
     <section
-      className="relative flex w-72 shrink-0 flex-col overflow-hidden rounded-3xl glass sm:w-80"
+      className="relative flex w-72 shrink-0 flex-col overflow-hidden rounded-xl glass sm:w-80"
       aria-label={label}
       data-testid={`column-${status.key}`}
     >
