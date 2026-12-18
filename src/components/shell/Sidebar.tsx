@@ -25,7 +25,7 @@ export function Sidebar({
   const item =
     "group/nav relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground";
   const activeClass =
-    "bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-brand hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+    "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-brand hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
 
   return (
     <nav

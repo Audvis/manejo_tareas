@@ -12,11 +12,7 @@ export default async function AuthLayout({
 }) {
   const user = await getUser();
   return (
-    <div className="relative isolate flex min-h-screen flex-col overflow-hidden bg-background">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-aurora"
-      />
+    <div className="relative isolate flex min-h-screen flex-col overflow-hidden">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 bg-dots [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"

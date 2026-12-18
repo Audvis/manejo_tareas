@@ -28,7 +28,7 @@ export async function ProjectTabs({
   return (
     <nav
       aria-label={t("label")}
-      className="flex w-fit gap-1 rounded-xl bg-muted/70 p-1 text-sm ring-1 ring-border/60"
+      className="flex w-fit gap-1 rounded-2xl neu-inset p-1 text-sm"
       data-testid="project-tabs"
     >
       {tabs.map(({ view, icon: Icon }) => (
@@ -37,9 +37,8 @@ export async function ProjectTabs({
           href={`${base}/${view}`}
           aria-current={active === view ? "page" : undefined}
           className={cn(
-            "flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground",
-            active === view &&
-              "bg-background text-foreground shadow-sm ring-1 ring-border/60",
+            "flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground",
+            active === view && "neu text-foreground",
           )}
         >
           <Icon aria-hidden className="size-4" />

@@ -28,11 +28,11 @@ export function BoardSkeleton() {
         {Array.from({ length: 4 }, (_, col) => (
           <div
             key={col}
-            className="grid w-72 shrink-0 content-start gap-2 rounded-xl bg-muted/50 p-2 sm:w-80"
+            className="grid w-72 shrink-0 content-start gap-2 rounded-3xl glass p-2 sm:w-80"
           >
             <Skeleton className="h-4 w-24" />
             {Array.from({ length: 4 - (col % 3) }, (_, i) => (
-              <Skeleton key={i} className="h-20 bg-background" />
+              <Skeleton key={i} className="h-20 bg-white/50 dark:bg-white/5" />
             ))}
           </div>
         ))}

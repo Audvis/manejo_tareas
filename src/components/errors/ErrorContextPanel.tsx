@@ -204,7 +204,7 @@ export function ErrorContextPanel({
             ) : null}
           </div>
           <dl className="grid grid-cols-3 gap-2 text-xs">
-            <div className="rounded-md bg-background p-2">
+            <div className="rounded-md bg-white/50 p-2 dark:bg-black/20">
               <dt className="text-muted-foreground">{t("occurrences")}</dt>
               <dd
                 className="text-base font-semibold tabular-nums"
@@ -213,7 +213,7 @@ export function ErrorContextPanel({
                 {format.number(group.occurrenceCount)}
               </dd>
             </div>
-            <div className="rounded-md bg-background p-2">
+            <div className="rounded-md bg-white/50 p-2 dark:bg-black/20">
               <dt className="text-muted-foreground">{t("firstSeen")}</dt>
               <dd
                 title={format.dateTime(new Date(group.firstSeen), {
@@ -225,7 +225,7 @@ export function ErrorContextPanel({
                 {format.relativeTime(new Date(group.firstSeen), now)}
               </dd>
             </div>
-            <div className="rounded-md bg-background p-2">
+            <div className="rounded-md bg-white/50 p-2 dark:bg-black/20">
               <dt className="text-muted-foreground">{t("lastSeen")}</dt>
               <dd
                 title={format.dateTime(new Date(group.lastSeen), {

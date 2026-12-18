@@ -43,7 +43,7 @@ export function TicketCard({
   return (
     <div
       className={cn(
-        "group/card relative grid gap-2.5 rounded-xl border border-border/70 bg-card p-3 text-card-foreground shadow-xs transition-all duration-150 hover:-translate-y-px hover:border-primary/30 hover:shadow-lg hover:shadow-primary/8",
+        "group/card relative grid gap-2.5 rounded-2xl glass-strong p-3 text-card-foreground transition-all duration-150 hover:-translate-y-px hover:border-primary/30 hover:shadow-lg hover:shadow-primary/8",
         dragging && "scale-[1.02] rotate-2 shadow-2xl ring-2 ring-primary/50",
         className,
       )}

@@ -43,7 +43,7 @@ export function Column({
 
   return (
     <section
-      className="relative flex w-72 shrink-0 flex-col overflow-hidden rounded-2xl bg-muted/55 ring-1 ring-border/50 sm:w-80"
+      className="relative flex w-72 shrink-0 flex-col overflow-hidden rounded-3xl glass sm:w-80"
       aria-label={label}
       data-testid={`column-${status.key}`}
     >
@@ -60,7 +60,7 @@ export function Column({
           {label}
         </h2>
         <span
-          className="ml-auto rounded-full bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums shadow-xs ring-1 ring-border/60"
+          className="ml-auto rounded-full neu px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums"
           data-testid={`column-count-${status.key}`}
         >
           {total}
